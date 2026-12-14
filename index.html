@@ -580,6 +580,12 @@ main{overflow-x:clip}
 .sheet:focus{outline:0}
 .ov{padding-left:var(--sal);padding-right:var(--sar)}
 .foco-in{padding:calc(24px + var(--sat)) calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal))}
+/* orientação, meus links e leitura das questões */
+.guia{margin:0 0 16px;padding:14px 16px;border-radius:14px;background:var(--pri-soft);border-left:5px solid var(--pri);line-height:1.5}
+.guia>b{display:block;margin-bottom:4px}.guia ol{margin:6px 0;padding-left:20px}.guia li{margin:4px 0}.guia-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ml{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}.ml a{overflow-wrap:anywhere;min-width:0}
+.sim-q{padding:28px 0;border-bottom:2px solid var(--pri-soft)}.sim-e{font-weight:700;line-height:1.65;margin:16px 0 22px}.sim-q p:not(.sim-e):not(.sim-rv){margin:16px 0;line-height:1.6}.sim-l{margin-top:18px}
+.qz-en{font-weight:700;margin-bottom:22px}.qz-alts .qz-alt{margin:14px 0}
 </style>
 </head>
 <body>
@@ -1026,7 +1032,7 @@ const Store = {
   KEY:'estudo:v1', VERSAO:1, ok:true, data:null, aviso:'', lastSave:0, _t:null,
   /* objeto base: todas as chaves do modelo de dados (seção 5 do pedido), vazias */
   blank(){ return {versao:1, config:{nome:'',dataProva:'2027-02-21',sons:true,tourVisto:false,dataTeste:''}, retificacao:{conferida:false,data:'',obs:''},
-    dias:{},semanas:{},dominio:{},etapas:{},revisoes:{},fichas:{},quadros:{},erros:{},flashcards:{},questoes:{},simulados:{},anotacoes:{},checklists:{},links:{},backup:{ultimo:''}}; },
+    dias:{},semanas:{},dominio:{},etapas:{},revisoes:{},fichas:{},quadros:{},erros:{},flashcards:{},questoes:{},simulados:{},anotacoes:{},checklists:{},links:{},meus:{},backup:{ultimo:''}}; },
   /* migração: cada passo leva a versão N para N+1. Hoje só existe a versão 1. */
   MIG:{ 0:function(d){ return d; } },
   migrate(d){ const b=this.blank(); if(!d||typeof d!=='object'||Array.isArray(d)) return b;
@@ -1299,7 +1305,7 @@ const Sim={
   letras(x,campo,n,rot){ return '<div class="sim-l"><span>'+rot+'</span>'+Sim.L.map(l=>'<button type="button" class="'+(x[campo][n]===l?'on':'')+'" data-act="sim" data-arg="'+campo+':'+n+':'+l+'" aria-pressed="'+(x[campo][n]===l)+'" aria-label="Questão '+n+', '+rot+' '+l+'">'+l+'</button>').join('')+'</div>'; },
   folha(x){ const g=x.fase==='gab';
     return Sim.areas(x.modo).map(([k,a,b])=>{ let h='';
-      for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'Marcada para revisar':'Revisar depois')+'</button></div>'+(x.qs?'<p class="sim-e" style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(!g&&x.qs&&x.g[n]?(x.v&&x.v[n]?'<p class="sim-rv '+(x.r[n]===x.g[n]?'ok':'no')+'"><b>Gabarito: '+x.g[n]+'</b> · '+(x.r[n]===x.g[n]?'você acertou':'sua resposta: '+(x.r[n]||'em branco'))+'</p>':'')+'<button type="button" class="sim-m" data-act="sim" data-arg="v:'+n+'">'+(x.v&&x.v[n]?'Ocultar resposta':'Ver resposta')+'</button>':'')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
+      for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'Marcada para revisar':'Revisar depois')+'</button></div>'+(x.qs?Qz.tb(x.qs[n].tb?x.qs[n]:Qz.todas().find(q=>q.e===x.qs[n].e))+'<p class="sim-e" style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(!g&&x.qs&&x.g[n]?(x.v&&x.v[n]?'<p class="sim-rv '+(x.r[n]===x.g[n]?'ok':'no')+'"><b>Gabarito: '+x.g[n]+'</b> · '+(x.r[n]===x.g[n]?'você acertou':'sua resposta: '+(x.r[n]||'em branco'))+'</p>':'')+'<button type="button" class="sim-m" data-act="sim" data-arg="v:'+n+'">'+(x.v&&x.v[n]?'Ocultar resposta':'Ver resposta')+'</button>':'')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
       return UI.card({id:'sim-'+k,title:Sim.N[k]+' ('+a+' a '+b+')',body:h}); }).join(''); },
   tela(){ const x=Sim.atual(); if(!x) return null;
     if(x.fase==='prova') return {body:UI.card({id:'sim-t',title:'Simulado '+Sim.nome(x.modo),body:'<div id="sim-tm">'+Sim.tempo()+'</div><p class="sub">Área em que você está agora (o tempo é contado por área):</p><div class="row-btns">'+Object.keys(Sim.N).map(k=>Sim.bt((x.area===k?'✓ ':'')+Sim.N[k],'area:'+k)).join('')+'</div><div class="row-btns">'+Sim.bt(x.ini?'Pausar':'Continuar','pausa')+Sim.bt(S.full?'Sair da tela cheia':'Tela cheia','tela')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
@@ -1321,7 +1327,7 @@ const Sim={
       UI.card({id:'res-hist',title:'Histórico',body:'<ul class="list">'+f.slice().reverse().map(v=>li(Sim.nome(v.modo)+' · '+Sim.dia(v.data)+'<div class="s">'+Sim.calc(v).ac+' de '+Sim.total(v.modo)+'</div>',Sim.bt('Ver','ver:'+v.id)+Sim.bt('Apagar','apagar:'+v.id,'danger'))).join('')+'</ul>'}); },
   act(arg){ const [a,b,c]=String(arg).split(':'), x=Sim.atual(), o=x&&Store.data.simulados[x.id];
     const pergunta=(titulo,texto,ok,acao)=>UI.sheet({title:titulo,body:'<p>'+texto+'</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+Sim.bt(ok,acao,'danger solid')+'</div>'});
-    if(a==='iniciar'){ const m=S.sel.modo||'mini'; Store.data.simulados['s'+Date.now()]={modo:m,data:D.iso(D.today()),criado:Date.now(),fase:'prova',seg:0,ini:Date.now(),area:'esp',t:{esp:0,por:0,pol:0},r:{},g:{},m:{}}; Qz.paraSimulado(Object.values(Store.data.simulados).pop()); }
+    if(a==='iniciar'){ const m=S.sel.modo||(Sim.feitos().some(f=>f.modo==='diag')?'mini':'diag'); Store.data.simulados['s'+Date.now()]={modo:m,data:D.iso(D.today()),criado:Date.now(),fase:'prova',seg:0,ini:Date.now(),area:'esp',t:{esp:0,por:0,pol:0},r:{},g:{},m:{}}; Qz.paraSimulado(Object.values(Store.data.simulados).pop()); }
     else if(a==='ver') S.sel.sim=b;
     else if(a==='apagar') return pergunta('Apagar este simulado?','Ele sai do histórico. Não dá para desfazer.','Apagar','apagar-ok:'+b);
     else if(a==='apagar-ok'){ delete Store.data.simulados[b]; UI.close(); }
@@ -1413,7 +1419,7 @@ Screens.hoje={
         return '<div class="bcard'+(ok?' ok':'')+(i===nx?' next':'')+'"><div class="bt">'+UI.cbx('blk'+i,'Marcar '+b[0],ok)+'<div class="grow"><div class="t">'+b[0]+'</div><div class="s">'+b[1]+' min'+(ok?' · feito':'')+'</div></div>'+(i===nx?UI.tag('ok','Próximo'):'')+'</div>'+
           '<p class="sub">'+UI.esc(b[2])+'</p>'+UI.bar(ok?100:0)+UI.btn({label:ok?'Refazer bloco':'Iniciar bloco',icon:'play',act:'timer',arg:'bloco|'+i,cls:'sm'})+'</div>'; }).join('')+'</div>'});
     const dia=(Store.data.dias[iso]||{});
-    return {body:Bib.lembrete()+retif+avisos+hero+plano+blocos+minis, primary:dia.concluido?pri('Reabrir o dia','check','concluir'):(nx>=0?pri('Iniciar: '+Data.blocos[nx][0],'play','timer','bloco|'+nx):pri('Concluir o dia','check','concluir'))}; },
+    return {body:Bib.lembrete()+retif+avisos+hero+plano+blocos+minis, primary:!Sim.feitos().some(f=>f.modo==='diag')?pri('Fazer o diagnóstico','play','goto','treinar/simulado'):dia.concluido?pri('Reabrir o dia','check','concluir'):(nx>=0?pri('Iniciar: '+Data.blocos[nx][0],'play','timer','bloco|'+nx):pri('Concluir o dia','check','concluir'))}; },
   revisoes(){ return {body:UI.card({id:'h-rev',title:'Revisões de hoje',action:UI.btn({label:'Ir ao Edital',act:'goto',arg:'edital/esp',cls:'sm'}),
       body:Rev.cardBody('hoje')})+Rev.integradaCard()+
       UI.card({id:'h-pend',title:'Dias pendentes do roteiro',action:UI.btn({label:'Abrir ajustes',act:'goto',arg:'roteiro/ajustes',cls:'sm'}),body:(function(){ const pd=D.pendentes(); return pd.length?'<ul class="list">'+pd.map(q=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">Semana '+q.n+' · '+Data.dias[q.i]+' '+D.dm(q.t)+'</div>'+(q.m?'<div class="s">'+UI.esc(q.m)+'</div>':'')+'</div>'+UI.btn({label:'Abrir semana',act:'open-sem',arg:String(q.n),cls:'sm'})+'</div></li>').join('')+'</ul>':UI.empty({em:'leaf',text:'Nenhum dia pendente. Se perder um dia, use “Perdi um dia” no Roteiro.'}); })()})+UI.card({id:'h-erros',title:'Erros do caderno para rever',action:UI.btn({label:'Abrir erros',act:'goto',arg:'revisar/erros',cls:'sm'}),body:(function(){ const l=Err.paraRever(); if(!l.length) return UI.empty({em:'notebook',text:Err.lista().length?'Todos os erros do caderno já foram revisados.':'Nenhum erro registrado ainda. Anote o primeiro quando errar uma questão.'});
@@ -1480,7 +1486,7 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
   if(ds==='visao'){ const a=avgOf(id);
     const c=Data.conteudo[id]||{};
     body=head+UI.card({id:'a-edital-'+id,title:'O que o edital pede',body:'<span class="ed-l">O edital diz</span>'+(c.edital||[]).map(q=>'<p class="ed-q">'+UI.esc(q)+'</p>').join('')+(c.complemento?'<div class="gu-b"><span class="ed-l">Complemento do guia</span><p>'+UI.esc(c.complemento)+'</p></div>':'<p class="sub">O guia não traz complemento para este assunto.</p>')})+
-      UI.card({id:'a-dom-'+id,title:'Nota de domínio',action:'<span class="avg '+avgCls(a)+'" style="margin-right:8px">'+avgTxt(a)+'</span>',body:'<p class="sub">'+Data.escala.join(' · ')+'</p>'+
+      UI.card({id:'a-dom-'+id,title:'Nota de domínio',action:'<span class="avg '+avgCls(a)+'" style="margin-right:8px">'+avgTxt(a)+'</span>',body:'<p class="note"><b>Quando preencher:</b> no fim do estudo do assunto, depois das questões, sem consultar nada. Refaça a cada revisão. Antes de estudar, deixe em branco.</p><p class="sub">'+Data.escala.join(' · ')+'</p>'+
         Data.niveis.map((n,i)=>'<div class="dom-row"><b>'+(i+1)+'. '+n[0]+'</b> <span class="sub">— '+n[1]+'</span><div class="seg" style="margin-top:8px" role="group" aria-label="Nota de '+n[0]+'">'+[0,1,2,3].map(v=>'<button type="button" data-act="dom" data-g="dom:'+id+':'+i+'" data-v="'+v+'" aria-pressed="'+(S.sel['dom:'+id+':'+i]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')})+
       UI.card({id:'a-fazer-'+id,title:'O que você deve conseguir fazer',action:UI.tag('nt','Do guia'),body:'<p>'+UI.esc(c.fazer||'')+'</p>'})+
       UI.card({id:'a-fontes-'+id,title:'Fontes',action:UI.tag('nt','Do guia')+' '+UI.btn({label:'Biblioteca',act:'goto',arg:'biblioteca/fontes',cls:'sm'}),body:'<p>'+UI.esc(c.fontes||'')+'</p>'+Bib.doAssunto(c.fontes||'')+'</p><p class="note" style="margin-top:8px">Links e status de cada fonte: Biblioteca › Fontes.</p>'})+
@@ -1543,7 +1549,7 @@ Screens.treinar={
       UI.field('Assunto','<select><option>Todos os assuntos</option></select>')+UI.field('Quantidade',UI.chips('tq',[['5','5'],['10','10'],['20','20']],'10'))+
       '<p class="note">Você escreve uma justificativa curta antes de ver o gabarito. Depois analisa todas as alternativas.</p>'}),
       primary:pri('Começar treino','play','soon','',{disabled:true,reason:'Adicione ao menos 1 questão para treinar.'})}; },
-  simulado(){ const run=Sim.tela(); if(run) return run; const m=S.sel.modo||'mini'; return {body:UI.card({id:'t-modo',title:'Escolha o simulado',body:'<ul class="list sel">'+Data.modos.map(x=>'<li class="'+(m===x[0]?'on':'')+'"><button type="button" class="li" data-act="chip" data-g="modo" data-v="'+x[0]+'" aria-pressed="'+(m===x[0])+'"><div class="grow"><div class="t">'+x[1]+' · '+x[2]+'</div><div class="s">'+x[3]+'</div></div>'+(m===x[0]?UI.ic('check'):'')+'</button></li>').join('')+'</ul>'+
+  simulado(){ const run=Sim.tela(); if(run) return run; const m=S.sel.modo||(Sim.feitos().some(f=>f.modo==='diag')?'mini':'diag'); return {body:UI.card({id:'t-modo',title:'Escolha o simulado',body:'<ul class="list sel">'+Data.modos.map(x=>'<li class="'+(m===x[0]?'on':'')+'"><button type="button" class="li" data-act="chip" data-g="modo" data-v="'+x[0]+'" aria-pressed="'+(m===x[0])+'"><div class="grow"><div class="t">'+x[1]+' · '+x[2]+'</div><div class="s">'+x[3]+'</div></div>'+(m===x[0]?UI.ic('check'):'')+'</button></li>').join('')+'</ul>'+
       '<p class="note" style="margin-top:8px">Ritmo: 3 min 36 s por questão. Sem questões suas, o simulado vira uma folha de respostas em branco com cronômetro.</p>'})+
       UI.card({id:'t-cal',title:'Calendário dos simulados do guia',body:'<ul class="list">'+Data.simulados.map(s=>'<li><div class="li"><div class="grow"><div class="t">'+s[0]+'</div><div class="s">'+s[1]+'</div></div></div></li>').join('')+'</ul>'}),
       primary:pri('Iniciar simulado','play','sim','iniciar')}; },
@@ -1623,7 +1629,7 @@ const Cad={
     return (Cad.lixo&&Cad.lixo.id===id?Cad.bt('Desfazer apagar','volta:'+id):'')+l.map((b,i)=>{ const a=id+':'+i;
       return '<div class="blk cad" style="border-left:5px solid '+cor+'"><div class="cad-h"><b>'+UI.esc(b.h||Cad.T[b.t])+'</b>'+Cad.bt(b.fechado?'Abrir':'Recolher','fecha:'+a)+Cad.bt('Mais','mais:'+a).replace('<button','<button aria-label="Mais ações do bloco: '+UI.esc(b.h||Cad.T[b.t])+'"')+'</div>'+(b.fechado?'':Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i))+'</div>'+Cad.bt('+ Inserir aqui','add:'+id+':'+(i+1),'ins-c'); }).join(''); },
   ficha(id){ const r=Rev.doAssunto(id).filter(x=>!x.feita);
-    return UI.card({id:'f-'+id,title:'Ficha: '+findAssunto(id).a[1],body:'<div class="aviso info"><div><b>Nota de domínio: '+avgTxt(avgOf(id))+'</b>Próximas revisões: '+(r.length?r.map(x=>Rev.nome[x.tag]+' '+Rev.dm(x.prox)).join(' · '):'nenhuma')+'.</div></div><div class="fch-g">'+
+    return UI.card({id:'f-'+id,title:'Ficha: '+findAssunto(id).a[1],body:'<div class="aviso info"><div><b>Nota de domínio: '+avgTxt(avgOf(id))+'</b>Próximas revisões: '+(r.length?r.map(x=>Rev.nome[x.tag]+' '+Rev.dm(x.prox)).join(' · '):'nenhuma')+'.</div></div><p class="note"><b>Quando preencher:</b> depois de ler a fonte, com ela fechada. Os campos de questões e erros, só depois de resolver as questões.</p><div class="fch-g">'+
       Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?'':UI.field(f,UI.ta('','fichas.'+id+'.'+i))).join('')+'</div>'}); },
   act(arg){ const [op,id,i0,n]=arg.split(':'), i=+i0;
     if(op==='add') return UI.sheet({title:'Inserir bloco',body:'<div class="chips">'+Object.entries(Cad.T).map(([k,v])=>Cad.bt(v,'ins:'+id+':'+i0+':'+k)).join('')+'</div>'});
@@ -1768,7 +1774,7 @@ const Qz={ L:['A','B','C','D','E'],
     Store.save(); App.render(op==='resp'||op==='chute'); },
   /* usa o banco no simulado quando há questões suficientes em todos os eixos */
   paraSimulado(x){ const pegar=Sim.areas(x.modo).map(([k,a,b])=>({a,b,l:Qz.todas().filter(q=>Qz.eixo(q)===k).sort(()=>Math.random()-.5)}));
-    if(pegar.some(p=>p.l.length<p.b-p.a+1)) return; x.qs={}; pegar.forEach(p=>{ for(let n=p.a;n<=p.b;n++){ const q=p.l[n-p.a]; x.qs[n]={e:q.e,alt:q.alt}; x.g[n]=q.g; } }); }
+    if(pegar.some(p=>p.l.length<p.b-p.a+1)) return; x.qs={}; pegar.forEach(p=>{ for(let n=p.a;n<=p.b;n++){ const q=p.l[n-p.a]; x.qs[n]={e:q.e,alt:q.alt,tb:q.tb}; x.g[n]=q.g; } }); }
 };
 /* texto-base: fica só em banco-questoes.js (window.BANCO_QUESTOES.textos); a questão guarda apenas o id em q.tb */
 Qz.tb=function(q){ try{ const B=window.BANCO_QUESTOES, t=q&&q.tb&&B&&B.textos&&B.textos[q.tb]; if(!t) return '';
@@ -2191,6 +2197,7 @@ const App = {
     if(r.md){ let det=r.md.detail; if(wide&&hasD&&r.md.dseg){ det='<div class="subtabs" role="tablist" aria-label="Sub-abas do assunto" style="padding:0;margin:0 0 12px">'+r.md.dseg.map(([id,l])=>'<button role="tab" type="button" data-act="dsub" data-arg="'+id+'" aria-selected="'+((S.dsub[S.tab]||'visao')===id)+'">'+l+'</button>').join('')+'</div>'+det; }
       content=wide?'<div class="md"><aside class="md-list">'+r.md.list+'</aside><section class="md-detail">'+det+'</section></div>':(hasD?det:r.md.list); }
     else content=r.body;
+    content=Guia.topo(r)+content+Meus.card();
     document.getElementById('main').innerHTML=head+'<div class="lay"><div class="page'+(keep?'':' enter')+'">'+content+'</div>'+App.rail()+'</div>';
     /* botão principal (no máximo 1 por tela) */
     const act=r.fab||r.primary, dock=document.getElementById('dock');
@@ -2200,7 +2207,7 @@ const App = {
     /* barra de abas */
     document.getElementById('nav').innerHTML='<div class="brand">'+'<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0C2F3B"/><path d="M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z" fill="none" stroke="#D4F25A" stroke-width="2" stroke-linejoin="round"/></svg>'+'Estudo</div>'+Data.tabs.map(t=>'<button type="button" data-act="tab" data-arg="'+t.id+'"'+(t.id===S.tab?' aria-current="page"':'')+'><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+Data.icons[t.id]+'</svg><span>'+t.label+'</span></button>').join('');
     App.key=App.viewKey();
-    try{ localStorage.setItem('estudo:nav',JSON.stringify({t:S.tab,s:S.sub})); }catch(e){}
+    Pos.gravar();
     const st=document.querySelector('.subtabs [aria-selected=true]'); if(st) st.scrollIntoView({inline:'center',block:'nearest'});
     window.scrollTo(0,keep&&prevKey===App.key?(S.scroll[prevKey]||0):(S.scroll[App.key]||0));
     edFiltro(); Des.montar();
@@ -2306,6 +2313,7 @@ const App = {
       case 'onde': { const al=[]; Data.eixos.esp.assuntos.concat(Data.eixos.pol.assuntos,Data.eixos.por.assuntos).forEach(a=>{ if(a[2]==='Alta') al.push(a); });
         al.sort((x,y)=>(avgOf(x[0])||0)-(avgOf(y[0])||0)); const top=al.slice(0,3);
         UI.sheet({title:'Onde estudar agora?',body:'<p>Os 3 assuntos de prioridade Alta com a menor nota:</p><ul class="list">'+top.map(a=>'<li><button type="button" class="li" data-act="open-edital" data-arg="'+findAssunto(a[0]).eixo+'|'+a[0]+'"><div class="grow"><div class="t">'+a[1]+'</div><div class="s">'+avgTxt(avgOf(a[0]))+'</div></div>'+UI.ic('go','go')+'</button></li>').join('')+'</ul><div class="row-btns">'+UI.btn({label:'Fechar',act:'close'})+'</div>'}); break; }
+      case 'meus': Meus.act(arg); break;
       case 'restaurar': UI.confirm({title:'Restaurar o backup?',text:'Os dados atuais serão trocados pelos do backup colado. Não dá para desfazer.',ok:'Restaurar',done:'Backup restaurado.'}); break;
       case 'apagar': UI.confirm({title:'Apagar todos os dados?',text:'Tudo será apagado deste aparelho. Copie o backup antes.',ok:'Apagar tudo',danger:1,done:'Exemplo: nada foi apagado.'}); break;
       case 'confirmed': UI.close(); UI.toast(arg); break;
@@ -2329,13 +2337,54 @@ const App = {
       if(e.key==='Tab'){ const d=document.querySelector('#layer [role=dialog]'); if(!d) return; const f=[...d.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.getBoundingClientRect().width>0); if(!f.length) return; const a=document.activeElement, i=f.indexOf(a);
         if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&(i===f.length-1||!d.contains(a))){ e.preventDefault(); f[0].focus(); } } });
     window.matchMedia('(min-width:900px)').addEventListener('change',()=>App.render(true));
-    try{ const n=JSON.parse(localStorage.getItem('estudo:nav')||'null'), tb=n&&Data.tabs.find(t=>t.id===n.t);
-      if(tb){ S.tab=tb.id; Data.tabs.forEach(t=>{ const v=n.s&&n.s[t.id]; if(v&&t.subs.some(x=>x[0]===v)) S.sub[t.id]=v; }); } }catch(e){}
+    const rolagem=Pos.ler();
     const fsc=()=>{ if(S.full&&!(document.fullscreenElement||document.webkitFullscreenElement)&&S.fsOn){ S.fsOn=false; Sim.cheia(false); App.render(true); } else if(document.fullscreenElement||document.webkitFullscreenElement) S.fsOn=true; };
     document.addEventListener('fullscreenchange',fsc); document.addEventListener('webkitfullscreenchange',fsc);
     App.render();
+    if(rolagem) requestAnimationFrame(()=>window.scrollTo(0,rolagem));
+    window.addEventListener('pagehide',()=>Pos.gravar());
     if(!Store.data.config.tourVisto) App.tour(0);
   }
+};
+
+/* ===== Posição, orientação de continuidade e meus links ===== */
+const Pos={
+  gravar(){ const p={t:S.tab,s:S.sub,d:S.detail,ds:S.dsub,tr:S.tr,y:window.scrollY};
+    try{ localStorage.setItem('estudo:nav',JSON.stringify(p)); }catch(e){}
+    try{ history.replaceState(null,'','#'+[S.tab,S.sub[S.tab],S.detail[S.tab]||'',S.dsub[S.tab]||''].map(encodeURIComponent).join('/')); }catch(e){} },
+  ler(){ let n=null; try{ n=JSON.parse(localStorage.getItem('estudo:nav')); }catch(e){}
+    try{ history.scrollRestoration='manual'; }catch(e){}
+    const aba=id=>Data.tabs.find(t=>t.id===id), ok=(t,v)=>t.subs.some(x=>x[0]===v);
+    if(n){ if(aba(n.t)) S.tab=n.t; Data.tabs.forEach(t=>{ const v=n.s&&n.s[t.id]; if(v&&ok(t,v)) S.sub[t.id]=v; }); Object.assign(S.detail,n.d); Object.assign(S.dsub,n.ds); if(n.tr) S.tr=n.tr; }
+    let h=[]; try{ h=location.hash.slice(1).split('/').map(decodeURIComponent); }catch(e){}
+    const t=aba(h[0]); if(t){ S.tab=t.id; if(ok(t,h[1])) S.sub[t.id]=h[1]; S.detail[t.id]=h[2]||null; if(h[3]) S.dsub[t.id]=h[3]; }
+    return n&&n.y||0; }
+};
+const Guia={
+  caixa(titulo,texto,botoes){ return '<div class="guia"><b>'+titulo+'</b>'+texto+(botoes?'<div class="guia-b">'+botoes.map(([l,act,arg])=>UI.btn({label:l,act,arg,cls:'sm'})).join('')+'</div>':'')+'</div>'; },
+  topo(r){ const t=S.tab, sub=S.sub[t], diag=Sim.feitos().some(x=>x.modo==='diag'), g=this.caixa;
+    if(t==='hoje'&&sub==='plano'){
+      if(!diag) return g('Comece por aqui, nesta ordem','<ol><li>Confira a inscrição e a Retificação nº 05.</li><li>Faça o <b>simulado diagnóstico sem ler nada antes</b>. Ele mostra o que você já sabe.</li><li>No fim, toque em “Encerrar prova” e depois em “Ver resultado”.</li><li>Registre os erros. O estudo com leitura começa depois.</li></ol>',[['1. Retificação','goto','biblioteca/fontes'],['2. Simulado','goto','treinar/simulado'],['4. Erros','goto','revisar/erros']]);
+      return g('Seu ciclo de cada dia de estudo','<ol><li>Abra o assunto no Edital e leia a fonte.</li><li>Feche a fonte e preencha a <b>ficha</b>.</li><li>Resolva questões e corrija.</li><li>Dê a <b>nota de domínio</b> e toque em “Marcar estudado hoje”.</li><li>Faça as revisões vencidas e conclua o dia.</li></ol>',[['Escolher assunto','goto','edital/esp'],['Questões','goto','treinar/treino'],['Revisões','goto','revisar/fila']]); }
+    if(t==='edital'&&r.md&&r.md.has){ const ds=S.dsub.edital||'visao';
+      return g('Ordem neste assunto','<ol><li>Visão geral: veja o que o edital pede e leia a fonte.</li><li>Fichas: preencha com a fonte fechada.</li><li>Treinar: resolva questões.</li><li>Erros: registre o que errou.</li><li>Visão geral: dê a nota de domínio e marque como estudado.</li></ol>',[['Visão geral','dsub','visao'],['Fichas','dsub','fichas'],['Questões','goto','treinar/treino'],['Erros','dsub','erros']].filter(b=>b[2]!==ds)); }
+    if(t==='treinar'&&sub==='simulado'&&!diag&&!Sim.atual()) return g('Diagnóstico: sem estudar antes','Deixe “Diagnóstico” selecionado e toque em “Iniciar simulado”. Não consulte nada. O que não souber, marque no palpite e toque em “Revisar depois”.');
+    if(t==='treinar'&&sub==='resultados'&&Sim.feitos().length) return g('E agora?','Registre cada erro abaixo. Depois, nos assuntos que você errou, leia a fonte, faça a ficha e só então dê a nota de domínio.',[['Lacunas','goto','edital/lacunas'],['Erros','goto','revisar/erros']]);
+    if(t==='ferramentas'&&sub==='fichas') return g('Aqui é só o modelo','A ficha que fica salva está em Edital › assunto › Fichas. Preencha depois de ler, com a fonte fechada.',[['Ir ao Edital','goto','edital/esp']]);
+    return ''; }
+};
+const Meus={
+  chave(){ const d=S.detail[S.tab]; return (S.tab==='edital'&&d)?'a:'+d:S.tab+'/'+S.sub[S.tab]+(d?'/'+d:''); },
+  nome(k){ if(k.indexOf('a:')===0){ const f=findAssunto(k.slice(2)); return f?f.a[1]:'Assunto'; } const [t,s]=k.split('/'), tb=Data.tabs.find(x=>x.id===t), sb=tb&&tb.subs.find(x=>x[0]===s); return sb?tb.label+' › '+sb[1]:k; },
+  itens(k){ return ((Store.data.meus||{})[k]||[]).map((l,i)=>'<li class="ml"><a class="lnk" target="_blank" rel="noopener" href="'+UI.esc(l.u)+'">'+UI.esc(l.t||l.u)+'</a>'+UI.btn({label:'Apagar',act:'meus',arg:i+'|'+k,cls:'sm'})+'</li>').join(''); },
+  card(){ if(S.tab==='biblioteca'&&S.sub.biblioteca==='backup') return ''; const x=Sim.atual(); if(x&&S.tab==='treinar'&&S.sub.treinar==='simulado') return '';
+    const k=this.chave(), todos=k==='biblioteca/fontes'?Object.keys(Store.data.meus||{}).filter(o=>o!==k&&Store.data.meus[o].length).map(o=>'<p class="sub"><b>'+UI.esc(this.nome(o))+'</b></p><ul class="list">'+this.itens(o)+'</ul>').join(''):'';
+    return UI.card({id:'meus-links',title:'Meus links de fontes',body:'<ul class="list">'+this.itens(k)+'</ul>'+UI.field('Nome da fonte','<input type="text" id="ml-t">')+UI.field('Link','<input type="url" id="ml-u" placeholder="https://…">')+UI.btn({label:'Salvar link',act:'meus',arg:'add'})+todos}); },
+  act(arg){ const m=Store.data.meus||(Store.data.meus={});
+    if(arg==='add'){ let u=document.getElementById('ml-u').value.trim(); if(!u) return UI.toast('Cole o link primeiro'); if(!/^https?:\/\//i.test(u)) u='https://'+u;
+      const k=this.chave(); (m[k]||(m[k]=[])).push({t:document.getElementById('ml-t').value.trim(),u}); Store.write(); UI.toast('Link salvo'); }
+    else { const c=arg.indexOf('|'), k=arg.slice(c+1); if(!confirm('Apagar este link?')) return; m[k].splice(+arg.slice(0,c),1); Store.write(); }
+    App.render(true); }
 };
 App.init(); A11y.liga();
 </script>
