@@ -23,7 +23,7 @@
   --line:#E4E3DD;
   --c-ac:#16803C; --c-er:#E11D48; --c-du:#D97706; --c-rev:#2563EB; --c-prog:#0D9488; --c-evo:#5F46E7; --c-rosa:#DB2777;
   --esp:#5F46E7; --esp-t:#ECE9FD;
-  --pol:#137333; --pol-t:#DCF5E3;
+  --pol:#16803C; --pol-t:#D8F5E1;
   --por:#C95F08; --por-t:#FFE8CC; --por-txt:#8A3B05;
   --radius:22px; --nav-h:64px; --side-w:224px; --head-h:112px;
   --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
@@ -438,6 +438,48 @@ body.des-open{overflow:hidden}
 .bcard.next{border:2px solid var(--pri);box-shadow:var(--shadow)}
 .bcard .bt .tag{flex:none}
 .dia-hoje{background:var(--pri-soft);border-radius:14px;box-shadow:inset 4px 0 0 var(--pri)}
+/* Edital como gavetas */
+.gv{background:var(--card);border-radius:20px;box-shadow:var(--shadow);margin:0 0 14px;border-left:8px solid var(--esp);overflow:hidden}
+.gv-pol{border-left-color:var(--pol)}.gv-por{border-left-color:var(--por)}
+.gv-h{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:16px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.gv-ring{flex:none;position:relative;width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.gv-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}
+.gv-ring b{position:relative;font-size:13px;font-weight:800}
+.gv-t{flex:1;min-width:0;display:block}
+.gv-t b{display:block;font-size:20px;letter-spacing:-.01em}
+.gv-t>span{display:block;font-size:14px;color:var(--txt2d);margin-top:2px}
+.gv-seg{display:flex!important;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 4px!important}
+.gv-seg i.c{background:var(--ok)}.gv-seg i.m{background:var(--warn)}
+.gv-ch{flex:none;width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.gv.on .gv-ch{transform:rotate(180deg)}
+.gv-b{padding:0 16px 12px;border-top:1px solid var(--line)}
+.gl{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);margin-right:12px;box-sizing:border-box}
+.gl-m{border-color:var(--warn);background:linear-gradient(90deg,var(--warn) 50%,transparent 50%)}
+.gl-c{border-color:var(--ok);background:var(--ok)}
+/* Roteiro como trilha */
+.tr-sum{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);margin:0 0 16px}
+.tr-k{font-size:16px;margin:0 0 4px}.tr-k b{color:var(--pri);font-size:24px;letter-spacing:-.02em}
+.trail{list-style:none;margin:0;padding:0}
+.tr-st{position:relative}
+.tr-st::before{content:"";position:absolute;left:20px;top:44px;bottom:0;width:4px;border-radius:2px;background:var(--line)}
+.tr-st:last-child::before{display:none}
+.tr-done::before{background:var(--ok)}
+.tr-b{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:44px;text-align:left;background:none;border:0;padding:0 0 18px;font:inherit;color:inherit;cursor:pointer}
+.tr-node{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;background:#fff;border:3px solid var(--line);color:var(--txt2d);position:relative;z-index:1}
+.tr-node svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tr-done .tr-node{background:var(--ok);border-color:var(--ok)}
+.tr-cur .tr-node{background:var(--ink);border-color:var(--pri);color:var(--acc);box-shadow:0 0 0 5px var(--pri-soft)}
+.tr-late .tr-node{border-color:var(--warn);color:var(--warn-txt)}
+.tr-body{flex:1;min-width:0;display:block;background:var(--card);border:2px solid transparent;border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.tr-cur .tr-body,.tr-st.on .tr-body{border-color:var(--pri)}
+.tr-st.on .tr-body{background:var(--pri-soft)}
+.tr-t{display:block;font-weight:700;font-size:16px}
+.tr-s{font-size:14px;color:var(--txt2d);margin:2px 0 8px}
+.tr-dots{display:flex;gap:5px;margin:0 0 8px}
+.tr-dots i{width:20px;height:8px;border-radius:4px;background:var(--line)}
+.tr-dots i.on{background:var(--ok)}.tr-dots i.pd{background:var(--warn)}
+.tr-f{display:block;font-size:14px;font-weight:600;color:var(--txt2d)}
+.tr-cur .tr-f{color:var(--pri)}.tr-done .tr-f{color:var(--ok)}.tr-late .tr-f{color:var(--warn-txt)}
 @media (min-width:1100px){.lay .minis .mini:first-child{display:none}}
 /* REFINO (lote 3): Edital › assunto */
 .ed-l{display:block;font-size:var(--fs-1);font-weight:700;color:var(--txt2d);margin:0 0 8px}
@@ -610,9 +652,11 @@ h1{font-weight:800;letter-spacing:-.04em}
 .hero .big b{text-shadow:0 0 30px rgba(212,242,90,.4)}
 .hero .wk{box-shadow:0 8px 20px -8px rgba(212,242,90,.6)}
 .rcard{background:linear-gradient(160deg,#fff 40%,#F3F1FF 100%);border:1px solid #E6E2FB;box-shadow:0 16px 34px -22px rgba(95,70,231,.45)}
+.rcard.rhero{background:radial-gradient(90% 120% at 100% 0%,rgba(95,70,231,.95) 0%,transparent 58%),radial-gradient(80% 110% at 0% 100%,rgba(139,120,245,.45) 0%,transparent 55%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/28px 28px,var(--ink);border:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:0 26px 50px -24px rgba(95,70,231,.75)}
+.rcard.rhero .rbig b{text-shadow:0 0 30px rgba(212,242,90,.4)}
 .bar{height:10px}
 .bar>i{background:linear-gradient(90deg,#4A35D0,#7455EE);box-shadow:0 0 12px -2px rgba(95,70,231,.5)}
-.bar.esp>i{background:linear-gradient(90deg,#4A35D0,#8B78F5)}.bar.pol>i{background:linear-gradient(90deg,#137333,#34C46B)}.bar.por>i{background:linear-gradient(90deg,#C95F08,#FB9A3C)}
+.bar.esp>i{background:linear-gradient(90deg,#4A35D0,#8B78F5)}.bar.pol>i{background:linear-gradient(90deg,#16803C,#4ADE80)}.bar.por>i{background:linear-gradient(90deg,#C95F08,#FB9A3C)}
 .bar.teal>i{background:linear-gradient(90deg,#0D9488,#2DD4BF)}.bar.viol>i{background:linear-gradient(90deg,#5F46E7,#A99BF7)}.bar.azul>i{background:linear-gradient(90deg,#2563EB,#60A5FA)}.bar.done>i{background:linear-gradient(90deg,#16803C,#4ADE80)}
 .chart i{position:relative}
 .chart i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 70%)}
@@ -1555,9 +1599,13 @@ Screens.hoje={
 /* ---------- ROTEIRO ---------- */
 Screens.roteiro={
 semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
-    const list='<ul class="list sel">'+Data.roteiro.semanas.map((w,i)=>{ const n=i+1, k=D.progSem(n), sm=Data.semanas[i], tema=(w.esp&&w.esp.length)?w.esp[w.esp.length-1]:'';
-      return '<li class="'+(id==='sem-'+n?'on':'')+'"><button type="button" class="li" data-act="open" data-arg="sem-'+n+'"><div class="grow"><div class="t">Semana '+n+' · '+sm[0]+(n===cur?' '+UI.tag('media','Esta semana'):'')+'</div>'+
-        '<div class="s clamp2">'+(sm[1]?UI.esc(sm[1])+' · ':'')+UI.esc(tema)+'</div>'+UI.bar(Math.round(k/6*100))+'<div class="s">'+k+' de 6 dias'+(((Store.data.semanas[n]||{}).entrega)?' · entrega feita':'')+'</div></div>'+UI.ic('go','go')+'</button></li>'; }).join('')+'</ul>';
+    const SD=Store.data.semanas, tot=Data.roteiro.semanas.reduce((t,w,i)=>t+D.progSem(i+1),0);
+    const resumo='<div class="tr-sum"><div class="tr-k">Você está na semana <b>'+cur+'</b> de 10</div><div class="s">'+tot+' de 60 dias marcados · faltam '+(60-tot)+'</div>'+UI.bar(Math.round(tot/60*100))+'</div>';
+    const list=resumo+'<ol class="trail" aria-label="Trilha das 10 semanas">'+Data.roteiro.semanas.map((w,i)=>{ const n=i+1, k=D.progSem(n), sm=Data.semanas[i], tema=(w.esp&&w.esp.length)?w.esp[w.esp.length-1]:'', sx=SD[n]||{}, dd=sx.dias||{}, pd=sx.pend||{}, fal=6-k;
+      const st=k===6?'done':n===cur?'cur':n<cur?'late':'next';
+      const dots='<span class="tr-dots" role="img" aria-label="'+k+' de 6 dias">'+[0,1,2,3,4,5].map(j=>'<i class="'+(dd[j]?'on':pd[j]?'pd':'')+'"></i>').join('')+'</span>';
+      const fim=st==='done'?'Concluída'+(sx.entrega?' · entrega feita':'')+(n===cur?' · semana atual':''):st==='cur'?'Você está aqui · '+(fal===1?'falta 1 dia':'faltam '+fal+' dias'):st==='late'?(fal===1?'Falta 1 dia':'Faltam '+fal+' dias'):(k?k+' de 6 dias':'Ainda não começou');
+      return '<li class="tr-st tr-'+st+(id==='sem-'+n?' on':'')+'"><button type="button" class="tr-b" data-act="open" data-arg="sem-'+n+'"'+(n===cur?' aria-current="step"':'')+'><span class="tr-node">'+(st==='done'?UI.ic('check'):n)+'</span><span class="tr-body"><span class="tr-t">Semana '+n+' · '+sm[0]+'</span><span class="tr-s clamp2">'+(sm[1]?UI.esc(sm[1])+' · ':'')+UI.esc(tema)+'</span>'+dots+'<span class="tr-f">'+fim+'</span></span></button></li>'; }).join('')+'</ol>';
     const n=id?parseInt(id.slice(4),10):0, w=n?Data.roteiro.semanas[n-1]:null; let det;
     if(w){ const sm=Data.semanas[n-1], k=D.progSem(n), pend=((Store.data.semanas[n]||{}).pend)||{};
       const head='<div class="card"><div class="card-h"><div class="card-t"><h2>Semana '+n+' · '+sm[0]+'</h2></div></div><div class="card-b">'+(sm[1]?'<p>'+UI.tag('warn',sm[1])+'</p>':'')+'<div class="sub">'+k+' de 6 dias marcados</div>'+UI.bar(Math.round(k/6*100))+'</div></div>';
@@ -1614,9 +1662,12 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
   const dsegItems=[['visao','Visão geral'],['etapas','Etapas'],['caderno','Caderno'],['fichas','Fichas'],['erros','Erros']];
   return {body,primary,fab,dseg:dsegItems,title:f.a[1],crumbExtra:ex.curto}; }
 ['esp','pol','por'].forEach(k=>{ Screens.edital=Screens.edital||{}; Screens.edital[k]=function(){ const ex=Data.eixos[k]; const id=S.detail.edital;
-  const list='<div class="card accent-'+k+'"><div class="card-h"><div class="card-t"><h2>'+ex.nome+'</h2></div><span class="tag '+k+'" style="margin-right:12px">'+ex.q+' questões</span></div><div class="card-b" style="padding-top:0">'+
-    '<label class="field" style="margin:0 0 8px"><span class="sr">Buscar no edital</span><input type="search" id="ed-q" data-edq="1" value="'+UI.esc(S.edq||'')+'" placeholder="Buscar no edital" aria-label="Buscar no edital"></label><div id="ed-res" aria-live="polite"></div>'+
-    '<ul class="list sel">'+ex.assuntos.map(a=>'<li data-edli="'+a[0]+'" class="'+(id===a[0]?'on':'')+'"><button type="button" class="li" data-act="open" data-arg="'+a[0]+'"><div class="grow"><div class="t">'+a[1]+'</div><div class="s">'+UI.tag(a[2]==='Alta'?'alta':'media',a[2])+' <span class="avg '+avgCls(avgOf(a[0]))+'" style="margin-left:4px">'+avgTxt(avgOf(a[0]))+'</span></div></div>'+UI.ic('go','go')+'</button></li>').join('')+'</ul></div></div>';
+  const gd=a=>{ const v=avgOf(a[0]); return v==null?'v':v<2?'m':'c'; };
+  const gl=a=>{ const c=gd(a); return '<span class="gl gl-'+c+'" role="img" aria-label="'+(c==='v'?'sem nota':c==='m'?'em construção':'firme')+'"></span>'; };
+  const gav=Object.keys(Data.eixos).map(kk=>{ const e=Data.eixos[kk], n=e.assuntos.length, c=e.assuntos.filter(a=>gd(a)==='c').length, m=e.assuntos.filter(a=>gd(a)==='m').length, pc=Math.round(c/n*100), pm=Math.round(m/n*100), on=!S.gavFech&&kk===k;
+    const body=on?'<div class="gv-b"><ul class="list sel">'+e.assuntos.map(a=>'<li data-edli="'+a[0]+'" class="'+(id===a[0]?'on':'')+'"><button type="button" class="li" data-act="open" data-arg="'+a[0]+'">'+gl(a)+'<div class="grow"><div class="t">'+a[1]+'</div><div class="s">'+UI.tag(a[2]==='Alta'?'alta':'media',a[2])+' <span class="avg '+avgCls(avgOf(a[0]))+'" style="margin-left:4px">'+avgTxt(avgOf(a[0]))+'</span></div></div>'+UI.ic('go','go')+'</button></li>').join('')+'</ul></div>':'';
+    return '<section class="gv gv-'+kk+(on?' on':'')+'"><button type="button" class="gv-h" data-act="gav" data-arg="'+kk+'" aria-expanded="'+on+'"><span class="gv-ring" style="--p:'+pc+'" aria-hidden="true"><b>'+pc+'%</b></span><span class="gv-t"><b>'+e.nome+'</b><span>'+n+' assuntos · '+e.q+' questões</span><span class="gv-seg" aria-hidden="true"><i class="c" style="width:'+pc+'%"></i><i class="m" style="width:'+pm+'%"></i></span><span class="gv-cnt">'+c+' firmes · '+m+' em construção · '+(n-c-m)+' sem nota</span></span>'+UI.ic('chev','gv-ch')+'</button>'+body+'</section>'; }).join('');
+  const list='<label class="field" style="margin:0 0 12px"><span class="sr">Buscar no edital</span><input type="search" id="ed-q" data-edq="1" value="'+UI.esc(S.edq||'')+'" placeholder="Buscar no edital" aria-label="Buscar no edital"></label><div id="ed-res" aria-live="polite"></div>'+gav;
   const has=!!id&&!!findAssunto(id)&&findAssunto(id).eixo===k; const d=has?assuntoDetail(id):null;
   return {md:{list,detail:has?d.body:'<div class="card"><div class="card-b">'+UI.empty({em:'back',text:'Escolha um assunto à esquerda para ver o edital, as etapas e o caderno.'})+'</div></div>',has,title:has?d.title:'',dseg:has?d.dseg:null},
     primary:has?d.primary:pri('Onde estudar agora?','edital','onde'), fab:has?d.fab:null}; }; });
@@ -1723,7 +1774,7 @@ Screens.biblioteca={
 /* ===== ETAPA 10: caderno, fichas, quadros e normas ===== */
 const Cad={
   T:{titulo:'Título',texto:'Texto livre',lista:'Lista de marcar',destaque:'Destaque',quadro:'Quadro',fonte:'Fonte'},
-  K:['importante','dúvida','cai na prova?'], cor:{esp:'#0E7490',pol:'#137333',por:'#C95F08'},
+  K:['importante','dúvida','cai na prova?'], cor:{esp:'#0E7490',pol:'#16803C',por:'#C95F08'},
   bt:(label,arg,cls)=>'<button type="button" class="bt-c '+(cls||'')+'" data-act="cad" data-arg="'+arg+'">'+label+'</button>',
   inp:(path,v,ph)=>'<input type="text" data-store="'+path+'" value="'+UI.esc(v||'')+'" placeholder="'+ph+'" aria-label="'+ph+'">',
   novo(t){ return t==='lista'?{t,itens:[{x:'',ok:false}]}:t==='quadro'?{t,cel:[['',''],['','']]}:t==='destaque'?{t,k:0,x:''}:{t,x:''}; },
@@ -2081,7 +2132,7 @@ const Bq={
       return '<p class="sub" style="margin:12px 0 4px"><b>'+nm+' ('+l.length+')</b></p><ul class="list">'+l.slice(0,5).map(x=>'<li><button type="button" class="li" data-act="bq" data-arg="'+g+':'+UI.esc(x.r)+'"><div class="grow"><div class="t">'+UI.esc(x.t)+'</div><div class="s">'+UI.esc(x.s)+'</div></div>'+UI.ic('go','go')+'</button></li>').join('')+'</ul>'+(l.length>5?'<p class="note">Mais '+(l.length-5)+' resultados. Use uma palavra mais específica.</p>':''); }).join(''); },
   abrir(){ UI.sheet({title:'Buscar',focus:1,body:'<label class="field"><span class="sr">Buscar</span><input type="search" data-gq placeholder="Assuntos, cadernos, fichas, erros, notas, flashcards, questões e links" aria-label="Buscar"></label><div id="bq-res">'+Bq.html('')+'</div><div class="row-btns">'+UI.btn({label:'Fechar',act:'close'})+'</div>'}); },
   ir(arg){ const p=arg.indexOf(':'), g=arg.slice(0,p), r=arg.slice(p+1); UI.close();
-    if(g==='ass'||g==='cad'){ const q=r.split('|'); S.tab='edital'; S.sub.edital=q[0]; S.detail.edital=q[1]; S.dsub.edital=g==='cad'?'caderno':'visao'; App.render(); }
+    if(g==='ass'||g==='cad'){ const q=r.split('|'); S.tab='edital'; S.gavFech=false; S.sub.edital=q[0]; S.detail.edital=q[1]; S.dsub.edital=g==='cad'?'caderno':'visao'; App.render(); }
     else if(g==='fic'){ S.tab='ferramentas'; S.sub.ferramentas='fichas'; S.detail.ferramentas=r; App.render(); }
     else if(g==='err') App.go('revisar','erros');
     else if(g==='not'){ S.nq=''; S.sel.nt=''; App.go('ferramentas','notas'); }
@@ -2452,7 +2503,8 @@ const App = {
       case 'sub': S.sub[S.tab]=arg; S.detail[S.tab]=null; App.render(); break;
       case 'dsub': S.dsub[S.tab]=arg; App.render(); break;
       case 'open': S.detail[S.tab]=arg; if(S.tab==='edital') S.dsub.edital='visao'; App.render(); break;
-      case 'open-edital': { const [k,id]=arg.split('|'); UI.close(); S.tab='edital'; S.sub.edital=k; S.detail.edital=id; S.dsub.edital='visao'; App.render(); break; }
+      case 'gav': { if(arg===S.sub.edital&&!S.gavFech) S.gavFech=true; else { S.gavFech=false; if(arg!==S.sub.edital){ S.sub.edital=arg; S.detail.edital=null; } } App.render(); break; }
+      case 'open-edital': { const [k,id]=arg.split('|'); UI.close(); S.gavFech=false; S.tab='edital'; S.sub.edital=k; S.detail.edital=id; S.dsub.edital='visao'; App.render(); break; }
       case 'back': S.detail[S.tab]=null; App.render(); break;
       case 'goto': { const [t,s]=arg.split('/'); S.detail[t]=null; App.go(t,s); break; }
       case 'fold': { const c=el.closest('.card'); c.classList.toggle('collapsed'); S.collapsed[arg]=c.classList.contains('collapsed'); el.setAttribute('aria-expanded',!c.classList.contains('collapsed')); break; }
