@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Estudo">
 <meta name="theme-color" content="#FDFDF9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%234A35D0'/%3E%3Cpath d='M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z' fill='none' stroke='%23D4F25A' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Estudo — Psicólogo Jandira</title>
 <meta name="claude:search" content="Plataforma pessoal de estudos para concurso, com abas de plano do dia, roteiro de 10 semanas, edital por assunto, revisões, simulados, ferramentas e biblioteca. Visual moderno em fonte Inter, azul-petróleo escuro com detalhe verde-limão, feito para iPad e iPhone. Esta versão traz os dados do guia embutidos e guarda no aparelho o que a pessoa marca.">
 <style>
@@ -438,24 +439,44 @@ body.des-open{overflow:hidden}
 .bcard.next{border:2px solid var(--pri);box-shadow:var(--shadow)}
 .bcard .bt .tag{flex:none}
 .dia-hoje{background:var(--pri-soft);border-radius:14px;box-shadow:inset 4px 0 0 var(--pri)}
+/* Revisar como fichário */
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px 20px;margin:0 10px 22px 0}
+.pl{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:112px;padding:14px;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;cursor:pointer}
+.pl.s2{box-shadow:5px 5px 0 -1px var(--card),5px 5px 0 0 var(--line)}
+.pl.s3{box-shadow:5px 5px 0 -1px var(--card),5px 5px 0 0 var(--line),10px 10px 0 -1px var(--card),10px 10px 0 0 var(--line)}
+.pl b{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.pl-n{font-size:16px;font-weight:700;margin-top:6px}
+.pl-s{font-size:13px;color:var(--txt2d)}
+.pl.on{border-color:var(--pri);background:var(--pri-soft)}
+.pl.on.s2{box-shadow:5px 5px 0 -1px var(--pri-soft),5px 5px 0 0 var(--pri)}
+.pl.on.s3{box-shadow:5px 5px 0 -1px var(--pri-soft),5px 5px 0 0 var(--pri),10px 10px 0 -1px var(--pri-soft),10px 10px 0 0 var(--pri)}
+.pl.vz{border-style:dashed;opacity:.65}
+.fz-wrap{perspective:900px}
+.fz{border:2px solid var(--ink);border-radius:20px;padding:20px 18px;background:#fff;box-shadow:6px 6px 0 var(--line)}
+.fz.fz-v{background:var(--ink);color:#fff}
+.fz.fz-v .sub,.fz.fz-v .fz-k{color:rgba(255,255,255,.75)}
+.fz-k{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2d)}
+.fz.fz-v .fz-in{animation:fzflip .35s ease}
+@keyframes fzflip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
 /* Edital como gavetas */
-.gv{background:var(--card);border-radius:20px;box-shadow:var(--shadow);margin:0 0 14px;border-left:8px solid var(--esp);overflow:hidden}
-.gv-pol{border-left-color:var(--pol)}.gv-por{border-left-color:var(--por)}
-.gv-h{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:16px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.gv-ring{flex:none;position:relative;width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
-.gv-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}
-.gv-ring b{position:relative;font-size:13px;font-weight:800}
+.gv{background:var(--card);border-radius:20px;box-shadow:var(--shadow);margin:0 0 14px;overflow:hidden}
+.gv.on{box-shadow:0 0 0 2px var(--pri),var(--shadow)}
+.gv-h{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 14px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.gv-ring{flex:none;position:relative;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.gv-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+.gv-ring b{position:relative;font-size:11px;font-weight:800}
 .gv-t{flex:1;min-width:0;display:block}
-.gv-t b{display:block;font-size:20px;letter-spacing:-.01em}
-.gv-t>span{display:block;font-size:14px;color:var(--txt2d);margin-top:2px}
-.gv-seg{display:flex!important;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 4px!important}
+.gv-t b{display:block;font-size:18px;line-height:1.2;letter-spacing:-.01em}
+.gv-t>span{display:block;font-size:13px;color:var(--txt2d);margin-top:2px}
+.gv-seg{display:flex!important;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 6px!important}
 .gv-seg i.c{background:var(--ok)}.gv-seg i.m{background:var(--warn)}
-.gv-ch{flex:none;width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.gv-ch{flex:none;width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 .gv.on .gv-ch{transform:rotate(180deg)}
-.gv-b{padding:0 16px 12px;border-top:1px solid var(--line)}
+.gv-b{padding:0 14px 8px;border-top:1px solid var(--line)}
 .gl{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);margin-right:12px;box-sizing:border-box}
 .gl-m{border-color:var(--warn);background:linear-gradient(90deg,var(--warn) 50%,transparent 50%)}
 .gl-c{border-color:var(--ok);background:var(--ok)}
+.gv-cnt{display:flex!important;gap:14px;align-items:center;font-weight:600}.gv-cnt .p{display:inline-flex;align-items:center}.gv-cnt .gl{width:14px;height:14px;border-width:2px;margin:0 5px 0 0}
 /* Roteiro como trilha */
 .tr-sum{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);margin:0 0 16px}
 .tr-k{font-size:16px;margin:0 0 4px}.tr-k b{color:var(--pri);font-size:24px;letter-spacing:-.02em}
@@ -757,7 +778,7 @@ const Data = {
       help:['O roteiro mostra as 10 semanas, com datas e entrega de cada uma.','Se perder um dia, use “Perdi um dia”: o dia fica pendente e o resto do plano não muda.','Primeiro passo: abra a semana atual e marque o dia.']},
     {id:'edital',label:'Edital',subs:[['esp','Específicos'],['pol','Política de Saúde'],['por','Português'],['lacunas','Lacunas']],
       help:['Aqui ficam todos os assuntos do edital, por eixo, com a sua nota de domínio.','A sub-aba Lacunas mostra, em cores, onde você está mais fraca.','Primeiro passo: abra um assunto e toque em “Marcar estudado hoje”.']},
-    {id:'revisar',label:'Revisar',subs:[['fila','Fila'],['cards','Flashcards'],['erros','Erros']],
+    {id:'revisar',label:'Revisar',subs:[['fila','Fichário'],['cards','Flashcards'],['erros','Erros']],
       help:['Aqui você revisa na hora certa e guarda seus erros.','Responda “Errei”, “Com dúvida” ou “Acertei”: cada resposta define quando o item volta.','Primeiro passo: registre o primeiro erro em “Erros”.']},
     {id:'treinar',label:'Treinar',subs:[['questoes','Questões'],['treino','Treino'],['simulado','Simulado'],['resultados','Resultados']],
       help:['Aqui você treina com questões suas e faz simulados cronometrados.','Sem questões suas, o simulado vira uma folha de respostas com cronômetro.','Primeiro passo: escolha um simulado e toque em “Iniciar”.']},
@@ -1666,7 +1687,7 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
   const gl=a=>{ const c=gd(a); return '<span class="gl gl-'+c+'" role="img" aria-label="'+(c==='v'?'sem nota':c==='m'?'em construção':'firme')+'"></span>'; };
   const gav=Object.keys(Data.eixos).map(kk=>{ const e=Data.eixos[kk], n=e.assuntos.length, c=e.assuntos.filter(a=>gd(a)==='c').length, m=e.assuntos.filter(a=>gd(a)==='m').length, pc=Math.round(c/n*100), pm=Math.round(m/n*100), on=!S.gavFech&&kk===k;
     const body=on?'<div class="gv-b"><ul class="list sel">'+e.assuntos.map(a=>'<li data-edli="'+a[0]+'" class="'+(id===a[0]?'on':'')+'"><button type="button" class="li" data-act="open" data-arg="'+a[0]+'">'+gl(a)+'<div class="grow"><div class="t">'+a[1]+'</div><div class="s">'+UI.tag(a[2]==='Alta'?'alta':'media',a[2])+' <span class="avg '+avgCls(avgOf(a[0]))+'" style="margin-left:4px">'+avgTxt(avgOf(a[0]))+'</span></div></div>'+UI.ic('go','go')+'</button></li>').join('')+'</ul></div>':'';
-    return '<section class="gv gv-'+kk+(on?' on':'')+'"><button type="button" class="gv-h" data-act="gav" data-arg="'+kk+'" aria-expanded="'+on+'"><span class="gv-ring" style="--p:'+pc+'" aria-hidden="true"><b>'+pc+'%</b></span><span class="gv-t"><b>'+e.nome+'</b><span>'+n+' assuntos · '+e.q+' questões</span><span class="gv-seg" aria-hidden="true"><i class="c" style="width:'+pc+'%"></i><i class="m" style="width:'+pm+'%"></i></span><span class="gv-cnt">'+c+' firmes · '+m+' em construção · '+(n-c-m)+' sem nota</span></span>'+UI.ic('chev','gv-ch')+'</button>'+body+'</section>'; }).join('');
+    return '<section class="gv gv-'+kk+(on?' on':'')+'"><button type="button" class="gv-h" data-act="gav" data-arg="'+kk+'" aria-expanded="'+on+'"><span class="gv-ring" style="--p:'+pc+'" aria-hidden="true"><b>'+pc+'%</b></span><span class="gv-t"><b>'+e.nome+'</b><span>'+n+' assuntos · '+e.q+' questões</span><span class="gv-seg" aria-hidden="true"><i class="c" style="width:'+pc+'%"></i><i class="m" style="width:'+pm+'%"></i></span><span class="gv-cnt" role="img" aria-label="'+c+' firmes, '+m+' em construção, '+(n-c-m)+' sem nota"><span class="p"><i class="gl gl-c"></i>'+c+'</span><span class="p"><i class="gl gl-m"></i>'+m+'</span><span class="p"><i class="gl gl-v"></i>'+(n-c-m)+'</span></span></span>'+UI.ic('chev','gv-ch')+'</button>'+body+'</section>'; }).join('');
   const list='<label class="field" style="margin:0 0 12px"><span class="sr">Buscar no edital</span><input type="search" id="ed-q" data-edq="1" value="'+UI.esc(S.edq||'')+'" placeholder="Buscar no edital" aria-label="Buscar no edital"></label><div id="ed-res" aria-live="polite"></div>'+gav;
   const has=!!id&&!!findAssunto(id)&&findAssunto(id).eixo===k; const d=has?assuntoDetail(id):null;
   return {md:{list,detail:has?d.body:'<div class="card"><div class="card-b">'+UI.empty({em:'back',text:'Escolha um assunto à esquerda para ver o edital, as etapas e o caderno.'})+'</div></div>',has,title:has?d.title:'',dseg:has?d.dseg:null},
@@ -1678,16 +1699,22 @@ Screens.edital.lacunas=function(){ const all=[]; for(const k in Data.eixos) Data
 
 /* ---------- REVISAR ---------- */
 Screens.revisar={
-  fila(){ const v=Rev.vencidas(), x=v[0];
+  fila(){ const v=Rev.vencidas();
+    const P=[['D1','D+1','1 dia depois'],['D7','D+7','1 semana depois'],['D30','D+30','1 mês depois'],['erro','Erros','questões erradas']];
+    const pil=k=>v.filter(x=>k==='erro'?x.ori==='erro':(x.ori!=='erro'&&x.tag===k));
+    let sel=S.sel.pilha; if(!sel||!pil(sel).length){ const f=P.find(q=>pil(q[0]).length); sel=f?f[0]:(sel||'D1'); }
+    const piles='<div class="pl-grid" role="group" aria-label="Pilhas do fichário">'+P.map(q=>{ const n=pil(q[0]).length; return '<button type="button" class="pl pl-'+q[0]+(sel===q[0]?' on':'')+(n?'':' vz')+(n>2?' s3':n>1?' s2':'')+'" data-act="chip" data-g="pilha" data-v="'+q[0]+'" aria-pressed="'+(sel===q[0])+'"><b>'+n+'</b><span class="pl-n">'+q[1]+'</span><span class="pl-s">'+(n?q[2]:'vazia')+'</span></button>'; }).join('')+'</div>';
     const resp=UI.card({id:'v-resp',title:'Como responder',collapsed:true,sum:'O que cada resposta faz com a revisão.',body:'<div class="row-btns"><span class="tag alta">Errei</span><span class="tag warn">Com dúvida</span><span class="tag ok">Acertei</span></div><p class="note" style="margin-top:8px"><b>Errei:</b> o item volta amanhã. <b>Com dúvida:</b> volta no mesmo intervalo do item (D+1, D+7 ou D+30). <b>Acertei:</b> conclui esta revisão.</p><p class="note">D+1, D+7 e D+30 são as revisões 1, 7 e 30 dias depois de estudar o assunto.</p>'});
-    if(!x) return {body:UI.card({id:'v-fila',title:'Fila de revisão de hoje',body:Rev.cardBody('fila')})+resp,primary:pri('Começar revisão','refresh','soon','',{disabled:true,reason:'Nada para revisar hoje.'})};
+    const lista=pil(sel), x=lista[0];
+    if(!x) return {body:piles+UI.card({id:'v-fila',title:'Fichário de hoje',body:Rev.cardBody('fila')})+resp,primary:pri('Virar o cartão','refresh','soon','',{disabled:true,reason:'Nada para revisar hoje.'})};
     const f=findAssunto(x.a), c=Data.conteudo[x.a]||{}, key=Rev.chave(x), show=S.revShow===key, nv=Rev.nivel(x.tag), late=D.diff(D.mk(D.parse(x.prox)),D.today())>0;
-    const corpo='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'rev',Rev.nome[x.tag])+'</div><h3 style="font-size:20px;margin:10px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub">'+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</p>'+
-      '<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>'+UI.esc(nv[0])+':</b> '+UI.esc(nv[1])+'<br>Responda de cabeça, ou no papel, antes de conferir.</div></div>'+
-      (show?'<p><b>O que conferir:</b> '+UI.esc(c.fazer||'')+'</p><p class="sub" style="margin-bottom:12px">Como foi?</p><div class="row-btns">'+UI.btn({label:'Errei',style:'danger',act:'rev-resp',arg:key+'~errei'})+UI.btn({label:'Com dúvida',act:'rev-resp',arg:key+'~duvida'})+UI.btn({label:'Acertei',act:'rev-resp',arg:key+'~acertei'})+'</div>':'')+
-      '<div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Abrir o assunto',act:'open-edital',arg:f.eixo+'|'+x.a,cls:'sm'})+'</div>';
-    return {body:UI.card({id:'v-fila',title:'Fila de revisão de hoje',action:'<span class="tag nt" style="margin-right:12px">'+D.plural(v.length,'restante','restantes')+'</span>',body:corpo})+resp,
-      primary:show?null:pri('Mostrar o que conferir','check','rev-show',key)}; },
+    const nome=(P.find(q=>q[0]===sel)||P[0])[1];
+    const frente='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'rev',Rev.nome[x.tag])+'</div><h3 style="font-size:22px;margin:12px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub">'+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</p>'+
+      '<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>'+UI.esc(nv[0])+':</b> '+UI.esc(nv[1])+'<br>Responda de cabeça, ou no papel, antes de virar o cartão.</div></div>';
+    const verso='<p class="fz-k">Verso do cartão</p><h3 style="font-size:18px;margin:0 0 8px">'+UI.esc(f.a[1])+'</h3><p><b>O que conferir:</b> '+UI.esc(c.fazer||'')+'</p><p class="sub" style="margin:12px 0">Como foi?</p><div class="row-btns">'+UI.btn({label:'Errei',style:'danger',act:'rev-resp',arg:key+'~errei'})+UI.btn({label:'Com dúvida',act:'rev-resp',arg:key+'~duvida'})+UI.btn({label:'Acertei',act:'rev-resp',arg:key+'~acertei'})+'</div>';
+    const cartao='<div class="fz-wrap"><div class="fz '+(show?'fz-v':'fz-f')+'"><div class="fz-in">'+(show?verso:frente)+'</div></div></div><div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Abrir o assunto',act:'open-edital',arg:f.eixo+'|'+x.a,cls:'sm'})+'</div>';
+    return {body:piles+UI.card({id:'v-fila',title:'Pilha '+nome+' · cartão 1 de '+lista.length,action:'<span class="tag nt" style="margin-right:12px">'+D.plural(v.length,'restante','restantes')+' hoje</span>',body:cartao})+resp,
+      primary:show?null:pri('Virar o cartão','refresh','rev-show',key)}; },
   cards(){ return {body:UI.card({id:'v-cards',title:'Meus flashcards',body:UI.empty({em:'cards',text:'Nenhum flashcard ainda. Crie um com frente e verso, ou gere a partir de uma ficha.'})}),fab:pri('Novo flashcard','plus','novo','flashcard')}; },
   erros(){ const all=Err.lista(), fs=S.sel.ef||'todos', fa=S.sel.efa||'', ft=S.sel.eft||'';
     const l=all.filter(e=>(fs!=='nrev'||!e.rev)&&((fs!=='simulado'&&fs!=='treino')||e.fonte===fs)&&(fs!=='clas'||!Err.cl(e))&&(!fa||e.a===fa)&&(ft===''||String(e.tipo)===ft));
