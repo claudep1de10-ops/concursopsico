@@ -508,6 +508,16 @@ body.des-open{overflow:hidden}
 /* REFINO (lote 5): Treinar e Revisar */
 .qz-tb{margin:8px 0;border:1px solid var(--line);border-radius:var(--r-md);background:#fff;padding:10px 14px}.qz-tb summary{font-weight:600;cursor:pointer;min-height:32px}.qz-tb img{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px}.qz-tx{white-space:pre-wrap;line-height:1.7;margin:8px 0}
 .qz-en{font-size:var(--fs-3);line-height:1.7;white-space:pre-wrap;margin:8px 0 16px;padding:16px max(16px,calc(100% - 72ch)) 16px 16px;background:#F6FAFA;border:1px solid var(--line);border-radius:var(--r-md)}
+.qz-en{font-weight:600}.sim-q{padding:20px 0}.sim-e{font-weight:600;margin:12px 0 16px}.sim-q p:not(.sim-e):not(.sim-rv){margin:10px 0}.sim-rv{margin:10px 0;padding:10px 14px;border-radius:12px;border-left:4px solid}.sim-rv.ok{background:#F2FAF6;border-color:#1F6246}.sim-rv.no{background:#FFFBF0;border-color:#B7791F}.qz-r{margin:12px 0}
+body.sim-full .nav,body.sim-full .head,body.sim-full .rail{display:none!important}body.sim-full main{margin-left:0!important}body.sim-full .lay{display:block!important;padding-right:0!important}body.sim-full .dock{left:0!important;right:0!important;bottom:16px!important;padding-right:16px!important}
+/* etapa 3: nada passa da coluna central (campos de data do iPad têm largura mínima própria) */
+input[type=date]{display:block;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.field,.nm-d,.nm-c>*,.di-g>*,.rt-g>*,.fr-c>*,.fr-d,.nm-l{min-width:0;max-width:100%}
+.nm-c{grid-template-columns:minmax(0,1fr)}.di-g{grid-template-columns:minmax(0,1fr)}
+@media (min-width:560px){.nm-c{grid-template-columns:minmax(0,1fr) minmax(200px,280px)}}
+@media (min-width:700px){.di-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rt-g{grid-template-columns:minmax(0,220px) minmax(0,1fr)}}
+.fr-d{flex-wrap:wrap}.fr-d input{width:min(176px,100%)}.seg{min-width:0}.seg button{min-width:0}
+main{overflow-x:clip}
 .qz-prog{height:6px;border-radius:999px;background:var(--pri-soft);overflow:hidden;margin:0 0 12px}
 .qz-prog i{display:block;height:100%;background:var(--pri);border-radius:999px}
 .qz-alts{display:block;margin:0 0 16px}
@@ -1289,10 +1299,10 @@ const Sim={
   letras(x,campo,n,rot){ return '<div class="sim-l"><span>'+rot+'</span>'+Sim.L.map(l=>'<button type="button" class="'+(x[campo][n]===l?'on':'')+'" data-act="sim" data-arg="'+campo+':'+n+':'+l+'" aria-pressed="'+(x[campo][n]===l)+'" aria-label="Questão '+n+', '+rot+' '+l+'">'+l+'</button>').join('')+'</div>'; },
   folha(x){ const g=x.fase==='gab';
     return Sim.areas(x.modo).map(([k,a,b])=>{ let h='';
-      for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'Marcada para revisar':'Revisar depois')+'</button></div>'+(x.qs?'<p style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
+      for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'Marcada para revisar':'Revisar depois')+'</button></div>'+(x.qs?'<p class="sim-e" style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(!g&&x.qs&&x.g[n]?(x.v&&x.v[n]?'<p class="sim-rv '+(x.r[n]===x.g[n]?'ok':'no')+'"><b>Gabarito: '+x.g[n]+'</b> · '+(x.r[n]===x.g[n]?'você acertou':'sua resposta: '+(x.r[n]||'em branco'))+'</p>':'')+'<button type="button" class="sim-m" data-act="sim" data-arg="v:'+n+'">'+(x.v&&x.v[n]?'Ocultar resposta':'Ver resposta')+'</button>':'')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
       return UI.card({id:'sim-'+k,title:Sim.N[k]+' ('+a+' a '+b+')',body:h}); }).join(''); },
   tela(){ const x=Sim.atual(); if(!x) return null;
-    if(x.fase==='prova') return {body:UI.card({id:'sim-t',title:'Simulado '+Sim.nome(x.modo),body:'<div id="sim-tm">'+Sim.tempo()+'</div><p class="sub">Área em que você está agora (o tempo é contado por área):</p><div class="row-btns">'+Object.keys(Sim.N).map(k=>Sim.bt((x.area===k?'✓ ':'')+Sim.N[k],'area:'+k)).join('')+'</div><div class="row-btns">'+Sim.bt(x.ini?'Pausar':'Continuar','pausa')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
+    if(x.fase==='prova') return {body:UI.card({id:'sim-t',title:'Simulado '+Sim.nome(x.modo),body:'<div id="sim-tm">'+Sim.tempo()+'</div><p class="sub">Área em que você está agora (o tempo é contado por área):</p><div class="row-btns">'+Object.keys(Sim.N).map(k=>Sim.bt((x.area===k?'✓ ':'')+Sim.N[k],'area:'+k)).join('')+'</div><div class="row-btns">'+Sim.bt(x.ini?'Pausar':'Continuar','pausa')+Sim.bt(S.full?'Sair da tela cheia':'Tela cheia','tela')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
       primary:pri('Encerrar prova','check','sim','encerrar')};
     const falta=Sim.total(x.modo)-Object.keys(x.g).length;
     return {body:UI.card({id:'sim-t',title:'Informe o gabarito',body:'<p>Marque o gabarito de cada questão. Questão sem resposta conta como erro.</p><div class="row-btns">'+Sim.bt('Voltar à prova','voltar')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
@@ -1316,18 +1326,24 @@ const Sim={
     else if(a==='apagar') return pergunta('Apagar este simulado?','Ele sai do histórico. Não dá para desfazer.','Apagar','apagar-ok:'+b);
     else if(a==='apagar-ok'){ delete Store.data.simulados[b]; UI.close(); }
     else if(a==='erro'){ const v=Store.data.simulados[b]; S.origem='Simulado '+Sim.nome(v.modo)+' '+Sim.dia(v.data)+', questão '+c; Err.form(null); S.origem=''; return; }
+    else if(a==='tela'){ Sim.cheia(!S.full); }
     else if(!o) return;
     else if(a==='r'||a==='g'){ if(o[a][b]===c) delete o[a][b]; else o[a][b]=c; }
     else if(a==='m') o.m[b]=!o.m[b];
+    else if(a==='v'){ if(!o.r[b]) return UI.toast('Marque a sua resposta antes de ver o gabarito'); o.v=o.v||{}; o.v[b]=!o.v[b]; }
     else if(a==='area'){ const run=o.ini; Sim.fecha(o); o.area=b; if(run) o.ini=Date.now(); }
     else if(a==='pausa'){ if(o.ini) Sim.fecha(o); else o.ini=Date.now(); }
-    else if(a==='encerrar'){ Sim.fecha(o); o.fase='gab'; }
+    else if(a==='encerrar'){ Sim.fecha(o); o.fase='gab'; Sim.cheia(false); }
     else if(a==='voltar') o.fase='prova';
     else if(a==='descartar') return pergunta('Descartar este simulado?','As respostas digitadas serão apagadas.','Descartar','descartar-ok');
-    else if(a==='descartar-ok'){ delete Store.data.simulados[x.id]; UI.close(); }
-    else if(a==='fim'){ o.fase='fim'; S.sel.sim=x.id; Store.save(); App.go('treinar','resultados'); return; }
+    else if(a==='descartar-ok'){ delete Store.data.simulados[x.id]; Sim.cheia(false); UI.close(); }
+    else if(a==='fim'){ Sim.cheia(false); o.fase='fim'; S.sel.sim=x.id; Store.save(); App.go('treinar','resultados'); return; }
     Store.save(); App.render(a!=='iniciar'&&a!=='encerrar'); }
 };
+Sim.cheia=function(on){ S.full=!!on; document.body.classList.toggle('sim-full',S.full);
+  try{ const d=document.documentElement, fs=document.fullscreenElement||document.webkitFullscreenElement;
+    if(on&&!fs){ const f=d.requestFullscreen||d.webkitRequestFullscreen; if(f){ const p=f.call(d); if(p&&p.catch) p.catch(()=>{}); } }
+    else if(!on&&fs){ const f=document.exitFullscreen||document.webkitExitFullscreen; if(f){ const p=f.call(document); if(p&&p.catch) p.catch(()=>{}); } } }catch(e){} };
 setInterval(()=>{ const el=document.getElementById('sim-tm'), x=el&&Sim.atual(); if(x&&x.ini) el.innerHTML=Sim.tempo(); },1000);
 
 /* ===== ETAPA 8: Biblioteca e backup ===== */
@@ -1729,8 +1745,8 @@ const Qz={ L:['A','B','C','D','E'],
     const alts=Qz.L.map((l,i)=>tr.fase?'<div class="dom-row qz-r'+(l===q.g?' cor':l===tr.resp?' min':'')+'"><p><b>'+l+')</b> '+UI.esc(q.alt[i])+(l===q.g?' '+UI.tag('ok','gabarito'):'')+(l===tr.resp?' '+UI.tag('warn','sua resposta'):'')+'</p>'+UI.ta('Por que está certa ou errada?','questoes.'+tr.ids[tr.i]+'.an.'+l)+'</div>':
       '<button type="button" class="qz-alt'+(tr.resp===l?' on':'')+'" data-act="qz" data-arg="resp:'+l+'" aria-pressed="'+(tr.resp===l)+'"><b>'+l+')</b> '+UI.esc(q.alt[i])+'</button>').join('');
     return {body:UI.card({id:'qz-q',title:'Questão '+(tr.i+1)+' de '+tr.ids.length,body:'<div class="qz-prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+tr.ids.length+'" aria-valuenow="'+(tr.i+1)+'"><i style="width:'+Math.round((tr.i+(tr.fase?1:0))*100/tr.ids.length)+'%"></i></div><p class="sub">'+(q.of?'Oficial':'Autoral')+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</p>'+Qz.tb(q)+'<div class="qz-en">'+UI.esc(q.e)+'</div>'+
-      (tr.fase?'<div class="aviso '+(h.ok?'info':'erro')+'" role="status"><div><b>'+(h.ok?'Você acertou':'Você errou')+'</b>em '+Sim.hms(h.seg)+'. Gabarito: '+UI.esc(q.g)+'.</div></div><p class="sub"><b>Sua justificativa:</b> '+UI.esc(h.just)+'</p><p class="sub"><b>Justificativa da questão:</b> '+UI.esc(q.j||'não informada.')+'</p>':'')+'<div class="qz-alts">'+alts+'</div>'+
-      (tr.fase?'<div class="row-btns">'+Qz.bt(h.chute?'✓ Acertei por chute':'Acertei por chute','chute')+Qz.bt('Registrar erro','erro')+'</div><p class="note">Acerto por chute conta como erro.</p>':UI.field('Sua justificativa curta','<textarea id="qz-just">'+UI.esc(tr.just)+'</textarea>'))+'<div class="row-btns">'+Qz.bt('Encerrar treino','sair')+'</div>'}),
+      (tr.fase?'<div class="aviso '+(h.ok?'info':'erro')+'" role="status"><div><b>'+(h.ok?'Você acertou':'Você errou')+'</b>em '+Sim.hms(h.seg)+'. Gabarito: '+UI.esc(q.g)+'.</div></div>'+(h.just?'<p class="sub"><b>Sua justificativa:</b> '+UI.esc(h.just)+'</p>':'')+'<p class="sub"><b>Justificativa da questão:</b> '+UI.esc(q.j||'não informada.')+'</p>':'')+'<div class="qz-alts">'+alts+'</div>'+
+      (tr.fase?'<div class="row-btns">'+Qz.bt(h.chute?'✓ Acertei por chute':'Acertei por chute','chute')+Qz.bt('Registrar erro','erro')+'</div><p class="note">Acerto por chute conta como erro.</p>':UI.field('Sua justificativa curta (opcional)','<textarea id="qz-just">'+UI.esc(tr.just)+'</textarea>'))+'<div class="row-btns">'+Qz.bt('Encerrar treino','sair')+'</div>'}),
       primary:tr.fase?pri('Próxima questão','go','qz','prox'):pri('Ver gabarito','check','qz','ver')}; },
   act(arg){ const [op,v]=arg.split(':'), tr=S.tr, j=document.getElementById('qz-just'); if(tr&&j) tr.just=j.value;
     const q=tr&&(Store.data.questoes||{})[tr.ids[tr.i]];
@@ -1745,7 +1761,7 @@ const Qz={ L:['A','B','C','D','E'],
     else if(op==='comecar') S.tr={ids:Qz.filtro().sort(()=>Math.random()-.5).slice(0,+(S.sel.tq||10)).map(x=>x.id),i:0,ac:0,resp:'',just:'',fase:0,t0:Date.now()};
     else if(op==='sair') S.tr=null;
     else if(op==='resp') tr.resp=v;
-    else if(op==='ver'){ if(!tr.resp||!tr.just.trim()) return UI.toast('Escolha uma alternativa e escreva a justificativa antes de ver a resposta'); const ok=tr.resp===q.g; if(ok) tr.ac++; (q.hist=q.hist||[]).push({d:D.iso(D.today()),r:tr.resp,ok,seg:Math.round((Date.now()-tr.t0)/1000),just:tr.just}); tr.fase=1; }
+    else if(op==='ver'){ if(!tr.resp) return UI.toast('Escolha uma alternativa para ver a resposta'); const ok=tr.resp===q.g; if(ok) tr.ac++; (q.hist=q.hist||[]).push({d:D.iso(D.today()),r:tr.resp,ok,seg:Math.round((Date.now()-tr.t0)/1000),just:tr.just}); tr.fase=1; }
     else if(op==='chute'){ const h=q.hist[q.hist.length-1]; if(!h.ok&&!h.chute) return UI.toast('Só dá para marcar chute em uma resposta certa'); h.chute=!h.chute; h.ok=!h.chute; tr.ac+=h.ok?1:-1; }
     else if(op==='erro'){ S.origem=Qz.origem(q)||'Questão autoral'; Err.form(null,q.a); S.origem=''; return; }
     else if(op==='prox'){ tr.i++; tr.resp=tr.just=''; tr.fase=0; tr.t0=Date.now(); }
@@ -2184,6 +2200,7 @@ const App = {
     /* barra de abas */
     document.getElementById('nav').innerHTML='<div class="brand">'+'<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0C2F3B"/><path d="M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z" fill="none" stroke="#D4F25A" stroke-width="2" stroke-linejoin="round"/></svg>'+'Estudo</div>'+Data.tabs.map(t=>'<button type="button" data-act="tab" data-arg="'+t.id+'"'+(t.id===S.tab?' aria-current="page"':'')+'><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+Data.icons[t.id]+'</svg><span>'+t.label+'</span></button>').join('');
     App.key=App.viewKey();
+    try{ localStorage.setItem('estudo:nav',JSON.stringify({t:S.tab,s:S.sub})); }catch(e){}
     const st=document.querySelector('.subtabs [aria-selected=true]'); if(st) st.scrollIntoView({inline:'center',block:'nearest'});
     window.scrollTo(0,keep&&prevKey===App.key?(S.scroll[prevKey]||0):(S.scroll[App.key]||0));
     edFiltro(); Des.montar();
@@ -2312,6 +2329,10 @@ const App = {
       if(e.key==='Tab'){ const d=document.querySelector('#layer [role=dialog]'); if(!d) return; const f=[...d.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.getBoundingClientRect().width>0); if(!f.length) return; const a=document.activeElement, i=f.indexOf(a);
         if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&(i===f.length-1||!d.contains(a))){ e.preventDefault(); f[0].focus(); } } });
     window.matchMedia('(min-width:900px)').addEventListener('change',()=>App.render(true));
+    try{ const n=JSON.parse(localStorage.getItem('estudo:nav')||'null'), tb=n&&Data.tabs.find(t=>t.id===n.t);
+      if(tb){ S.tab=tb.id; Data.tabs.forEach(t=>{ const v=n.s&&n.s[t.id]; if(v&&t.subs.some(x=>x[0]===v)) S.sub[t.id]=v; }); } }catch(e){}
+    const fsc=()=>{ if(S.full&&!(document.fullscreenElement||document.webkitFullscreenElement)&&S.fsOn){ S.fsOn=false; Sim.cheia(false); App.render(true); } else if(document.fullscreenElement||document.webkitFullscreenElement) S.fsOn=true; };
+    document.addEventListener('fullscreenchange',fsc); document.addEventListener('webkitfullscreenchange',fsc);
     App.render();
     if(!Store.data.config.tourVisto) App.tour(0);
   }
