@@ -1033,7 +1033,7 @@ const Store = {
   KEY:'estudo:v1', VERSAO:1, ok:true, data:null, aviso:'', lastSave:0, _t:null,
   /* objeto base: todas as chaves do modelo de dados (seção 5 do pedido), vazias */
   blank(){ return {versao:1, config:{nome:'',dataProva:'2027-02-21',sons:true,tourVisto:false,dataTeste:''}, retificacao:{conferida:false,data:'',obs:''},
-    dias:{},semanas:{},dominio:{},etapas:{},revisoes:{},fichas:{},quadros:{},erros:{},flashcards:{},questoes:{},simulados:{},anotacoes:{},checklists:{},links:{},meus:{},backup:{ultimo:''}}; },
+    dias:{},semanas:{},dominio:{},etapas:{},revisoes:{},fichas:{},quadros:{},erros:{},flashcards:{},questoes:{},simulados:{},anotacoes:{},checklists:{},links:{},meus:{},backup:{ultimo:''},auto:{log:[]}}; },
   /* migração: cada passo leva a versão N para N+1. Hoje só existe a versão 1. */
   MIG:{ 0:function(d){ return d; } },
   migrate(d){ const b=this.blank(); if(!d||typeof d!=='object'||Array.isArray(d)) return b;
@@ -1070,7 +1070,7 @@ const Store = {
     if(id==='sons') return ['config','sons'];
     return null; },
   /* nota de domínio: quatro notas (0 a 3) e a data da última mudança */
-  setDom(id,i,v){ const d=this.data.dominio[id]||(this.data.dominio[id]={notas:[null,null,null,null],data:''}); d.notas[i]=v; d.data=D.iso(D.today()); this.save(); }
+  setDom(id,i,v){ const d=this.data.dominio[id]||(this.data.dominio[id]={notas:[null,null,null,null],data:''}); d.notas[i]=v; if(i===2) d.auto2=false; d.data=D.iso(D.today()); this.save(); }
 };
 
 /* =========================================================
@@ -1201,7 +1201,7 @@ const Rev = {
   /* quanto falta (ou quanto atrasou) */
   quando(x){ const n=D.diff(D.mk(D.parse(x.prox)),D.today()); return n>0?'venceu há '+D.plural(n,'dia','dias'):n===0?'vence hoje':'em '+D.plural(-n,'dia','dias'); },
   li(x){ const f=findAssunto(x.a); if(!f) return ''; const late=D.diff(D.mk(D.parse(x.prox)),D.today())>0;
-    return '<li><button type="button" class="li" data-act="open-edital" data-arg="'+f.eixo+'|'+x.a+'"><div class="grow"><div class="t">'+UI.esc(f.a[1])+'</div><div class="s">'+UI.eixoTag(f.eixo)+' '+UI.tag(late?'warn':'ok',Rev.nome[x.tag])+' estudado em '+Rev.dm(x.base)+' · '+Rev.quando(x)+'</div></div>'+UI.ic('go','go')+'</button></li>'; },
+    return '<li><button type="button" class="li" data-act="open-edital" data-arg="'+f.eixo+'|'+x.a+'"><div class="grow"><div class="t">'+UI.esc(f.a[1])+'</div><div class="s">'+UI.eixoTag(f.eixo)+' '+UI.tag(late?'warn':'ok',Rev.nome[x.tag])+' '+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</div></div>'+UI.ic('go','go')+'</button></li>'; },
   /* lista das vencidas (Hoje › Revisões e Revisar › Fila) */
   cardBody(modo){ const v=Rev.vencidas(); if(!v.length) return UI.empty(modo==='fila'?{em:'leaf',text:'Nenhuma revisão para hoje. Ao marcar um assunto como estudado, as revisões chegam aqui na data certa.',label:'Ir ao Edital',act:'goto',arg:'edital/esp'}:{em:'leaf',text:'Nenhuma revisão para hoje. Ao marcar um assunto como estudado, as revisões chegam aqui na data certa.'});
     return '<p class="sub">'+D.plural(v.length,'revisão vencida','revisões vencidas')+'. Toque em um item para abrir o assunto.</p><ul class="list">'+v.map(Rev.li).join('')+'</ul>'; },
@@ -1215,7 +1215,7 @@ const Rev = {
   /* cartão do assunto: regra aplicada e revisões criadas */
   cardAssunto(id){ const n=Rev.semana(id), l=Rev.doAssunto(id), hoje=D.iso(D.today());
     const regra=Rev.temD30(id)?'Este assunto é da semana '+n+' do roteiro. “Marcar estudado hoje” cria D+1, D+7 e D+30.':'Este assunto é da semana '+n+' do roteiro. Depois da semana 5 não há D+30: “Marcar estudado hoje” cria D+1 e D+7, e o assunto volta na revisão integrada da semana 10.';
-    const lista=l.length?'<ul class="list">'+l.map(x=>'<li><div class="li"><div class="grow"><div class="t">'+Rev.nome[x.tag]+' · '+Rev.dm(x.prox)+'</div><div class="s">estudado em '+Rev.dm(x.base)+' · '+(x.feita?'feita':Rev.quando(x))+'</div></div></div></li>').join('')+'</ul>':UI.empty({em:'leaf',text:'Nenhuma revisão ainda. Toque em “Marcar estudado hoje” para criar.'});
+    const lista=l.length?'<ul class="list">'+l.map(x=>'<li><div class="li"><div class="grow"><div class="t">'+Rev.nome[x.tag]+' · '+Rev.dm(x.prox)+'</div><div class="s">'+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+(x.feita?'feita':Rev.quando(x))+'</div></div></div></li>').join('')+'</ul>':UI.empty({em:'leaf',text:'Nenhuma revisão ainda. Toque em “Marcar estudado hoje” para criar.'});
     const des=l.some(x=>x.base===hoje)?'<div class="row-btns">'+UI.btn({label:'Desfazer a marcação de hoje',act:'desmarcar',arg:id,cls:'sm'})+'</div>':'';
     return UI.card({id:'a-rev-'+id,title:'Revisões deste assunto',body:'<p class="sub">'+UI.esc(regra)+'</p>'+lista+des}); }
 };
@@ -1255,28 +1255,36 @@ const Err = {
   lista(){ const r=Store.data.erros||{}, o=[]; for(const k in r) if(r[k]&&typeof r[k]==='object') o.push(Object.assign({id:k},r[k]));
     o.sort((a,b)=>a.data<b.data?1:a.data>b.data?-1:(a.id<b.id?1:-1)); return o; },
   paraRever(){ return Err.lista().filter(e=>!e.rev); },
+  /* tipo já escolhido? (erros automáticos nascem sem tipo: "a classificar") */
+  cl(e){ return e.tipo!==''&&e.tipo!=null&&!!Data.erros[e.tipo]; },
+  /* registro automático (simulado e treino): não duplica e não sobrescreve o que você já editou */
+  auto(o){ const r=Store.data.erros=Store.data.erros||{}; if(r[o.id]) return false;
+    r[o.id]={data:o.data||D.iso(D.today()),origem:o.origem||'',a:o.a||'',tipo:o.tipo===undefined?'':o.tipo,corrigir:'',rev:'',fonte:o.fonte||'',eixo:o.eixo||'',resp:o.resp||'',gab:o.gab||'',duv:!!o.duv,qid:o.qid||''}; Auto.erro(o.id); return true; },
+  resp(e){ return e.gab?'sua resposta '+(e.resp||'em branco')+' · gabarito '+e.gab+(e.duv?' · marcada com dúvida':''):''; },
   opcoes(sel){ return '<option value="">Escolha o assunto</option>'+Object.keys(Data.eixos).map(k=>'<optgroup label="'+UI.esc(Data.eixos[k].curto)+'">'+Data.eixos[k].assuntos.map(a=>'<option value="'+a[0]+'"'+(sel===a[0]?' selected':'')+'>'+UI.esc(a[1])+'</option>').join('')+'</optgroup>').join(''); },
   sug(i){ return i===''||Data.erros[+i]==null?'Escolha o tipo para ver o corretivo sugerido pelo guia.':'Corretivo sugerido pelo guia: '+Data.erros[+i][2]+(+i===4?' Conta como erro para fins de revisão.':''); },
   form(id,pre){ const e=id?Store.getp(['erros',id]):null, v=e||{data:D.iso(D.today()),origem:S.origem||'',a:pre||'',tipo:'',corrigir:''};
-    UI.sheet({title:e?'Editar erro':'Registrar erro',body:
+    UI.sheet({title:e?(Err.cl(e)||!e.fonte?'Editar erro':'Classificar erro'):'Registrar erro',body:
+      (e&&e.fonte?'<div class="aviso info"><div><b>Registrado automaticamente</b>'+UI.esc(Err.resp(e)||'Sem detalhes da resposta.')+' Falta só dizer o tipo do erro e o que corrigir.</div></div>':'')+
       UI.field('Data','<input type="date" id="er-d" value="'+UI.esc(v.data)+'">')+
       UI.field('Questão (origem)','<input type="text" id="er-o" value="'+UI.esc(v.origem)+'" placeholder="Ano, banca, cargo, número">')+
       UI.field('Assunto do edital','<select id="er-a">'+Err.opcoes(v.a)+'</select>')+
-      UI.field('Tipo de erro','<select id="er-t"><option value="">Escolha o tipo</option>'+Data.erros.map((t,i)=>'<option value="'+i+'"'+(String(v.tipo)===String(i)?' selected':'')+'>'+UI.esc(t[0])+'</option>').join('')+'</select>')+
+      UI.field('Tipo de erro','<select id="er-t"><option value="">'+(e&&e.fonte?'Classificar depois':'Escolha o tipo')+'</option>'+Data.erros.map((t,i)=>'<option value="'+i+'"'+(String(v.tipo)===String(i)?' selected':'')+'>'+UI.esc(t[0])+'</option>').join('')+'</select>')+
       '<p class="note" id="er-sug" style="margin:-6px 0 14px">'+UI.esc(Err.sug(v.tipo===''?'':String(v.tipo)))+'</p>'+
       UI.field('O que corrigir','<textarea id="er-c" placeholder="O que você vai fazer para não errar de novo?">'+UI.esc(v.corrigir)+'</textarea>')+
       '<div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Salvar erro',style:'primary',act:'erro-salvar',arg:id||''})+'</div>'}); },
-  salvar(id){ const g=k=>document.getElementById(k), a=g('er-a').value, t=g('er-t').value;
-    if(!a){ UI.toast('Escolha o assunto do edital.'); return false; } if(t===''){ UI.toast('Escolha o tipo de erro.'); return false; }
-    const old=id?Store.getp(['erros',id]):null, k=id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
-    Store.setp(['erros',k],{data:g('er-d').value||D.iso(D.today()),origem:g('er-o').value.trim(),a:a,tipo:+t,corrigir:g('er-c').value.trim(),rev:old?old.rev||'':''},true); return true; },
-  item(e){ const f=findAssunto(e.a), t=Data.erros[e.tipo]||['',''], dt=Rev.dm(e.data);
-    return '<li class="erro"><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">'+UI.esc(f?f.a[1]:'Assunto removido')+'</div>'+
-      '<div class="s">'+(f?UI.eixoTag(f.eixo)+' ':'')+UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+t[0])+' '+dt+(e.origem?' · '+UI.esc(e.origem):'')+'</div>'+
+  salvar(id){ const g=k=>document.getElementById(k), a=g('er-a').value, t=g('er-t').value, old=id?Store.getp(['erros',id]):null;
+    if(!(old&&old.fonte)){ if(!a){ UI.toast('Escolha o assunto do edital.'); return false; } if(t===''){ UI.toast('Escolha o tipo de erro.'); return false; } }
+    const k=id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+    Store.setp(['erros',k],Object.assign({},old||{},{data:g('er-d').value||D.iso(D.today()),origem:g('er-o').value.trim(),a:a,tipo:t===''?'':+t,corrigir:g('er-c').value.trim(),rev:old?old.rev||'':''}),true); Auto.erro(k); return true; },
+  item(e){ const f=findAssunto(e.a), cl=Err.cl(e), t=cl?Data.erros[e.tipo]:['','',''], dt=Rev.dm(e.data), ex=f?f.eixo:(e.eixo&&Data.eixos[e.eixo]?e.eixo:'');
+    return '<li class="erro"><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">'+UI.esc(f?f.a[1]:(e.fonte?'Assunto a definir':'Assunto removido'))+'</div>'+
+      '<div class="s">'+(ex?UI.eixoTag(ex)+' ':'')+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':'Simulado')+' ':'')+(cl?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+t[0]):UI.tag('warn','A classificar'))+' '+dt+(e.origem?' · '+UI.esc(e.origem):'')+'</div>'+
+      (Err.resp(e)?'<p class="note" style="margin:6px 0 0">'+UI.esc(Err.resp(e))+'</p>':'')+
       (e.corrigir?'<p style="margin:8px 0 0"><b>O que corrigir:</b> '+UI.esc(e.corrigir)+'</p>':'')+
-      '<p class="note" style="margin:6px 0 0"><b>Corretivo sugerido pelo guia:</b> '+UI.esc(t[2]||'')+'</p>'+
+      (cl?'<p class="note" style="margin:6px 0 0"><b>Corretivo sugerido pelo guia:</b> '+UI.esc(t[2]||'')+'</p>':'')+
       '<p class="note" style="margin:6px 0 10px">'+(e.rev?'Revisado em '+Rev.dm(e.rev)+'.':'Ainda não revisado.')+'</p>'+
-      '<div class="row-btns">'+UI.btn({label:e.rev?'Rever de novo':'Marcar revisado',icon:'check',act:'erro-rev',arg:e.id,cls:'sm'})+UI.btn({label:'Editar',act:'erro-form',arg:e.id,cls:'sm'})+UI.btn({label:'Apagar',style:'danger',act:'erro-del',arg:e.id,cls:'sm'})+'</div></div></div></li>'; },
+      '<div class="row-btns">'+UI.btn({label:e.rev?'Rever de novo':'Marcar revisado',icon:'check',act:'erro-rev',arg:e.id,cls:'sm'})+UI.btn({label:cl||!e.fonte?'Editar':'Classificar',act:'erro-form',arg:e.id,cls:'sm'})+UI.btn({label:'Apagar',style:'danger',act:'erro-del',arg:e.id,cls:'sm'})+'</div></div></div></li>'; },
   chart(vals,labels,nome){ const mx=Math.max.apply(null,vals.concat([1]));
     return '<div class="chart" role="img" aria-label="'+UI.esc(nome+': '+labels.map((l,i)=>l+' '+vals[i]).join(', '))+'">'+vals.map((v,i)=>'<div><i style="height:'+(v?6+Math.round(v/mx*64):4)+'px"></i>'+v+'<br>'+UI.esc(labels[i])+'</div>').join('')+'</div>'; }
 };
@@ -1306,7 +1314,7 @@ const Sim={
   letras(x,campo,n,rot){ return '<div class="sim-l"><span>'+rot+'</span>'+Sim.L.map(l=>'<button type="button" class="'+(x[campo][n]===l?'on':'')+'" data-act="sim" data-arg="'+campo+':'+n+':'+l+'" aria-pressed="'+(x[campo][n]===l)+'" aria-label="Questão '+n+', '+rot+' '+l+'">'+l+'</button>').join('')+'</div>'; },
   folha(x){ const g=x.fase==='gab';
     return Sim.areas(x.modo).map(([k,a,b])=>{ let h='';
-      for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'Marcada para revisar':'Revisar depois')+'</button></div>'+(x.qs?Qz.tb(x.qs[n].tb?x.qs[n]:Qz.todas().find(q=>q.e===x.qs[n].e))+'<p class="sim-e" style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(!g&&x.qs&&x.g[n]?(x.v&&x.v[n]?'<p class="sim-rv '+(x.r[n]===x.g[n]?'ok':'no')+'"><b>Gabarito: '+x.g[n]+'</b> · '+(x.r[n]===x.g[n]?'você acertou':'sua resposta: '+(x.r[n]||'em branco'))+'</p>':'')+'<button type="button" class="sim-m" data-act="sim" data-arg="v:'+n+'">'+(x.v&&x.v[n]?'Ocultar resposta':'Ver resposta')+'</button>':'')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
+      for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b></div>'+(x.qs?Qz.tb(x.qs[n].tb?x.qs[n]:Qz.todas().find(q=>q.e===x.qs[n].e))+'<p class="sim-e" style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(!g?'<div class="sim-h" style="justify-content:flex-start;margin-top:14px"><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'✓ Com dúvida':'Marcar dúvida')+'</button></div>':'')+(!g&&x.qs&&x.g[n]?(x.v&&x.v[n]?'<p class="sim-rv '+(x.r[n]===x.g[n]?'ok':'no')+'"><b>Gabarito: '+x.g[n]+'</b> · '+(x.r[n]===x.g[n]?'você acertou':'sua resposta: '+(x.r[n]||'em branco'))+'</p>':'')+'<button type="button" class="sim-m" data-act="sim" data-arg="v:'+n+'">'+(x.v&&x.v[n]?'Ocultar resposta':'Ver resposta')+'</button>':'')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
       return UI.card({id:'sim-'+k,title:Sim.N[k]+' ('+a+' a '+b+')',body:h}); }).join(''); },
   tela(){ const x=Sim.atual(); if(!x) return null;
     if(x.fase==='prova') return {body:UI.card({id:'sim-t',title:'Simulado '+Sim.nome(x.modo),body:'<div id="sim-tm">'+Sim.tempo()+'</div><p class="sub">Área em que você está agora (o tempo é contado por área):</p><div class="row-btns">'+Object.keys(Sim.N).map(k=>Sim.bt((x.area===k?'✓ ':'')+Sim.N[k],'area:'+k)).join('')+'</div><div class="row-btns">'+Sim.bt(x.ini?'Pausar':'Continuar','pausa')+Sim.bt(S.full?'Sair da tela cheia':'Tela cheia','tela')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
@@ -1323,7 +1331,8 @@ const Sim={
     return UI.card({id:'res-um',title:Sim.nome(x.modo)+' de '+Sim.dia(x.data),body:'<p><b>'+c.ac+' de '+Sim.total(x.modo)+' acertos</b> · nota '+(curto?'estimada ':'')+c.nota+'</p>'+(curto?'<p class="sub">Estimativa em 50 questões: '+c.eq+' acertos.</p>':'')+
         '<p class="sub">Mínimo 25: '+(c.eq>=25?'alcançado':'faltam '+(25-c.eq))+'. Meta 35: '+(c.eq>=35?'alcançada':'faltam '+(35-c.eq))+'.</p><ul class="list">'+
         Sim.areas(x.modo).map(([k,a,b])=>li(Sim.N[k]+'<div class="s">tempo '+Sim.hms(x.t[k])+'</div>','<b>'+c.p[k]+' de '+(b-a+1)+'</b>')).join('')+li('Tempo total',Sim.hms(x.seg))+'</ul>'})+
-      UI.card({id:'res-err',title:'Erros deste simulado',collapsed:c.erros.length>5,sum:D.plural(c.erros.length,'erro','erros')+'. Toque para ver e registrar.',body:c.erros.length?'<ul class="list">'+c.erros.map(([n,k])=>li('Questão '+n+' · '+Sim.N[k]+'<div class="s">sua resposta '+(x.r[n]||'em branco')+' · gabarito '+x.g[n]+(x.m[n]?' · marcada':'')+'</div>',Sim.bt('Registrar erro','erro:'+x.id+':'+n))).join('')+'</ul>':'<p>Nenhum erro neste simulado.</p>'})+
+      UI.card({id:'res-err',title:'Erros deste simulado',collapsed:c.erros.length>5,sum:D.plural(c.erros.length,'erro','erros')+'. Já estão no caderno de erros.',body:(c.erros.length?'<p class="note">Estes erros entraram sozinhos em Revisar › Erros. Falta só classificar o tipo de cada um, quando você puder.</p><ul class="list">'+c.erros.map(([n,k])=>{ const eid=Sim.eid(x,n), e=eid&&Store.getp(['erros',eid]); return li('Questão '+n+' · '+Sim.N[k]+'<div class="s">sua resposta '+(x.r[n]||'em branco')+' · gabarito '+x.g[n]+(x.m[n]?' · com dúvida':'')+'</div>',e?Sim.bt(Err.cl(e)?'Editar':'Classificar','erro:'+x.id+':'+n):Sim.bt('Registrar','reg:'+x.id+':'+n)); }).join('')+'</ul>':'<p>Nenhum erro neste simulado.</p>')+(function(){ const dc=[]; Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let q=a;q<=b;q++) if(x.m&&x.m[q]&&x.r[q]&&x.r[q]===x.g[q]) dc.push(q); }); if(!dc.length) return '';
+        const falta=dc.filter(q=>!Sim.eid(x,q)).length; return '<p class="sub" style="margin-top:14px"><b>Acertou com dúvida:</b> questão'+(dc.length>1?'s ':' ')+dc.join(', ')+'. O guia manda tratar acerto sem segurança como erro (T5).</p>'+(falta?'<div class="row-btns">'+Sim.bt('Registrar como T5','chutes:'+x.id)+'</div>':'<p class="note">Já registradas no caderno.</p>'); })()})+
       UI.card({id:'res-graf',title:'Evolução (acertos em 50)',body:Sim.grafico(f)})+
       UI.card({id:'res-hist',title:'Histórico',body:'<ul class="list">'+f.slice().reverse().map(v=>li(Sim.nome(v.modo)+' · '+Sim.dia(v.data)+'<div class="s">'+Sim.calc(v).ac+' de '+Sim.total(v.modo)+'</div>',Sim.bt('Ver','ver:'+v.id)+Sim.bt('Apagar','apagar:'+v.id,'danger'))).join('')+'</ul>'}); },
   act(arg){ const [a,b,c]=String(arg).split(':'), x=Sim.atual(), o=x&&Store.data.simulados[x.id];
@@ -1332,7 +1341,9 @@ const Sim={
     else if(a==='ver') S.sel.sim=b;
     else if(a==='apagar') return pergunta('Apagar este simulado?','Ele sai do histórico. Não dá para desfazer.','Apagar','apagar-ok:'+b);
     else if(a==='apagar-ok'){ delete Store.data.simulados[b]; UI.close(); }
-    else if(a==='erro'){ const v=Store.data.simulados[b]; S.origem='Simulado '+Sim.nome(v.modo)+' '+Sim.dia(v.data)+', questão '+c; Err.form(null); S.origem=''; return; }
+    else if(a==='erro'){ const v=Store.data.simulados[b]; Err.form(v?Sim.eid(Object.assign({id:b},v),+c):''); return; }
+    else if(a==='reg'){ const v=Store.data.simulados[b]; if(v){ Sim.registra(Object.assign({id:b},v),{so:+c}); UI.toast('Erro registrado no caderno'); } }
+    else if(a==='chutes'){ const v=Store.data.simulados[b]; if(v){ const n=Sim.registra(Object.assign({id:b},v),{chutes:true}); UI.toast(n?D.plural(n,'questão registrada','questões registradas')+' como T5':'Nada novo para registrar'); } }
     else if(a==='tela'){ Sim.cheia(!S.full); }
     else if(!o) return;
     else if(a==='r'||a==='g'){ if(o[a][b]===c) delete o[a][b]; else o[a][b]=c; }
@@ -1344,13 +1355,21 @@ const Sim={
     else if(a==='voltar') o.fase='prova';
     else if(a==='descartar') return pergunta('Descartar este simulado?','As respostas digitadas serão apagadas.','Descartar','descartar-ok');
     else if(a==='descartar-ok'){ delete Store.data.simulados[x.id]; Sim.cheia(false); UI.close(); }
-    else if(a==='fim'){ Sim.cheia(false); o.fase='fim'; S.sel.sim=x.id; Store.save(); App.go('treinar','resultados'); return; }
+    else if(a==='fim'){ Sim.cheia(false); o.fase='fim'; S.sel.sim=x.id; Sim.registra(Object.assign({id:x.id},o)); o.reg=true; Auto.dom(Auto.aSim(Object.assign({id:x.id},o))); Store.save(); App.go('treinar','resultados'); return; }
     Store.save(); App.render(a!=='iniciar'&&a!=='encerrar'); }
 };
-Sim.cheia=function(on){ S.full=!!on; document.body.classList.toggle('sim-full',S.full);
-  try{ const d=document.documentElement, fs=document.fullscreenElement||document.webkitFullscreenElement;
-    if(on&&!fs){ const f=d.requestFullscreen||d.webkitRequestFullscreen; if(f){ const p=f.call(d); if(p&&p.catch) p.catch(()=>{}); } }
-    else if(!on&&fs){ const f=document.exitFullscreen||document.webkitExitFullscreen; if(f){ const p=f.call(document); if(p&&p.catch) p.catch(()=>{}); } } }catch(e){} };
+/* erros do simulado vão sozinhos para o caderno de erros (Revisar › Erros), sem preencher nada na hora */
+Sim.org=function(x,n){ return 'Simulado '+Sim.nome(x.modo)+' '+Sim.dia(x.data)+', questão '+n; };
+Sim.eid=function(x,n){ const id='sim_'+x.id+'_'+n; if(Store.data.erros&&Store.data.erros[id]) return id; const o=Sim.org(x,n), e=Err.lista().find(e=>e.origem===o||(e.origem||'').indexOf(o+' · ')===0); return e?e.id:''; };
+Sim.registra=function(x,op){ op=op||{}; const c=Sim.calc(x), it=[];
+  if(op.chutes) Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let q=a;q<=b;q++) if(x.m&&x.m[q]&&x.r[q]&&x.r[q]===x.g[q]) it.push([q,k,1]); });
+  else c.erros.forEach(([q,k])=>{ if(!op.so||q===op.so) it.push([q,k,0]); });
+  let novos=0; it.forEach(([q,k,ch])=>{ if(Sim.eid(x,q)) return; const sq=x.qs&&x.qs[q], bq=sq&&Qz.todas().find(z=>z.e===sq.e);
+    if(Err.auto({id:'sim_'+x.id+'_'+q,fonte:'simulado',data:x.data,origem:Sim.org(x,q)+(bq&&Qz.origem(bq)?' · '+Qz.origem(bq):''),a:bq?bq.a:'',qid:bq?bq.id:'',eixo:k,resp:x.r[q]||'',gab:x.g[q]||'',duv:!!(x.m&&x.m[q]),tipo:ch?4:''})) novos++; });
+  return novos; };
+/* simulados já terminados antes desta versão: registra uma única vez (não ressuscita o que você apagar depois) */
+Sim.backfill=function(){ try{ let mud=false; Sim.feitos().forEach(x=>{ if(x.reg) return; Sim.registra(x); Store.data.simulados[x.id].reg=true; mud=true; }); Sim.feitos().forEach(x=>Auto.dom(Auto.aSim(x))); if(mud) Store.save(); }catch(e){} };
+Sim.cheia=function(on){ S.full=!!on; document.body.classList.toggle('sim-full',S.full); };
 setInterval(()=>{ const el=document.getElementById('sim-tm'), x=el&&Sim.atual(); if(x&&x.ini) el.innerHTML=Sim.tempo(); },1000);
 
 /* ===== ETAPA 8: Biblioteca e backup ===== */
@@ -1379,7 +1398,7 @@ const Bib={
       const falha=()=>{ t.select(); UI.toast('Toque e segure o texto para copiar'); }; if(navigator.clipboard) navigator.clipboard.writeText(j).then(()=>UI.toast('Backup copiado'),falha); else falha(); return; }
     else if(a==='ler'){ let o=null; try{ o=JSON.parse(document.getElementById('bk-in').value); }catch(e){} if(!o||o.versao!==1||!o.config||!o.dias) return UI.toast('Esse texto não é um backup válido'); Bib.novo=o;
       return UI.sheet({title:'Restaurar o backup?',body:'<p>Os dados atuais serão trocados pelos do backup. Não dá para desfazer.</p><p class="note">'+(o.desenhos&&typeof o.desenhos==='object'?'Este backup traz '+D.plural(Object.keys(o.desenhos).length,'desenho','desenhos')+'. Os desenhos atuais serão trocados por eles.':'Este backup não traz desenhos. Os desenhos que já estão neste aparelho ficam como estão.')+'</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Trocar os dados',style:'danger solid',act:'bib',arg:'trocar'})+'</div>'}); }
-    else if(a==='trocar'){ const ds=Bib.novo.desenhos; delete Bib.novo.desenhos; Store.data=Store.migrate(Bib.novo); if(ds&&typeof ds==='object') Des.restaura(ds); Store.save(); UI.close(); UI.toast('Backup restaurado'); }
+    else if(a==='trocar'){ Auto.snap(true); const ds=Bib.novo.desenhos; delete Bib.novo.desenhos; Store.data=Store.migrate(Bib.novo); if(ds&&typeof ds==='object') Des.restaura(ds); Store.save(); UI.close(); UI.toast('Backup restaurado'); }
     App.render(true); }
 };
 
@@ -1424,7 +1443,7 @@ Screens.hoje={
   revisoes(){ return {body:UI.card({id:'h-rev',title:'Revisões de hoje',action:UI.btn({label:'Ir ao Edital',act:'goto',arg:'edital/esp',cls:'sm'}),
       body:Rev.cardBody('hoje')})+Rev.integradaCard()+
       UI.card({id:'h-pend',title:'Dias pendentes do roteiro',action:UI.btn({label:'Abrir ajustes',act:'goto',arg:'roteiro/ajustes',cls:'sm'}),body:(function(){ const pd=D.pendentes(); return pd.length?'<ul class="list">'+pd.map(q=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">Semana '+q.n+' · '+Data.dias[q.i]+' '+D.dm(q.t)+'</div>'+(q.m?'<div class="s">'+UI.esc(q.m)+'</div>':'')+'</div>'+UI.btn({label:'Abrir semana',act:'open-sem',arg:String(q.n),cls:'sm'})+'</div></li>').join('')+'</ul>':UI.empty({em:'leaf',text:'Nenhum dia pendente. Se perder um dia, use “Perdi um dia” no Roteiro.'}); })()})+UI.card({id:'h-erros',title:'Erros do caderno para rever',action:UI.btn({label:'Abrir erros',act:'goto',arg:'revisar/erros',cls:'sm'}),body:(function(){ const l=Err.paraRever(); if(!l.length) return UI.empty({em:'notebook',text:Err.lista().length?'Todos os erros do caderno já foram revisados.':'Nenhum erro registrado ainda. Anote o primeiro quando errar uma questão.'});
-        return '<p class="sub">'+D.plural(l.length,'erro ainda não revisado','erros ainda não revisados')+'.</p><ul class="list">'+l.slice(0,5).map(e=>{ const f=findAssunto(e.a); return '<li><button type="button" class="li" data-act="goto" data-arg="revisar/erros"><div class="grow"><div class="t">'+UI.esc(f?f.a[1]:'')+'</div><div class="s">'+UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+UI.esc((Data.erros[e.tipo]||[''])[0]))+' '+Rev.dm(e.data)+'</div></div>'+UI.ic('go','go')+'</button></li>'; }).join('')+'</ul>'+(l.length>5?'<p class="note">E mais '+(l.length-5)+'. Veja todos em Revisar › Erros.</p>':''); })()}),
+        return '<p class="sub">'+D.plural(l.length,'erro ainda não revisado','erros ainda não revisados')+'.</p><ul class="list">'+l.slice(0,5).map(e=>{ const f=findAssunto(e.a); return '<li><button type="button" class="li" data-act="goto" data-arg="revisar/erros"><div class="grow"><div class="t">'+UI.esc(f?f.a[1]:(e.origem||'Erro'))+'</div><div class="s">'+(Err.cl(e)?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+UI.esc(Data.erros[e.tipo][0])):UI.tag('warn','A classificar'))+' '+Rev.dm(e.data)+'</div></div>'+UI.ic('go','go')+'</button></li>'; }).join('')+'</ul>'+(l.length>5?'<p class="note">E mais '+(l.length-5)+'. Veja todos em Revisar › Erros.</p>':''); })()}),
       primary:Rev.vencidas().length?pri('Começar revisões','refresh','goto','revisar/fila'):pri('Começar revisões','refresh','soon','',{disabled:true,reason:'Sem revisões vencidas hoje.'})}; },
   ritmo(){ const t=D.today(), hs=D.horasSemana(t), seq=D.sequencia(t), dsem=D.semanaDias(t).filter(d=>D.horasDia(D.iso(d))>0).length;
     const w=UI.card({id:'h-horas',title:'Horas da semana',body:'<p><b>'+D.hh(hs)+' h</b> de 24 h</p>'+UI.bar(Math.min(100,Math.round(hs/1440*100)))+'<p class="sub" style="margin-top:8px">Meta do guia: 4 horas por dia, 6 dias por semana.</p>'});
@@ -1519,7 +1538,7 @@ Screens.revisar={
     const resp=UI.card({id:'v-resp',title:'Como responder',collapsed:true,sum:'O que cada resposta faz com a revisão.',body:'<div class="row-btns"><span class="tag alta">Errei</span><span class="tag warn">Com dúvida</span><span class="tag ok">Acertei</span></div><p class="note" style="margin-top:8px"><b>Errei:</b> o item volta amanhã. <b>Com dúvida:</b> volta no mesmo intervalo do item (D+1, D+7 ou D+30). <b>Acertei:</b> conclui esta revisão.</p><p class="note">D+1, D+7 e D+30 são as revisões 1, 7 e 30 dias depois de estudar o assunto.</p>'});
     if(!x) return {body:UI.card({id:'v-fila',title:'Fila de revisão de hoje',body:Rev.cardBody('fila')})+resp,primary:pri('Começar revisão','refresh','soon','',{disabled:true,reason:'Nada para revisar hoje.'})};
     const f=findAssunto(x.a), c=Data.conteudo[x.a]||{}, key=Rev.chave(x), show=S.revShow===key, nv=Rev.nivel(x.tag), late=D.diff(D.mk(D.parse(x.prox)),D.today())>0;
-    const corpo='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'ok',Rev.nome[x.tag])+'</div><h3 style="font-size:20px;margin:10px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub">estudado em '+Rev.dm(x.base)+' · '+Rev.quando(x)+'</p>'+
+    const corpo='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'ok',Rev.nome[x.tag])+'</div><h3 style="font-size:20px;margin:10px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub">'+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</p>'+
       '<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>'+UI.esc(nv[0])+':</b> '+UI.esc(nv[1])+'<br>Responda de cabeça, ou no papel, antes de conferir.</div></div>'+
       (show?'<p><b>O que conferir:</b> '+UI.esc(c.fazer||'')+'</p><p class="sub" style="margin-bottom:12px">Como foi?</p><div class="row-btns">'+UI.btn({label:'Errei',style:'danger',act:'rev-resp',arg:key+'~errei'})+UI.btn({label:'Com dúvida',act:'rev-resp',arg:key+'~duvida'})+UI.btn({label:'Acertei',act:'rev-resp',arg:key+'~acertei'})+'</div>':'')+
       '<div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Abrir o assunto',act:'open-edital',arg:f.eixo+'|'+x.a,cls:'sm'})+'</div>';
@@ -1527,15 +1546,15 @@ Screens.revisar={
       primary:show?null:pri('Mostrar o que conferir','check','rev-show',key)}; },
   cards(){ return {body:UI.card({id:'v-cards',title:'Meus flashcards',body:UI.empty({em:'cards',text:'Nenhum flashcard ainda. Crie um com frente e verso, ou gere a partir de uma ficha.'})}),fab:pri('Novo flashcard','plus','novo','flashcard')}; },
   erros(){ const all=Err.lista(), fs=S.sel.ef||'todos', fa=S.sel.efa||'', ft=S.sel.eft||'';
-    const l=all.filter(e=>(fs!=='nrev'||!e.rev)&&(!fa||e.a===fa)&&(ft===''||String(e.tipo)===ft));
-    const filt=UI.card({id:'v-filt',title:'Filtros',body:UI.chips('ef',[['todos','Todos'],['nrev','Não revisado']],'todos')+
+    const l=all.filter(e=>(fs!=='nrev'||!e.rev)&&((fs!=='simulado'&&fs!=='treino')||e.fonte===fs)&&(fs!=='clas'||!Err.cl(e))&&(!fa||e.a===fa)&&(ft===''||String(e.tipo)===ft));
+    const filt=UI.card({id:'v-filt',title:'Filtros',body:UI.chips('ef',[['todos','Todos'],['nrev','Não revisado'],['clas','A classificar'],['simulado','Simulado'],['treino','Treino']],'todos')+
       '<div class="two" style="margin-top:12px">'+UI.field('Assunto','<select data-sel="efa">'+Err.opcoes(fa).replace('Escolha o assunto','Todos os assuntos')+'</select>')+
       UI.field('Tipo de erro','<select data-sel="eft"><option value="">Todos os tipos</option>'+Data.erros.map((t,i)=>'<option value="'+i+'"'+(ft===String(i)?' selected':'')+'>'+UI.esc(t[0])+'</option>').join('')+'</select>')+'</div>'});
     const lista=UI.card({id:'v-lista',title:'Caderno de erros',action:all.length?'<span class="tag nt" style="margin-right:12px">'+l.length+' de '+all.length+'</span>':'',
-      body:!all.length?UI.empty({em:'notebook',text:'Nenhum erro registrado ainda. Quando errar uma questão, anote o tipo de erro e o que corrigir.',label:'Registrar o primeiro erro',act:'novo',arg:'erro'}):
+      body:!all.length?UI.empty({em:'notebook',text:'Nenhum erro registrado ainda. Os erros de simulados e treinos entram aqui sozinhos. Os de outras fontes você registra no botão abaixo.',label:'Registrar o primeiro erro',act:'novo',arg:'erro'}):
         l.length?'<ul class="list">'+l.map(Err.item).join('')+'</ul>':UI.empty({em:'search',text:'Nenhum erro com esses filtros.',label:'Limpar filtros',act:'erro-limpa'})});
     const pt=Data.erros.map((t,i)=>all.filter(e=>e.tipo===i).length), pe=['esp','pol','por'].map(k=>all.filter(e=>{ const f=findAssunto(e.a); return f&&f.eixo===k; }).length);
-    const graf=UI.card({id:'v-graf',title:'Erros por tipo',body:Err.chart(pt,Data.erros.map((e,i)=>'T'+(i+1)),'Erros por tipo')+'<p class="note" style="margin-top:8px">T1 a T5 seguem a lista abaixo. “Acertei por chute” (T5) conta como erro para fins de revisão.</p>'})+
+    const graf=UI.card({id:'v-graf',title:'Erros por tipo',body:Err.chart(pt,Data.erros.map((e,i)=>'T'+(i+1)),'Erros por tipo')+'<p class="note" style="margin-top:8px">T1 a T5 seguem a lista abaixo. “Acertei por chute” (T5) conta como erro para fins de revisão. Erros ainda “a classificar” não entram neste gráfico.</p>'})+
       UI.card({id:'v-graf2',title:'Erros por eixo',body:Err.chart(pe,['Específicos','Política de Saúde','Português'],'Erros por eixo')});
     const tipos=UI.card({id:'v-tipos',title:'Os 5 tipos de erro e como corrigir',collapsed:true,sum:'T1 a T5, com o corretivo de cada tipo.',body:'<ul class="list">'+Data.erros.map((e,i)=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">T'+(i+1)+' · '+e[0]+'</div><div class="s">'+e[1]+'</div><div class="note"><b>Corrigir:</b> '+e[2]+'</div></div></div></li>').join('')+'</ul>'});
     return {body:filt+lista+graf+tipos,fab:pri('Registrar erro','plus','novo','erro')}; }
@@ -1747,13 +1766,13 @@ const Qz={ L:['A','B','C','D','E'],
       return {body:UI.card({id:'qz-set',title:'Montar treino',body:UI.field('Eixo','<select data-sel="te"><option value="">Todos os eixos</option>'+Object.keys(Data.eixos).map(k=>'<option value="'+k+'"'+(S.sel.te===k?' selected':'')+'>'+Data.eixos[k].nome+'</option>').join('')+'</select>')+UI.field('Assunto','<select data-sel="ta">'+Err.opcoes(S.sel.ta).replace('Escolha o assunto','Todos os assuntos')+'</select>')+UI.field('Quantidade',UI.chips('tq',[['5','5'],['10','10'],['20','20']],S.sel.tq||'10'))+(Qz.todas().length?'<p class="sub">'+D.plural(n,'questão disponível','questões disponíveis')+'.</p>':UI.empty({em:'notes',text:'Você ainda não adicionou questões. O treino usa as suas questões.',label:'Nova questão',act:'goto',arg:'treinar/questoes'}))+'<p class="note">Você escolhe a alternativa e escreve uma justificativa curta antes de ver o gabarito. Depois comenta cada alternativa.</p>'}),
         primary:pri('Começar treino','play','qz','comecar',n?{}:{disabled:true,reason:'Adicione uma questão deste filtro.'})}; }
     const q=(Store.data.questoes||{})[tr.ids[tr.i]];
-    if(!q) return {body:UI.card({id:'qz-fim',title:'Treino concluído',body:'<p><b>'+tr.ac+' de '+tr.ids.length+'</b> acertos ('+Math.round(tr.ac*100/Math.max(1,tr.ids.length))+'%).</p><p class="sub">Registre os erros em Revisar › Erros para que voltem na revisão.</p>'}),primary:pri('Novo treino','refresh','qz','sair')};
-    const h=tr.fase?q.hist[q.hist.length-1]:null;
+    if(!q) return {body:UI.card({id:'qz-fim',title:'Treino concluído',body:'<p><b>'+tr.ac+' de '+tr.ids.length+'</b> acertos ('+Math.round(tr.ac*100/Math.max(1,tr.ids.length))+'%).</p><p class="sub">Os erros já foram para Revisar › Erros. Classifique o tipo de cada um quando puder.</p>'}),primary:pri('Novo treino','refresh','qz','sair')};
+    const h=tr.fase?q.hist[q.hist.length-1]:null, eid='trn_'+tr.ids[tr.i]+'_'+D.iso(D.today());
     const alts=Qz.L.map((l,i)=>tr.fase?'<div class="dom-row qz-r'+(l===q.g?' cor':l===tr.resp?' min':'')+'"><p><b>'+l+')</b> '+UI.esc(q.alt[i])+(l===q.g?' '+UI.tag('ok','gabarito'):'')+(l===tr.resp?' '+UI.tag('warn','sua resposta'):'')+'</p>'+UI.ta('Por que está certa ou errada?','questoes.'+tr.ids[tr.i]+'.an.'+l)+'</div>':
       '<button type="button" class="qz-alt'+(tr.resp===l?' on':'')+'" data-act="qz" data-arg="resp:'+l+'" aria-pressed="'+(tr.resp===l)+'"><b>'+l+')</b> '+UI.esc(q.alt[i])+'</button>').join('');
     return {body:UI.card({id:'qz-q',title:'Questão '+(tr.i+1)+' de '+tr.ids.length,body:'<div class="qz-prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+tr.ids.length+'" aria-valuenow="'+(tr.i+1)+'"><i style="width:'+Math.round((tr.i+(tr.fase?1:0))*100/tr.ids.length)+'%"></i></div><p class="sub">'+(q.of?'Oficial':'Autoral')+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</p>'+Qz.tb(q)+'<div class="qz-en">'+UI.esc(q.e)+'</div>'+
       (tr.fase?'<div class="aviso '+(h.ok?'info':'erro')+'" role="status"><div><b>'+(h.ok?'Você acertou':'Você errou')+'</b>em '+Sim.hms(h.seg)+'. Gabarito: '+UI.esc(q.g)+'.</div></div>'+(h.just?'<p class="sub"><b>Sua justificativa:</b> '+UI.esc(h.just)+'</p>':'')+'<p class="sub"><b>Justificativa da questão:</b> '+UI.esc(q.j||'não informada.')+'</p>':'')+'<div class="qz-alts">'+alts+'</div>'+
-      (tr.fase?'<div class="row-btns">'+Qz.bt(h.chute?'✓ Acertei por chute':'Acertei por chute','chute')+Qz.bt('Registrar erro','erro')+'</div><p class="note">Acerto por chute conta como erro.</p>':UI.field('Sua justificativa curta (opcional)','<textarea id="qz-just">'+UI.esc(tr.just)+'</textarea>'))+'<div class="row-btns">'+Qz.bt('Encerrar treino','sair')+'</div>'}),
+      (tr.fase?'<div class="row-btns">'+Qz.bt(h.chute?'✓ Acertei por chute':'Acertei por chute','chute')+(Store.getp(['erros',eid])?Qz.bt('Abrir no caderno de erros','erro'):'')+'</div><p class="note">'+(h.chute?'Registrado no caderno como T5 (acerto por chute).':h.ok?'Acertou sem segurança? Toque em “Acertei por chute” e ele entra no caderno como erro.':'Este erro já entrou no caderno (Revisar › Erros). Classifique o tipo quando puder.')+'</p>':UI.field('Sua justificativa curta (opcional)','<textarea id="qz-just">'+UI.esc(tr.just)+'</textarea>'))+'<div class="row-btns">'+Qz.bt('Encerrar treino','sair')+'</div>'}),
       primary:tr.fase?pri('Próxima questão','go','qz','prox'):pri('Ver gabarito','check','qz','ver')}; },
   act(arg){ const [op,v]=arg.split(':'), tr=S.tr, j=document.getElementById('qz-just'); if(tr&&j) tr.just=j.value;
     const q=tr&&(Store.data.questoes||{})[tr.ids[tr.i]];
@@ -1768,9 +1787,13 @@ const Qz={ L:['A','B','C','D','E'],
     else if(op==='comecar') S.tr={ids:Qz.filtro().sort(()=>Math.random()-.5).slice(0,+(S.sel.tq||10)).map(x=>x.id),i:0,ac:0,resp:'',just:'',fase:0,t0:Date.now()};
     else if(op==='sair') S.tr=null;
     else if(op==='resp') tr.resp=v;
-    else if(op==='ver'){ if(!tr.resp) return UI.toast('Escolha uma alternativa para ver a resposta'); const ok=tr.resp===q.g; if(ok) tr.ac++; (q.hist=q.hist||[]).push({d:D.iso(D.today()),r:tr.resp,ok,seg:Math.round((Date.now()-tr.t0)/1000),just:tr.just}); tr.fase=1; }
-    else if(op==='chute'){ const h=q.hist[q.hist.length-1]; if(!h.ok&&!h.chute) return UI.toast('Só dá para marcar chute em uma resposta certa'); h.chute=!h.chute; h.ok=!h.chute; tr.ac+=h.ok?1:-1; }
-    else if(op==='erro'){ S.origem=Qz.origem(q)||'Questão autoral'; Err.form(null,q.a); S.origem=''; return; }
+    else if(op==='ver'){ if(!tr.resp) return UI.toast('Escolha uma alternativa para ver a resposta'); const ok=tr.resp===q.g; if(ok) tr.ac++; (q.hist=q.hist||[]).push({d:D.iso(D.today()),r:tr.resp,ok,seg:Math.round((Date.now()-tr.t0)/1000),just:tr.just}); tr.fase=1;
+      if(!ok) Err.auto({id:'trn_'+tr.ids[tr.i]+'_'+D.iso(D.today()),fonte:'treino',origem:Qz.origem(q)||'Questão autoral',a:q.a,eixo:Qz.eixo(q),resp:tr.resp,gab:q.g,qid:tr.ids[tr.i]}); Auto.dom([q.a]); }
+    else if(op==='chute'){ const h=q.hist[q.hist.length-1]; if(!h.ok&&!h.chute) return UI.toast('Só dá para marcar chute em uma resposta certa'); h.chute=!h.chute; h.ok=!h.chute; tr.ac+=h.ok?1:-1;
+      const ce='trn_'+tr.ids[tr.i]+'_'+D.iso(D.today());
+      if(h.chute) Err.auto({id:ce,fonte:'treino',origem:Qz.origem(q)||'Questão autoral',a:q.a,eixo:Qz.eixo(q),resp:q.g,gab:q.g,tipo:4,qid:tr.ids[tr.i]});
+      else { const e=Store.getp(['erros',ce]); if(e&&e.tipo===4&&!e.corrigir) delete Store.data.erros[ce]; } Auto.dom([q.a]); }
+    else if(op==='erro'){ Err.form('trn_'+tr.ids[tr.i]+'_'+D.iso(D.today())); return; }
     else if(op==='prox'){ tr.i++; tr.resp=tr.just=''; tr.fase=0; tr.t0=Date.now(); }
     Store.save(); App.render(op==='resp'||op==='chute'); },
   /* usa o banco no simulado quando há questões suficientes em todos os eixos */
@@ -1787,6 +1810,76 @@ Qz.carregaFixas=function(){ try{ const B=window.BANCO_QUESTOES; if(!B||!Array.is
   if(mudou) Store.write(); }catch(e){} };
 Screens.treinar.questoes=Qz.banco;
 Screens.treinar.treino=Qz.treino;
+
+/* ===== AUTOMAÇÕES (aplicam sozinhas; cada uma tem botão "Desfazer") =====
+   1. erro com assunto  -> revisões D+1, D+7 e D+30 (as mesmas regras de semana do roteiro)
+   2. erro com "o que corrigir" -> flashcard
+   3. questões do banco (treino e simulado) -> nota "Aplicar" do assunto, se você ainda não deu essa nota
+   4. cópia de segurança diária neste aparelho (as 3 últimas)
+   O registro do que foi feito fica em Store.data.auto.log. */
+const Auto={ SK:'estudo:v1:snap',
+  log(o){ const a=Store.data.auto=Store.data.auto||{log:[]}; a.log=a.log||[]; const t=Date.now();
+    if(o.k){ const x=a.log.find(z=>!z.feito&&z.k===o.k); if(x){ if(o.upd) x.txt=o.txt; x.t=t; return; } }
+    a.log.push({id:'a'+t.toString(36)+Math.random().toString(36).slice(2,4),t:t,k:o.k||'',tipo:o.tipo,txt:o.txt,und:o.und,feito:false});
+    if(a.log.length>60) a.log.splice(0,a.log.length-60); },
+  lista(tp){ const lim=Date.now()-14*864e5; return (((Store.data.auto||{}).log)||[]).filter(z=>!z.feito&&z.t>lim&&(!tp||tp.indexOf(z.tipo)>=0)).slice().reverse().slice(0,8); },
+  card(tp,id){ const l=Auto.lista(tp); if(!l.length) return '';
+    return UI.card({id:'au-'+id,title:'Feito automaticamente',body:'<p class="note">O app fez isto sozinho. Toque em Desfazer se não quiser.</p><ul class="list">'+l.map(z=>'<li><div class="li" style="align-items:flex-start"><div class="grow">'+UI.esc(z.txt)+'<div class="s">'+new Date(z.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'</div></div>'+UI.btn({label:'Desfazer',act:'auto',arg:'undo:'+z.id,cls:'sm'})+'</div></li>').join('')+'</ul>'}); },
+  junta(r,h){ if(h){ if(r.md) r.md.list+=h; else r.body+=h; } return r; },
+  /* 1 e 2: o que sai de um erro */
+  erro(id){ Auto.rev(id); Auto.fc(id); },
+  rev(id){ const e=Store.data.erros&&Store.data.erros[id]; if(!e||e.rv||!e.a||!findAssunto(e.a)||(e.noauto&&e.noauto.rev)||!D.parse(e.data)) return;
+    const t=D.mk(D.parse(e.data)), ks=[]; Store.data.revisoes=Store.data.revisoes||{};
+    Rev.tipos(e.a).forEach(tag=>{ const k=e.a+'|'+e.data+'|'+tag; if(Store.data.revisoes[k]) return; Store.data.revisoes[k]={a:e.a,base:e.data,tag:tag,prox:Rev.mais(t,Rev.dias[tag]),feita:'',hist:[],ori:'erro'}; ks.push(k); });
+    e.rv=ks;
+    if(ks.length) Auto.log({tipo:'rev',txt:D.plural(ks.length,'revisão criada','revisões criadas')+' para “'+findAssunto(e.a).a[1]+'”, por causa de um erro',und:{keys:ks,eid:id}});
+    Store.save(); },
+  fc(id){ const e=Store.data.erros&&Store.data.erros[id]; if(!e||!e.corrigir||!e.a||!findAssunto(e.a)||(e.noauto&&e.noauto.fc)) return;
+    const fid='fe_'+id, q=e.qid&&(Store.data.questoes||{})[e.qid], nome=findAssunto(e.a).a[1], fl=Store.data.flashcards=Store.data.flashcards||{}, old=fl[fid];
+    const f='Erro em “'+nome+'”'+(q?': '+(q.e.length>280?q.e.slice(0,280).trim()+'…':q.e):' ('+(e.origem||'sem origem')+'). Como evitar?'), v=(q&&q.g?'Gabarito: '+q.g+'. ':'')+e.corrigir;
+    if(old){ if(old.v!==e.fcv||(old.f===f&&old.v===v)) return; Auto.log({k:'fc:'+fid,tipo:'fc',txt:'Flashcard do seu erro em “'+nome+'” criado',und:{eid:id,fid:fid,antes:{f:old.f,v:old.v}}}); }
+    else Auto.log({k:'fc:'+fid,tipo:'fc',txt:'Flashcard criado a partir do seu erro em “'+nome+'”',und:{eid:id,fid:fid,novo:true}});
+    Fc.cria(fid,f,v,e.a); e.fcv=v; Store.save(); },
+  /* 3: nota "Aplicar" (a 3ª das 4 notas de domínio) a partir das questões do banco */
+  aSim(x){ const o={}; if(x&&x.qs) for(const k in x.qs){ const b=Qz.todas().find(z=>z.e===x.qs[k].e); if(b&&b.a) o[b.a]=1; } return Object.keys(o); },
+  desemp(aid){ let n=0, ac=0;
+    Qz.todas().filter(q=>q.a===aid).forEach(q=>{ (q.hist||[]).forEach(h=>{ n++; if(h.ok) ac++; }); });
+    Sim.feitos().forEach(x=>{ if(!x.qs) return; for(const k in x.qs){ if(!x.g[k]) continue; const b=Qz.todas().find(z=>z.e===x.qs[k].e); if(b&&b.a===aid){ n++; if(x.r[k]&&x.r[k]===x.g[k]) ac+=(x.m&&x.m[k])?0.5:1; } } });
+    return {n:n,ac:ac}; },
+  dom(ids){ let mud=false; (ids||[]).forEach(aid=>{ if(!aid||!findAssunto(aid)) return; const d0=Auto.desemp(aid); if(d0.n<3) return;
+      const p=d0.ac/d0.n, nota=p<0.4?0:p<0.6?1:p<0.8?2:3, dm=Store.data.dominio=Store.data.dominio||{}, D0=dm[aid]||(dm[aid]={notas:[null,null,null,null],data:''});
+      if(D0.noauto||!Array.isArray(D0.notas)) return; const atual=D0.notas[2]; if(atual!=null&&!D0.auto2) return; if(atual===nota&&D0.auto2) return;
+      Auto.log({k:'dom:'+aid,upd:true,tipo:'dom',txt:'Nota “Aplicar” de “'+findAssunto(aid).a[1]+'”: '+(atual==null?'sem nota':atual)+' → '+nota+' ('+(Math.round(d0.ac*10)/10).toString().replace('.',',')+' de '+d0.n+' questões)',und:{aid:aid,antes:atual==null?null:atual}});
+      D0.notas[2]=nota; D0.auto2=true; D0.data=D.iso(D.today()); mud=true; });
+    if(mud) Store.save(); },
+  /* desfazer */
+  act(arg){ const [op,id]=String(arg).split(':');
+    if(op==='undo') Auto.undo(id);
+    else if(op==='rest'){ const l=Auto.snaps(), z=l[+id]; if(!z) return; return UI.sheet({title:'Restaurar esta cópia?',body:'<p>Os dados atuais serão trocados pela cópia de '+Auto.dm(z.d)+'. Antes disso o app guarda uma cópia do estado atual.</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Restaurar',style:'danger solid',act:'auto',arg:'restok:'+id})+'</div>'}); }
+    else if(op==='restok'){ const l=Auto.snaps(), z=l[+id]; if(!z) return; let o=null; try{ o=JSON.parse(z.j); }catch(e){} if(!o) return UI.toast('Essa cópia não pôde ser lida');
+      Auto.snap(true); Store.data=Store.migrate(o); Store.save(); UI.close(); UI.toast('Cópia restaurada'); }
+    App.render(true); },
+  undo(id){ const a=Store.data.auto, z=a&&a.log.find(x=>x.id===id); if(!z||z.feito) return; const u=z.und||{}, er=Store.data.erros||{};
+    if(z.tipo==='rev'){ let fica=0; (u.keys||[]).forEach(k=>{ const r=Store.data.revisoes[k]; if(!r) return; if(r.hist&&r.hist.length) fica++; else delete Store.data.revisoes[k]; });
+      const e=er[u.eid]; if(e){ e.rv=[]; e.noauto=Object.assign({},e.noauto,{rev:true}); } UI.toast(fica?'Desfeito, menos as revisões que você já respondeu':'Revisões desfeitas'); }
+    else if(z.tipo==='fc'){ const c=Store.data.flashcards[u.fid]; const e=er[u.eid];
+      if(c&&u.novo&&c.hist&&c.hist.length) return UI.toast('Você já respondeu este flashcard. Apague-o em Revisar › Flashcards se quiser.');
+      if(c&&u.novo) delete Store.data.flashcards[u.fid]; else if(c&&u.antes){ c.f=u.antes.f; c.v=u.antes.v; if(e) e.fcv=u.antes.v; }
+      if(e) e.noauto=Object.assign({},e.noauto,{fc:true}); UI.toast('Flashcard desfeito'); }
+    else if(z.tipo==='dom'){ const D0=(Store.data.dominio||{})[u.aid]; if(D0&&Array.isArray(D0.notas)){ D0.notas[2]=u.antes; D0.auto2=false; D0.noauto=true; } UI.toast('Nota desfeita. O app não muda mais a nota deste assunto.'); }
+    z.feito=true; Store.save(); },
+  /* 4: cópia de segurança diária */
+  dm(iso){ const a=D.parse(iso); return a?D.dm(D.mk(a)):''; },
+  snaps(){ try{ const l=JSON.parse(localStorage.getItem(Auto.SK)||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } },
+  snap(force){ try{ if(!Store.ok||!Store.data) return; const hoje=D.iso(D.today()), l=Auto.snaps(); if(!force&&l.length&&l[l.length-1].d===hoje) return;
+      l.push({d:hoje,h:Date.now(),j:JSON.stringify(Store.data)}); while(l.length>3) l.shift();
+      try{ localStorage.setItem(Auto.SK,JSON.stringify(l)); }catch(e){ try{ localStorage.setItem(Auto.SK,JSON.stringify(l.slice(-1))); }catch(e2){} } }catch(e){} },
+  snapCard(){ const l=Auto.snaps();
+    return UI.card({id:'au-snap',title:'Cópias automáticas deste aparelho',collapsed:!l.length,sum:l.length?'':'Ainda não há cópias.',body:'<p class="note">O app guarda sozinho uma cópia por dia (as 3 últimas) ao abrir. Ela protege contra engano e restauração errada. Se o aparelho for perdido, use a sincronização na nuvem.</p>'+
+      (l.length?'<ul class="list">'+l.map((z,i)=>({z:z,i:i})).reverse().map(o=>'<li><div class="li"><div class="grow">'+Auto.dm(o.z.d)+'<div class="s">'+Math.max(1,Math.round(o.z.j.length/1024))+' KB</div></div>'+UI.btn({label:'Restaurar',act:'auto',arg:'rest:'+o.i,cls:'sm'})+'</div></li>').join('')+'</ul>':'<p class="sub">Ainda não há cópias.</p>')}); }
+};
+[['revisar','erros',['rev','fc','dom']],['revisar','fila',['rev']],['revisar','cards',['fc']],['edital','lacunas',['dom']],['treinar','resultados',['rev','fc','dom']]].forEach(([tab,sub,tp])=>{ const f=Screens[tab][sub]; Screens[tab][sub]=function(){ return Auto.junta(f.apply(this,arguments),Auto.card(tp,tab+'-'+sub)); }; });
+Screens.biblioteca.backup=(function(old){ return function(){ const r=old.apply(this,arguments); r.body+=Auto.snapCard(); return r; }; })(Screens.biblioteca.backup);
 
 /* ===== ETAPA 13: Diário de estudo (humor e energia de 1 a 5, gráfico semanal) ===== */
 /* Fica em dias[data].diario = {estudei, min, humor, energia}. Campos de texto salvam sozinhos. */
@@ -2287,6 +2380,7 @@ const App = {
       case 'cad': Cad.act(arg); break;
       case 'qd': Qd.act(arg); break;
       case 'fc': Fc.act(arg); break;
+      case 'auto': Auto.act(arg); break;
       case 'qz': Qz.act(arg); break;
       case 'di': Dia.act(arg); break;
       case 'des': Des.act(arg); break;
@@ -2334,7 +2428,7 @@ const App = {
   tour(i){ S.tour=i; const p=Data.tourPassos[i]; if(!p){ UI.close(); Store.data.config.tourVisto=true; Store.save(); return; }
     UI.sheet({title:p[1],body:'<div class="dots" aria-hidden="true">'+Data.tourPassos.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div><p style="font-size:16px"><span aria-hidden="true" class="tour-i">'+UI.ic(p[0])+'</span><br>'+UI.esc(p[2])+'</p><p class="sub">Passo '+(i+1)+' de 5</p><div class="row-btns">'+UI.btn({label:'Pular tour',act:'tour-skip'})+UI.btn({label:i===4?'Começar':'Próximo',style:'primary',act:'tour-next'})+'</div>'}); },
   init(){
-    Store.load(); Qz.carregaFixas(); UI.banner();
+    Store.load(); Qz.carregaFixas(); Auto.snap(false); Sim.backfill(); UI.banner();
     document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; if(el.classList.contains('ov')&&e.target!==el) return; App.act(el.dataset.act,el.dataset.arg,el); });
     const gravaCampo=c=>{ const s=c.dataset.store; Store.setp(s.split('.'),c.value,/^(config|retificacao)\./.test(s)); };
     document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.sel){ S.sel[c.dataset.sel]=c.value; App.render(true); return; } if(c.id==='er-t'){ const n=document.getElementById('er-sug'); if(n) n.textContent=Err.sug(c.value); return; } if(c.dataset.chk){ S.checks[c.dataset.chk]=c.checked; if(/^(d\d+-\d+|ent\d+|blk\d+|et:[^:]+:\d+|pz-\w+|inscricao-paga)$/.test(c.dataset.chk)) App.render(true); } if(c.dataset.store){ gravaCampo(c); if(c.dataset.store==='config.dataTeste') App.render(true); else if(/^links\./.test(c.dataset.store)) Bib.fAtualiza(); } });
@@ -2346,12 +2440,9 @@ const App = {
         if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&(i===f.length-1||!d.contains(a))){ e.preventDefault(); f[0].focus(); } } });
     window.matchMedia('(min-width:900px)').addEventListener('change',()=>App.render(true));
     const rolagem=Pos.ler();
-    const fsc=()=>{ if(S.full&&!(document.fullscreenElement||document.webkitFullscreenElement)&&S.fsOn){ S.fsOn=false; Sim.cheia(false); App.render(true); } else if(document.fullscreenElement||document.webkitFullscreenElement) S.fsOn=true; };
-    document.addEventListener('fullscreenchange',fsc); document.addEventListener('webkitfullscreenchange',fsc);
     App.render();
     if(rolagem) requestAnimationFrame(()=>window.scrollTo(0,rolagem));
     window.addEventListener('pagehide',()=>Pos.gravar());
-    if(!Store.data.config.tourVisto) App.tour(0);
   }
 };
 
@@ -2372,12 +2463,12 @@ const Guia={
   caixa(titulo,texto,botoes){ return '<div class="guia"><b>'+titulo+'</b>'+texto+(botoes?'<div class="guia-b">'+botoes.map(([l,act,arg])=>UI.btn({label:l,act,arg,cls:'sm'})).join('')+'</div>':'')+'</div>'; },
   topo(r){ const t=S.tab, sub=S.sub[t], diag=Sim.feitos().some(x=>x.modo==='diag'), g=this.caixa;
     if(t==='hoje'&&sub==='plano'){
-      if(!diag) return g('Comece por aqui, nesta ordem','<ol><li>Confira a inscrição e a Retificação nº 05.</li><li>Faça o <b>simulado diagnóstico sem ler nada antes</b>. Ele mostra o que você já sabe.</li><li>No fim, toque em “Encerrar prova” e depois em “Ver resultado”.</li><li>Registre os erros. O estudo com leitura começa depois.</li></ol>',[['1. Retificação','goto','biblioteca/fontes'],['2. Simulado','goto','treinar/simulado'],['4. Erros','goto','revisar/erros']]);
+      if(!diag) return g('Comece por aqui, nesta ordem','<ol><li>Confira a inscrição e a Retificação nº 05.</li><li>Faça o <b>simulado diagnóstico sem ler nada antes</b>. Ele mostra o que você já sabe.</li><li>No fim, toque em “Encerrar prova”, informe o gabarito e toque em “Ver resultado”. Os erros entram sozinhos no caderno.</li><li>Classifique o tipo de cada erro. O estudo com leitura começa depois.</li></ol>',[['1. Retificação','goto','biblioteca/fontes'],['2. Simulado','goto','treinar/simulado'],['4. Erros','goto','revisar/erros']]);
       return g('Seu ciclo de cada dia de estudo','<ol><li>Abra o assunto no Edital e leia a fonte.</li><li>Feche a fonte e preencha a <b>ficha</b>.</li><li>Resolva questões e corrija.</li><li>Dê a <b>nota de domínio</b> e toque em “Marcar estudado hoje”.</li><li>Faça as revisões vencidas e conclua o dia.</li></ol>',[['Escolher assunto','goto','edital/esp'],['Questões','goto','treinar/treino'],['Revisões','goto','revisar/fila']]); }
     if(t==='edital'&&r.md&&r.md.has){ const ds=S.dsub.edital||'visao';
       return g('Ordem neste assunto','<ol><li>Visão geral: veja o que o edital pede e leia a fonte.</li><li>Fichas: preencha com a fonte fechada.</li><li>Treinar: resolva questões.</li><li>Erros: registre o que errou.</li><li>Visão geral: dê a nota de domínio e marque como estudado.</li></ol>',[['Visão geral','dsub','visao'],['Fichas','dsub','fichas'],['Questões','goto','treinar/treino'],['Erros','dsub','erros']].filter(b=>b[2]!==ds)); }
-    if(t==='treinar'&&sub==='simulado'&&!diag&&!Sim.atual()) return g('Diagnóstico: sem estudar antes','Deixe “Diagnóstico” selecionado e toque em “Iniciar simulado”. Não consulte nada. O que não souber, marque no palpite e toque em “Revisar depois”.');
-    if(t==='treinar'&&sub==='resultados'&&Sim.feitos().length) return g('E agora?','Registre cada erro abaixo. Depois, nos assuntos que você errou, leia a fonte, faça a ficha e só então dê a nota de domínio.',[['Lacunas','goto','edital/lacunas'],['Erros','goto','revisar/erros']]);
+    if(t==='treinar'&&sub==='simulado'&&!diag&&!Sim.atual()) return g('Diagnóstico: sem estudar antes','Deixe “Diagnóstico” selecionado e toque em “Iniciar simulado”. Não consulte nada. O que não souber, marque no palpite e toque em “Marcar dúvida”.');
+    if(t==='treinar'&&sub==='resultados'&&Sim.feitos().length) return g('E agora?','Os erros já estão no caderno: classifique o tipo de cada um. Depois, nos assuntos que você errou, leia a fonte, faça a ficha e só então dê a nota de domínio.',[['Lacunas','goto','edital/lacunas'],['Erros','goto','revisar/erros']]);
     if(t==='ferramentas'&&sub==='fichas') return g('Aqui é só o modelo','A ficha que fica salva está em Edital › assunto › Fichas. Preencha depois de ler, com a fonte fechada.',[['Ir ao Edital','goto','edital/esp']]);
     return ''; }
 };
