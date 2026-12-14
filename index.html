@@ -20,6 +20,7 @@
   --txt:#1F2937; --txt2:#6B7280; --txt2d:#4B5563;
   --ok:#2E7D5B; --warn:#B7791F; --warn-txt:#6B4A08; --warn-bg:#FBF1D9; --err:#B4423A;
   --line:#DCE5E8;
+  --c-ac:#2E7D5B; --c-er:#C0463C; --c-du:#C98A1B; --c-rev:#3A78B5; --c-prog:#1F8A8A; --c-evo:#6B5CA8; --c-rosa:#B5527A;
   --esp:#1F4E5F; --esp-t:#E4EEF1;
   --pol:#4A6B2A; --pol-t:#E8EFDD;
   --por:#B7791F; --por-t:#F8EDD6; --por-txt:#8A5A0B;
@@ -161,6 +162,8 @@ textarea{min-height:96px;resize:vertical}
 .bar{height:10px;border-radius:6px;background:#E3EAED;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--pri);border-radius:6px}
 .bar.esp>i{background:var(--esp)}.bar.pol>i{background:var(--pol)}.bar.por>i{background:var(--por)}
+.bar.teal>i{background:var(--c-prog)}.bar.viol>i{background:var(--c-evo)}.bar.azul>i{background:var(--c-rev)}.bar.done>i{background:var(--c-ac)}
+.tag.rev{background:#E3EEF8;color:#1F4F7F}
 .meter{position:relative;height:16px;border-radius:8px;background:#E3EAED;margin:28px 0 30px}
 .meter i.m{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--txt)}
 .meter span{position:absolute;font-size:12px;font-weight:600;color:var(--txt2d);white-space:nowrap;transform:translateX(-50%)}
@@ -1096,7 +1099,7 @@ const UI = {
   ta(ph,path){ const v=path?Store.getp(path.split('.')):''; return '<textarea'+(path?' data-store="'+UI.esc(path)+'"':'')+' placeholder="'+UI.esc(ph||'')+'">'+UI.esc(v||'')+'</textarea>'; },
   ck(id,label,sub){ return '<label class="ck"><input type="checkbox" data-chk="'+id+'"'+(S.checks[id]?' checked':'')+'><span>'+label+(sub?'<br><span class="sub">'+sub+'</span>':'')+'</span></label>'; },
   cbx(id,aria,on){ return '<label class="cbx"><input type="checkbox" data-chk="'+id+'" aria-label="'+UI.esc(aria)+'"'+(on?' checked':'')+'></label>'; },
-  bar(p,cls){ return '<div class="bar '+(cls||'')+'" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+p+'%"></i></div>'; },
+  bar(p,cls){ cls=cls||(p>=100?'done':''); return '<div class="bar '+cls+'" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+p+'%"></i></div>'; },
   /* faixa amarela de armazenamento */
   banner(){ const m=!Store.ok?'Não estou conseguindo salvar neste navegador. O que você marcar vale só até fechar a página.':Store.aviso;
     document.getElementById('sbanner').innerHTML=m?'<div class="save-warn" role="alert">'+UI.esc(m)+'</div>':''; },
@@ -1201,7 +1204,7 @@ const Rev = {
   /* quanto falta (ou quanto atrasou) */
   quando(x){ const n=D.diff(D.mk(D.parse(x.prox)),D.today()); return n>0?'venceu há '+D.plural(n,'dia','dias'):n===0?'vence hoje':'em '+D.plural(-n,'dia','dias'); },
   li(x){ const f=findAssunto(x.a); if(!f) return ''; const late=D.diff(D.mk(D.parse(x.prox)),D.today())>0;
-    return '<li><button type="button" class="li" data-act="open-edital" data-arg="'+f.eixo+'|'+x.a+'"><div class="grow"><div class="t">'+UI.esc(f.a[1])+'</div><div class="s">'+UI.eixoTag(f.eixo)+' '+UI.tag(late?'warn':'ok',Rev.nome[x.tag])+' '+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</div></div>'+UI.ic('go','go')+'</button></li>'; },
+    return '<li><button type="button" class="li" data-act="open-edital" data-arg="'+f.eixo+'|'+x.a+'"><div class="grow"><div class="t">'+UI.esc(f.a[1])+'</div><div class="s">'+UI.eixoTag(f.eixo)+' '+UI.tag(late?'warn':'rev',Rev.nome[x.tag])+' '+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</div></div>'+UI.ic('go','go')+'</button></li>'; },
   /* lista das vencidas (Hoje › Revisões e Revisar › Fila) */
   cardBody(modo){ const v=Rev.vencidas(); if(!v.length) return UI.empty(modo==='fila'?{em:'leaf',text:'Nenhuma revisão para hoje. Ao marcar um assunto como estudado, as revisões chegam aqui na data certa.',label:'Ir ao Edital',act:'goto',arg:'edital/esp'}:{em:'leaf',text:'Nenhuma revisão para hoje. Ao marcar um assunto como estudado, as revisões chegam aqui na data certa.'});
     return '<p class="sub">'+D.plural(v.length,'revisão vencida','revisões vencidas')+'. Toque em um item para abrir o assunto.</p><ul class="list">'+v.map(Rev.li).join('')+'</ul>'; },
@@ -1259,13 +1262,24 @@ const Err = {
   cl(e){ return e.tipo!==''&&e.tipo!=null&&!!Data.erros[e.tipo]; },
   /* registro automático (simulado e treino): não duplica e não sobrescreve o que você já editou */
   auto(o){ const r=Store.data.erros=Store.data.erros||{}; if(r[o.id]) return false;
-    r[o.id]={data:o.data||D.iso(D.today()),origem:o.origem||'',a:o.a||'',tipo:o.tipo===undefined?'':o.tipo,corrigir:'',rev:'',fonte:o.fonte||'',eixo:o.eixo||'',resp:o.resp||'',gab:o.gab||'',duv:!!o.duv,qid:o.qid||''}; Auto.erro(o.id); return true; },
+    r[o.id]={data:o.data||D.iso(D.today()),origem:o.origem||'',a:o.a||'',tipo:o.tipo===undefined?'':o.tipo,corrigir:'',rev:'',fonte:o.fonte||'',eixo:o.eixo||'',resp:o.resp||'',gab:o.gab||'',duv:!!o.duv,qid:o.qid||'',snap:o.snap||null}; Auto.erro(o.id); return true; },
+  /* cópia da questão guardada no erro: continua válida se o banco mudar */
+  snapDe(e){ if(e.snap&&e.snap.e) return e.snap; const q=e.qid&&(Store.data.questoes||{})[e.qid]; return q?Qz.snap(q):null; },
+  qhtml(e){ const z=Err.snapDe(e); if(!z) return '<p class="note">Este erro não tem cópia do enunciado (foi registrado sem questão do banco).</p>';
+    const gab=e.gab||z.g||'', resp=e.resp||'';
+    return (z.cod?'<p class="sub"><b>'+UI.esc(z.cod)+'</b>'+(z.ori?' · '+UI.esc(z.ori):'')+'</p>':'')+Qz.tb(z)+'<div class="qz-en">'+UI.esc(z.e)+'</div>'+
+      (z.alt||[]).map((t,i)=>{ const l=Qz.L[i]; return '<div class="dom-row qz-r'+(l===gab?' cor':l===resp?' min':'')+'"><p><b>'+l+')</b> '+UI.esc(t)+(l===gab?' '+UI.tag('ok','gabarito'):'')+(l===resp&&l!==gab?' '+UI.tag('warn','sua resposta'):'')+(l===resp&&l===gab?' '+UI.tag('warn','sua resposta (acerto com dúvida)'):'')+'</p></div>'; }).join('')+
+      (!resp?'<p class="note">Você deixou esta questão em branco.</p>':'')+(z.j?'<p class="sub"><b>Justificativa da questão:</b> '+UI.esc(z.j)+'</p>':''); },
+  ver(id){ const e=Store.getp(['erros',id]); if(!e) return; const z=Err.snapDe(e);
+    UI.sheet({title:z&&z.cod?'Questão '+z.cod:'Questão do erro',body:'<p class="sub">'+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':'Simulado')+' ':'')+(Err.cl(e)?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+Data.erros[e.tipo][0]):UI.tag('warn','A classificar'))+' '+Rev.dm(e.data)+(Err.orig(e)?' · '+UI.esc(Err.orig(e)):'')+'</p>'+Err.qhtml(e)+
+      '<div class="row-btns">'+UI.btn({label:'Fechar',act:'close'})+UI.btn({label:Err.cl(e)||!e.fonte?'Editar':'Classificar',style:'primary',act:'erro-form',arg:id})+'</div>'}); },
+  backfill(){ try{ let m=false; const r=Store.data.erros||{}; for(const k in r){ const e=r[k]; if(e&&typeof e==='object'&&!e.snap&&e.qid){ const q=(Store.data.questoes||{})[e.qid]; if(q){ e.snap=Qz.snap(q); m=true; } } } if(m) Store.save(); }catch(x){} },
   resp(e){ return e.gab?'sua resposta '+(e.resp||'em branco')+' · gabarito '+e.gab+(e.duv?' · marcada com dúvida':''):''; },
   opcoes(sel){ return '<option value="">Escolha o assunto</option>'+Object.keys(Data.eixos).map(k=>'<optgroup label="'+UI.esc(Data.eixos[k].curto)+'">'+Data.eixos[k].assuntos.map(a=>'<option value="'+a[0]+'"'+(sel===a[0]?' selected':'')+'>'+UI.esc(a[1])+'</option>').join('')+'</optgroup>').join(''); },
   sug(i){ return i===''||Data.erros[+i]==null?'Escolha o tipo para ver o corretivo sugerido pelo guia.':'Corretivo sugerido pelo guia: '+Data.erros[+i][2]+(+i===4?' Conta como erro para fins de revisão.':''); },
   form(id,pre){ const e=id?Store.getp(['erros',id]):null, v=e||{data:D.iso(D.today()),origem:S.origem||'',a:pre||'',tipo:'',corrigir:''};
     UI.sheet({title:e?(Err.cl(e)||!e.fonte?'Editar erro':'Classificar erro'):'Registrar erro',body:
-      (e&&e.fonte?'<div class="aviso info"><div><b>Registrado automaticamente</b>'+UI.esc(Err.resp(e)||'Sem detalhes da resposta.')+' Falta só dizer o tipo do erro e o que corrigir.</div></div>':'')+
+      (e&&e.fonte?'<div class="aviso info"><div><b>Registrado automaticamente</b>'+UI.esc(Err.resp(e)||'Sem detalhes da resposta.')+' Falta só dizer o tipo do erro e o que corrigir.</div></div>':'')+(e&&Err.snapDe(e)?'<details class="qz-tb" open><summary>Ver a questão</summary>'+Err.qhtml(e)+'</details>':'')+
       UI.field('Data','<input type="date" id="er-d" value="'+UI.esc(v.data)+'">')+
       UI.field('Questão (origem)','<input type="text" id="er-o" value="'+UI.esc(v.origem)+'" placeholder="Ano, banca, cargo, número">')+
       UI.field('Assunto do edital','<select id="er-a">'+Err.opcoes(v.a)+'</select>')+
@@ -1277,16 +1291,17 @@ const Err = {
     if(!(old&&old.fonte)){ if(!a){ UI.toast('Escolha o assunto do edital.'); return false; } if(t===''){ UI.toast('Escolha o tipo de erro.'); return false; } }
     const k=id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
     Store.setp(['erros',k],Object.assign({},old||{},{data:g('er-d').value||D.iso(D.today()),origem:g('er-o').value.trim(),a:a,tipo:t===''?'':+t,corrigir:g('er-c').value.trim(),rev:old?old.rev||'':''}),true); Auto.erro(k); return true; },
+  orig(e){ const q=e.qid&&(Store.data.questoes||{})[e.qid], c=q?Qz.cod(q):'', o=e.origem||''; return c&&o.indexOf(c)<0?c+' · '+o:o; },
   item(e){ const f=findAssunto(e.a), cl=Err.cl(e), t=cl?Data.erros[e.tipo]:['','',''], dt=Rev.dm(e.data), ex=f?f.eixo:(e.eixo&&Data.eixos[e.eixo]?e.eixo:'');
     return '<li class="erro"><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">'+UI.esc(f?f.a[1]:(e.fonte?'Assunto a definir':'Assunto removido'))+'</div>'+
-      '<div class="s">'+(ex?UI.eixoTag(ex)+' ':'')+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':'Simulado')+' ':'')+(cl?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+t[0]):UI.tag('warn','A classificar'))+' '+dt+(e.origem?' · '+UI.esc(e.origem):'')+'</div>'+
+      '<div class="s">'+(ex?UI.eixoTag(ex)+' ':'')+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':'Simulado')+' ':'')+(cl?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+t[0]):UI.tag('warn','A classificar'))+' '+dt+(Err.orig(e)?' · '+UI.esc(Err.orig(e)):'')+'</div>'+
       (Err.resp(e)?'<p class="note" style="margin:6px 0 0">'+UI.esc(Err.resp(e))+'</p>':'')+
       (e.corrigir?'<p style="margin:8px 0 0"><b>O que corrigir:</b> '+UI.esc(e.corrigir)+'</p>':'')+
       (cl?'<p class="note" style="margin:6px 0 0"><b>Corretivo sugerido pelo guia:</b> '+UI.esc(t[2]||'')+'</p>':'')+
       '<p class="note" style="margin:6px 0 10px">'+(e.rev?'Revisado em '+Rev.dm(e.rev)+'.':'Ainda não revisado.')+'</p>'+
-      '<div class="row-btns">'+UI.btn({label:e.rev?'Rever de novo':'Marcar revisado',icon:'check',act:'erro-rev',arg:e.id,cls:'sm'})+UI.btn({label:cl||!e.fonte?'Editar':'Classificar',act:'erro-form',arg:e.id,cls:'sm'})+UI.btn({label:'Apagar',style:'danger',act:'erro-del',arg:e.id,cls:'sm'})+'</div></div></div></li>'; },
-  chart(vals,labels,nome){ const mx=Math.max.apply(null,vals.concat([1]));
-    return '<div class="chart" role="img" aria-label="'+UI.esc(nome+': '+labels.map((l,i)=>l+' '+vals[i]).join(', '))+'">'+vals.map((v,i)=>'<div><i style="height:'+(v?6+Math.round(v/mx*64):4)+'px"></i>'+v+'<br>'+UI.esc(labels[i])+'</div>').join('')+'</div>'; }
+      '<div class="row-btns">'+(Err.snapDe(e)?UI.btn({label:'Ver questão',act:'erro-ver',arg:e.id,cls:'sm'}):'')+UI.btn({label:e.rev?'Rever de novo':'Marcar revisado',icon:'check',act:'erro-rev',arg:e.id,cls:'sm'})+UI.btn({label:cl||!e.fonte?'Editar':'Classificar',act:'erro-form',arg:e.id,cls:'sm'})+UI.btn({label:'Apagar',style:'danger',act:'erro-del',arg:e.id,cls:'sm'})+'</div></div></div></li>'; },
+  chart(vals,labels,nome,cores){ const mx=Math.max.apply(null,vals.concat([1]));
+    return '<div class="chart" role="img" aria-label="'+UI.esc(nome+': '+labels.map((l,i)=>l+' '+vals[i]).join(', '))+'">'+vals.map((v,i)=>'<div><i style="height:'+(v?6+Math.round(v/mx*64):4)+'px'+(cores&&cores[i]?';background:'+cores[i]+';opacity:1':'')+'"></i>'+v+'<br>'+UI.esc(labels[i])+'</div>').join('')+'</div>'; }
 };
 
 /* ===== ETAPA 7: Simulado em folha de respostas ===== */
@@ -1314,7 +1329,7 @@ const Sim={
   letras(x,campo,n,rot){ return '<div class="sim-l"><span>'+rot+'</span>'+Sim.L.map(l=>'<button type="button" class="'+(x[campo][n]===l?'on':'')+'" data-act="sim" data-arg="'+campo+':'+n+':'+l+'" aria-pressed="'+(x[campo][n]===l)+'" aria-label="Questão '+n+', '+rot+' '+l+'">'+l+'</button>').join('')+'</div>'; },
   folha(x){ const g=x.fase==='gab';
     return Sim.areas(x.modo).map(([k,a,b])=>{ let h='';
-      for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b></div>'+(x.qs?Qz.tb(x.qs[n].tb?x.qs[n]:Qz.todas().find(q=>q.e===x.qs[n].e))+'<p class="sim-e" style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(!g?'<div class="sim-h" style="justify-content:flex-start;margin-top:14px"><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'✓ Com dúvida':'Marcar dúvida')+'</button></div>':'')+(!g&&x.qs&&x.g[n]?(x.v&&x.v[n]?'<p class="sim-rv '+(x.r[n]===x.g[n]?'ok':'no')+'"><b>Gabarito: '+x.g[n]+'</b> · '+(x.r[n]===x.g[n]?'você acertou':'sua resposta: '+(x.r[n]||'em branco'))+'</p>':'')+'<button type="button" class="sim-m" data-act="sim" data-arg="v:'+n+'">'+(x.v&&x.v[n]?'Ocultar resposta':'Ver resposta')+'</button>':'')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
+      for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b>'+(Sim.cod(x,n)?' <span class="s">· '+Sim.cod(x,n)+'</span>':'')+'</div>'+(x.qs?Qz.tb(x.qs[n].tb?x.qs[n]:Qz.todas().find(q=>q.e===x.qs[n].e))+'<p class="sim-e" style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(!g?'<div class="sim-h" style="justify-content:flex-start;margin-top:14px"><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'✓ Com dúvida':'Marcar dúvida')+'</button></div>':'')+(!g&&x.qs&&x.g[n]?(x.v&&x.v[n]?'<p class="sim-rv '+(x.r[n]===x.g[n]?'ok':'no')+'"><b>Gabarito: '+x.g[n]+'</b> · '+(x.r[n]===x.g[n]?'você acertou':'sua resposta: '+(x.r[n]||'em branco'))+'</p>':'')+'<button type="button" class="sim-m" data-act="sim" data-arg="v:'+n+'">'+(x.v&&x.v[n]?'Ocultar resposta':'Ver resposta')+'</button>':'')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
       return UI.card({id:'sim-'+k,title:Sim.N[k]+' ('+a+' a '+b+')',body:h}); }).join(''); },
   tela(){ const x=Sim.atual(); if(!x) return null;
     if(x.fase==='prova') return {body:UI.card({id:'sim-t',title:'Simulado '+Sim.nome(x.modo),body:'<div id="sim-tm">'+Sim.tempo()+'</div><p class="sub">Área em que você está agora (o tempo é contado por área):</p><div class="row-btns">'+Object.keys(Sim.N).map(k=>Sim.bt((x.area===k?'✓ ':'')+Sim.N[k],'area:'+k)).join('')+'</div><div class="row-btns">'+Sim.bt(x.ini?'Pausar':'Continuar','pausa')+Sim.bt(S.full?'Sair da tela cheia':'Tela cheia','tela')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
@@ -1323,15 +1338,15 @@ const Sim={
     return {body:UI.card({id:'sim-t',title:'Informe o gabarito',body:'<p>Marque o gabarito de cada questão. Questão sem resposta conta como erro.</p><div class="row-btns">'+Sim.bt('Voltar à prova','voltar')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
       primary:pri('Ver resultado','trend','sim','fim',falta?{disabled:true,reason:(falta===1?'Falta 1 questão':'Faltam '+falta+' questões')+' no gabarito.'}:{})}; },
   grafico(f){ const X=i=>f.length<2?170:40+i*(260)/(f.length-1), Y=v=>196-v*3.6;
-    return '<svg class="res-svg" viewBox="0 0 380 232" role="img" aria-label="Evolução dos acertos em escala de 50: '+f.map(x=>Sim.dia(x.data)+' '+Sim.calc(x).eq).join(', ')+'">'+[[25,'mínimo 25'],[35,'meta 35']].map(([v,t])=>'<line x1="8" x2="372" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#B7791F" stroke-dasharray="4 4"/><text x="372" y="'+(Y(v)-6)+'" font-size="13" text-anchor="end" fill="#6B4A0F">'+t+'</text>').join('')+
-      '<polyline fill="none" stroke="#1F4E5F" stroke-width="3" points="'+f.map((x,i)=>X(i)+','+Y(Sim.calc(x).eq)).join(' ')+'"/>'+f.map((x,i)=>'<circle cx="'+X(i)+'" cy="'+Y(Sim.calc(x).eq)+'" r="5" fill="#1F4E5F"/><text x="'+X(i)+'" y="'+(Y(Sim.calc(x).eq)-10)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#0C2F3B">'+Sim.calc(x).eq+'</text><text x="'+X(i)+'" y="222" font-size="13" text-anchor="middle" fill="#3B5560">'+Sim.dia(x.data)+'</text>').join('')+'</svg>'; },
+    return '<svg class="res-svg" viewBox="0 0 380 232" role="img" aria-label="Evolução dos acertos em escala de 50: '+f.map(x=>Sim.dia(x.data)+' '+Sim.calc(x).eq).join(', ')+'"><rect x="8" y="'+Y(50)+'" width="364" height="'+(Y(35)-Y(50))+'" fill="#E2F2EA"/><rect x="8" y="'+Y(35)+'" width="364" height="'+(Y(25)-Y(35))+'" fill="#FBF1D9"/><rect x="8" y="'+Y(25)+'" width="364" height="'+(Y(0)-Y(25))+'" fill="#FBE9E7"/>'+[[25,'mínimo 25'],[35,'meta 35']].map(([v,t])=>'<line x1="8" x2="372" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#B7791F" stroke-dasharray="4 4"/><text x="372" y="'+(Y(v)-6)+'" font-size="13" text-anchor="end" fill="#6B4A0F">'+t+'</text>').join('')+
+      '<polyline fill="none" stroke="#1F4E5F" stroke-width="3" points="'+f.map((x,i)=>X(i)+','+Y(Sim.calc(x).eq)).join(' ')+'"/>'+f.map((x,i)=>'<circle cx="'+X(i)+'" cy="'+Y(Sim.calc(x).eq)+'" r="6" stroke="#fff" stroke-width="2" fill="'+(Sim.calc(x).eq>=35?'#2E7D5B':Sim.calc(x).eq>=25?'#B7791F':'#C0463C')+'"/><text x="'+X(i)+'" y="'+(Y(Sim.calc(x).eq)-10)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#0C2F3B">'+Sim.calc(x).eq+'</text><text x="'+X(i)+'" y="222" font-size="13" text-anchor="middle" fill="#3B5560">'+Sim.dia(x.data)+'</text>').join('')+'</svg>'; },
   resultado(){ const f=Sim.feitos(); if(!f.length) return '';
     const x=f.find(v=>v.id===S.sel.sim)||f[f.length-1], c=Sim.calc(x), curto=Sim.total(x.modo)<50;
     const li=(t,d)=>'<li><div class="li"><div class="grow">'+t+'</div>'+d+'</div></li>';
-    return UI.card({id:'res-um',title:Sim.nome(x.modo)+' de '+Sim.dia(x.data),body:'<p><b>'+c.ac+' de '+Sim.total(x.modo)+' acertos</b> · nota '+(curto?'estimada ':'')+c.nota+'</p>'+(curto?'<p class="sub">Estimativa em 50 questões: '+c.eq+' acertos.</p>':'')+
+    return UI.card({id:'res-um',title:Sim.nome(x.modo)+' de '+Sim.dia(x.data),body:'<p><b>'+c.ac+' de '+Sim.total(x.modo)+' acertos</b> · nota '+(curto?'estimada ':'')+c.nota+'</p><div class="chips" style="gap:6px;margin:0 0 8px">'+UI.tag('ok',c.ac+(c.ac===1?' acerto':' acertos'))+UI.tag('alta',c.erros.length+(c.erros.length===1?' erro':' erros'))+UI.tag('warn',Object.keys(x.m||{}).filter(q=>x.m[q]).length+' com dúvida')+'</div>'+(curto?'<p class="sub">Estimativa em 50 questões: '+c.eq+' acertos.</p>':'')+
         '<p class="sub">Mínimo 25: '+(c.eq>=25?'alcançado':'faltam '+(25-c.eq))+'. Meta 35: '+(c.eq>=35?'alcançada':'faltam '+(35-c.eq))+'.</p><ul class="list">'+
-        Sim.areas(x.modo).map(([k,a,b])=>li(Sim.N[k]+'<div class="s">tempo '+Sim.hms(x.t[k])+'</div>','<b>'+c.p[k]+' de '+(b-a+1)+'</b>')).join('')+li('Tempo total',Sim.hms(x.seg))+'</ul>'})+
-      UI.card({id:'res-err',title:'Erros deste simulado',collapsed:c.erros.length>5,sum:D.plural(c.erros.length,'erro','erros')+'. Já estão no caderno de erros.',body:(c.erros.length?'<p class="note">Estes erros entraram sozinhos em Revisar › Erros. Falta só classificar o tipo de cada um, quando você puder.</p><ul class="list">'+c.erros.map(([n,k])=>{ const eid=Sim.eid(x,n), e=eid&&Store.getp(['erros',eid]); return li('Questão '+n+' · '+Sim.N[k]+'<div class="s">sua resposta '+(x.r[n]||'em branco')+' · gabarito '+x.g[n]+(x.m[n]?' · com dúvida':'')+'</div>',e?Sim.bt(Err.cl(e)?'Editar':'Classificar','erro:'+x.id+':'+n):Sim.bt('Registrar','reg:'+x.id+':'+n)); }).join('')+'</ul>':'<p>Nenhum erro neste simulado.</p>')+(function(){ const dc=[]; Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let q=a;q<=b;q++) if(x.m&&x.m[q]&&x.r[q]&&x.r[q]===x.g[q]) dc.push(q); }); if(!dc.length) return '';
+        Sim.areas(x.modo).map(([k,a,b])=>li(Sim.N[k]+'<div class="s">tempo '+Sim.hms(x.t[k])+'</div>'+UI.bar(Math.round(c.p[k]/(b-a+1)*100),k),'<b>'+c.p[k]+' de '+(b-a+1)+'</b>')).join('')+li('Tempo total',Sim.hms(x.seg))+'</ul>'})+
+      UI.card({id:'res-err',title:'Erros deste simulado',collapsed:c.erros.length>5,sum:D.plural(c.erros.length,'erro','erros')+'. Já estão no caderno de erros.',body:(c.erros.length?'<p class="note">Estes erros entraram sozinhos em Revisar › Erros. Falta só classificar o tipo de cada um, quando você puder.</p><ul class="list">'+c.erros.map(([n,k])=>{ const eid=Sim.eid(x,n), e=eid&&Store.getp(['erros',eid]); return li('Questão '+n+(Sim.cod(x,n)?' ('+Sim.cod(x,n)+')':'')+' · '+Sim.N[k]+'<div class="s">sua resposta '+(x.r[n]||'em branco')+' · gabarito '+x.g[n]+(x.m[n]?' · com dúvida':'')+'</div>',e?Sim.bt(Err.cl(e)?'Editar':'Classificar','erro:'+x.id+':'+n):Sim.bt('Registrar','reg:'+x.id+':'+n)); }).join('')+'</ul>':'<p>Nenhum erro neste simulado.</p>')+(function(){ const dc=[]; Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let q=a;q<=b;q++) if(x.m&&x.m[q]&&x.r[q]&&x.r[q]===x.g[q]) dc.push(q); }); if(!dc.length) return '';
         const falta=dc.filter(q=>!Sim.eid(x,q)).length; return '<p class="sub" style="margin-top:14px"><b>Acertou com dúvida:</b> questão'+(dc.length>1?'s ':' ')+dc.join(', ')+'. O guia manda tratar acerto sem segurança como erro (T5).</p>'+(falta?'<div class="row-btns">'+Sim.bt('Registrar como T5','chutes:'+x.id)+'</div>':'<p class="note">Já registradas no caderno.</p>'); })()})+
       UI.card({id:'res-graf',title:'Evolução (acertos em 50)',body:Sim.grafico(f)})+
       UI.card({id:'res-hist',title:'Histórico',body:'<ul class="list">'+f.slice().reverse().map(v=>li(Sim.nome(v.modo)+' · '+Sim.dia(v.data)+'<div class="s">'+Sim.calc(v).ac+' de '+Sim.total(v.modo)+'</div>',Sim.bt('Ver','ver:'+v.id)+Sim.bt('Apagar','apagar:'+v.id,'danger'))).join('')+'</ul>'}); },
@@ -1359,13 +1374,14 @@ const Sim={
     Store.save(); App.render(a!=='iniciar'&&a!=='encerrar'); }
 };
 /* erros do simulado vão sozinhos para o caderno de erros (Revisar › Erros), sem preencher nada na hora */
+Sim.cod=function(x,n){ try{ const sq=x.qs&&x.qs[n], b=sq&&Qz.todas().find(z=>z.e===sq.e); return b?Qz.cod(b):''; }catch(e){ return ''; } };
 Sim.org=function(x,n){ return 'Simulado '+Sim.nome(x.modo)+' '+Sim.dia(x.data)+', questão '+n; };
 Sim.eid=function(x,n){ const id='sim_'+x.id+'_'+n; if(Store.data.erros&&Store.data.erros[id]) return id; const o=Sim.org(x,n), e=Err.lista().find(e=>e.origem===o||(e.origem||'').indexOf(o+' · ')===0); return e?e.id:''; };
 Sim.registra=function(x,op){ op=op||{}; const c=Sim.calc(x), it=[];
   if(op.chutes) Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let q=a;q<=b;q++) if(x.m&&x.m[q]&&x.r[q]&&x.r[q]===x.g[q]) it.push([q,k,1]); });
   else c.erros.forEach(([q,k])=>{ if(!op.so||q===op.so) it.push([q,k,0]); });
   let novos=0; it.forEach(([q,k,ch])=>{ if(Sim.eid(x,q)) return; const sq=x.qs&&x.qs[q], bq=sq&&Qz.todas().find(z=>z.e===sq.e);
-    if(Err.auto({id:'sim_'+x.id+'_'+q,fonte:'simulado',data:x.data,origem:Sim.org(x,q)+(bq&&Qz.origem(bq)?' · '+Qz.origem(bq):''),a:bq?bq.a:'',qid:bq?bq.id:'',eixo:k,resp:x.r[q]||'',gab:x.g[q]||'',duv:!!(x.m&&x.m[q]),tipo:ch?4:''})) novos++; });
+    if(Err.auto({id:'sim_'+x.id+'_'+q,fonte:'simulado',data:x.data,origem:Sim.org(x,q)+(bq&&Qz.origem(bq)?' · '+Qz.origem(bq):''),a:bq?bq.a:'',qid:bq?bq.id:'',eixo:k,resp:x.r[q]||'',gab:x.g[q]||'',duv:!!(x.m&&x.m[q]),tipo:ch?4:'',snap:sq?{cod:bq?Qz.cod(bq):'',ori:bq?Qz.origem(bq):'',e:sq.e,alt:(sq.alt||[]).slice(),g:x.g[q]||'',j:bq?bq.j||'':'',tb:sq.tb||(bq&&bq.tb)||''}:null})) novos++; });
   return novos; };
 /* simulados já terminados antes desta versão: registra uma única vez (não ressuscita o que você apagar depois) */
 Sim.backfill=function(){ try{ let mud=false; Sim.feitos().forEach(x=>{ if(x.reg) return; Sim.registra(x); Store.data.simulados[x.id].reg=true; mud=true; }); Sim.feitos().forEach(x=>Auto.dom(Auto.aSim(x))); if(mud) Store.save(); }catch(e){} };
@@ -1437,7 +1453,7 @@ Screens.hoje={
     const blocos=UI.card({id:'h-blocos',title:'Blocos do dia · 240 min',action:'<span class="tag">'+feitos+' de '+Data.blocos.length+'</span> '+UI.btn({label:'Concluir o dia',act:'concluir',cls:'sm'}),
       body:'<div class="bgrid">'+Data.blocos.map((b,i)=>{ const ok=S.checks['blk'+i];
         return '<div class="bcard'+(ok?' ok':'')+(i===nx?' next':'')+'"><div class="bt">'+UI.cbx('blk'+i,'Marcar '+b[0],ok)+'<div class="grow"><div class="t">'+b[0]+'</div><div class="s">'+b[1]+' min'+(ok?' · feito':'')+'</div></div>'+(i===nx?UI.tag('ok','Próximo'):'')+'</div>'+
-          '<p class="sub">'+UI.esc(b[2])+'</p>'+UI.bar(ok?100:0)+UI.btn({label:ok?'Refazer bloco':'Iniciar bloco',icon:'play',act:'timer',arg:'bloco|'+i,cls:'sm'})+'</div>'; }).join('')+'</div>'});
+          '<p class="sub">'+UI.esc(b[2])+'</p>'+UI.bar(ok?100:0,'teal')+UI.btn({label:ok?'Refazer bloco':'Iniciar bloco',icon:'play',act:'timer',arg:'bloco|'+i,cls:'sm'})+'</div>'; }).join('')+'</div>'});
     const dia=(Store.data.dias[iso]||{});
     return {body:Bib.lembrete()+retif+avisos+hero+plano+blocos+minis, primary:!Sim.feitos().some(f=>f.modo==='diag')?pri('Fazer o diagnóstico','play','goto','treinar/simulado'):dia.concluido?pri('Reabrir o dia','check','concluir'):(nx>=0?pri('Iniciar: '+Data.blocos[nx][0],'play','timer','bloco|'+nx):pri('Concluir o dia','check','concluir'))}; },
   revisoes(){ return {body:UI.card({id:'h-rev',title:'Revisões de hoje',action:UI.btn({label:'Ir ao Edital',act:'goto',arg:'edital/esp',cls:'sm'}),
@@ -1446,7 +1462,7 @@ Screens.hoje={
         return '<p class="sub">'+D.plural(l.length,'erro ainda não revisado','erros ainda não revisados')+'.</p><ul class="list">'+l.slice(0,5).map(e=>{ const f=findAssunto(e.a); return '<li><button type="button" class="li" data-act="goto" data-arg="revisar/erros"><div class="grow"><div class="t">'+UI.esc(f?f.a[1]:(e.origem||'Erro'))+'</div><div class="s">'+(Err.cl(e)?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+UI.esc(Data.erros[e.tipo][0])):UI.tag('warn','A classificar'))+' '+Rev.dm(e.data)+'</div></div>'+UI.ic('go','go')+'</button></li>'; }).join('')+'</ul>'+(l.length>5?'<p class="note">E mais '+(l.length-5)+'. Veja todos em Revisar › Erros.</p>':''); })()}),
       primary:Rev.vencidas().length?pri('Começar revisões','refresh','goto','revisar/fila'):pri('Começar revisões','refresh','soon','',{disabled:true,reason:'Sem revisões vencidas hoje.'})}; },
   ritmo(){ const t=D.today(), hs=D.horasSemana(t), seq=D.sequencia(t), dsem=D.semanaDias(t).filter(d=>D.horasDia(D.iso(d))>0).length;
-    const w=UI.card({id:'h-horas',title:'Horas da semana',body:'<p><b>'+D.hh(hs)+' h</b> de 24 h</p>'+UI.bar(Math.min(100,Math.round(hs/1440*100)))+'<p class="sub" style="margin-top:8px">Meta do guia: 4 horas por dia, 6 dias por semana.</p>'});
+    const w=UI.card({id:'h-horas',title:'Horas da semana',body:'<p><b>'+D.hh(hs)+' h</b> de 24 h</p>'+UI.bar(Math.min(100,Math.round(hs/1440*100)),'viol')+'<p class="sub" style="margin-top:8px">Meta do guia: 4 horas por dia, 6 dias por semana.</p>'});
     const s=UI.card({id:'h-seq',title:'Sequência de dias estudados',body:'<div class="kpis"><div class="kpi"><b>'+seq+'</b><span>'+(seq===1?'dia seguido':'dias seguidos')+'</span></div><div class="kpi"><b>'+dsem+'</b><span>'+(dsem===1?'dia nesta semana':'dias nesta semana')+'</span></div></div><p class="sub">Domingo é de descanso e não quebra a sequência.</p>'});
     const f=UI.card({id:'h-faixa',title:'Faixa de aprovação',body:'<div class="meter" aria-label="Escala de acertos de 0 a 50"><i class="m" style="left:50%"></i><span class="a" style="left:50%">25 = mínimo</span><i class="m" style="left:70%"></i><span class="b" style="left:70%">35 = meta</span></div>'+
       '<p>Média de acertos nos simulados (em 50): <b>'+(Sim.media()==null?'—':Sim.media())+'</b></p><p class="sub">Metas sugeridas: Específicos 18, Português 10, Política de Saúde 7. Ajuste depois do diagnóstico.</p><p class="sub">25 acertos (50 pontos) habilitam. 35 acertos (70 pontos) é a meta de segurança do guia.</p>'});
@@ -1538,7 +1554,7 @@ Screens.revisar={
     const resp=UI.card({id:'v-resp',title:'Como responder',collapsed:true,sum:'O que cada resposta faz com a revisão.',body:'<div class="row-btns"><span class="tag alta">Errei</span><span class="tag warn">Com dúvida</span><span class="tag ok">Acertei</span></div><p class="note" style="margin-top:8px"><b>Errei:</b> o item volta amanhã. <b>Com dúvida:</b> volta no mesmo intervalo do item (D+1, D+7 ou D+30). <b>Acertei:</b> conclui esta revisão.</p><p class="note">D+1, D+7 e D+30 são as revisões 1, 7 e 30 dias depois de estudar o assunto.</p>'});
     if(!x) return {body:UI.card({id:'v-fila',title:'Fila de revisão de hoje',body:Rev.cardBody('fila')})+resp,primary:pri('Começar revisão','refresh','soon','',{disabled:true,reason:'Nada para revisar hoje.'})};
     const f=findAssunto(x.a), c=Data.conteudo[x.a]||{}, key=Rev.chave(x), show=S.revShow===key, nv=Rev.nivel(x.tag), late=D.diff(D.mk(D.parse(x.prox)),D.today())>0;
-    const corpo='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'ok',Rev.nome[x.tag])+'</div><h3 style="font-size:20px;margin:10px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub">'+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</p>'+
+    const corpo='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'rev',Rev.nome[x.tag])+'</div><h3 style="font-size:20px;margin:10px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub">'+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</p>'+
       '<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>'+UI.esc(nv[0])+':</b> '+UI.esc(nv[1])+'<br>Responda de cabeça, ou no papel, antes de conferir.</div></div>'+
       (show?'<p><b>O que conferir:</b> '+UI.esc(c.fazer||'')+'</p><p class="sub" style="margin-bottom:12px">Como foi?</p><div class="row-btns">'+UI.btn({label:'Errei',style:'danger',act:'rev-resp',arg:key+'~errei'})+UI.btn({label:'Com dúvida',act:'rev-resp',arg:key+'~duvida'})+UI.btn({label:'Acertei',act:'rev-resp',arg:key+'~acertei'})+'</div>':'')+
       '<div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Abrir o assunto',act:'open-edital',arg:f.eixo+'|'+x.a,cls:'sm'})+'</div>';
@@ -1554,8 +1570,8 @@ Screens.revisar={
       body:!all.length?UI.empty({em:'notebook',text:'Nenhum erro registrado ainda. Os erros de simulados e treinos entram aqui sozinhos. Os de outras fontes você registra no botão abaixo.',label:'Registrar o primeiro erro',act:'novo',arg:'erro'}):
         l.length?'<ul class="list">'+l.map(Err.item).join('')+'</ul>':UI.empty({em:'search',text:'Nenhum erro com esses filtros.',label:'Limpar filtros',act:'erro-limpa'})});
     const pt=Data.erros.map((t,i)=>all.filter(e=>e.tipo===i).length), pe=['esp','pol','por'].map(k=>all.filter(e=>{ const f=findAssunto(e.a); return f&&f.eixo===k; }).length);
-    const graf=UI.card({id:'v-graf',title:'Erros por tipo',body:Err.chart(pt,Data.erros.map((e,i)=>'T'+(i+1)),'Erros por tipo')+'<p class="note" style="margin-top:8px">T1 a T5 seguem a lista abaixo. “Acertei por chute” (T5) conta como erro para fins de revisão. Erros ainda “a classificar” não entram neste gráfico.</p>'})+
-      UI.card({id:'v-graf2',title:'Erros por eixo',body:Err.chart(pe,['Específicos','Política de Saúde','Português'],'Erros por eixo')});
+    const graf=UI.card({id:'v-graf',title:'Erros por tipo',body:Err.chart(pt,Data.erros.map((e,i)=>'T'+(i+1)),'Erros por tipo',['var(--c-rev)','var(--c-evo)','var(--c-prog)','var(--c-rosa)','var(--c-du)'])+'<p class="note" style="margin-top:8px">T1 a T5 seguem a lista abaixo. “Acertei por chute” (T5) conta como erro para fins de revisão. Erros ainda “a classificar” não entram neste gráfico.</p>'})+
+      UI.card({id:'v-graf2',title:'Erros por eixo',body:Err.chart(pe,['Específicos','Política de Saúde','Português'],'Erros por eixo',['var(--esp)','var(--pol)','var(--por)'])});
     const tipos=UI.card({id:'v-tipos',title:'Os 5 tipos de erro e como corrigir',collapsed:true,sum:'T1 a T5, com o corretivo de cada tipo.',body:'<ul class="list">'+Data.erros.map((e,i)=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">T'+(i+1)+' · '+e[0]+'</div><div class="s">'+e[1]+'</div><div class="note"><b>Corrigir:</b> '+e[2]+'</div></div></div></li>').join('')+'</ul>'});
     return {body:filt+lista+graf+tipos,fab:pri('Registrar erro','plus','novo','erro')}; }
 };
@@ -1746,7 +1762,9 @@ Screens.revisar.cards=Fc.tela;
 const Qz={ L:['A','B','C','D','E'],
   todas(){ return Object.entries(Store.data.questoes||{}).map(([id,q])=>Object.assign({id},q)); },
   eixo:q=>findAssunto(q.a).eixo,
-  origem:q=>[q.ano,q.banca,q.cargo,q.num?'questão '+q.num:''].filter(Boolean).join(' · '),
+  cod:q=>{ const m=/(\d+)\s*\.pdf/i.exec(q.link||''), n=parseInt(q.num,10); return m&&n?'P'+m[1].padStart(2,'0')+'-Q'+String(n).padStart(2,'0'):''; },
+  snap:q=>({cod:Qz.cod(q),ori:Qz.origem(q),e:q.e,alt:(q.alt||[]).slice(),g:q.g,j:q.j||'',tb:q.tb||''}),
+  origem:q=>{ const c=Qz.cod(q); return [c,q.ano,q.banca,q.cargo,c?'':(q.num?'questão '+q.num:'')].filter(Boolean).join(' · '); },
   bt:(label,arg,style)=>UI.btn({label,act:'qz',arg,style:style||'sec',cls:'sm'}),
   form(){ const q=(Store.data.questoes||{})[S.qed]||{alt:[],of:false,g:''}, f=(l,id,v,area)=>UI.field(l,area?'<textarea id="'+id+'">'+UI.esc(v||'')+'</textarea>':'<input type="text" id="'+id+'" value="'+UI.esc(v||'')+'">');
     const sel=(l,id,ops,v)=>UI.field(l,'<select id="'+id+'">'+ops.map(o=>'<option value="'+o[0]+'"'+(String(v)===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>');
@@ -1756,7 +1774,7 @@ const Qz={ L:['A','B','C','D','E'],
       '<p class="note">Questão autoral não prova que a banca cobra o tema.</p><div class="row-btns">'+Qz.bt('Cancelar','cancelar')+Qz.bt('Salvar questão','salvar','primary')+'</div>'}); },
   banco(){ if(S.qed) return {body:Qz.form()}; const all=Qz.todas(), qf=S.sel.qf||'todas', t=all.filter(q=>qf==='todas'||(qf==='oficial')===!!q.of);
     const aviso='<div class="strip info">'+UI.ic('help')+'<div class="strip-b">Questão <b>autoral</b> não prova que a banca cobra o tema. Cada questão leva a etiqueta “oficial” ou “autoral”.</div></div>';
-    const item=q=>'<li class="qb-li"><div class="t">'+UI.esc(q.e.length>120?q.e.slice(0,120).trim()+'…':q.e)+'</div><div class="s">'+UI.esc(findAssunto(q.a).a[1])+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</div><div class="qb-a">'+UI.tag(q.of?'ok':'warn',q.of?'oficial':'autoral')+Qz.bt('Editar','editar:'+q.id)+Qz.bt('Apagar','apagar:'+q.id,'danger')+'</div></li>';
+    const item=q=>'<li class="qb-li"><div class="t">'+(Qz.cod(q)?'<b>'+Qz.cod(q)+'</b> · ':'')+UI.esc(q.e.length>120?q.e.slice(0,120).trim()+'…':q.e)+'</div><div class="s">'+UI.esc(findAssunto(q.a).a[1])+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</div><div class="qb-a">'+UI.tag(q.of?'ok':'warn',q.of?'oficial':'autoral')+Qz.bt('Editar','editar:'+q.id)+Qz.bt('Apagar','apagar:'+q.id,'danger')+'</div></li>';
     const corpo=!all.length?UI.empty({em:'notes',text:'Nenhuma questão ainda. Adicione as suas, com origem (ano, banca, cargo, número).',label:'Nova questão',act:'qz',arg:'editar:nova'}):
       UI.chips('qf',[['todas','Todas ('+all.length+')'],['oficial','Oficiais'],['autoral','Autorais']],'todas')+(t.length?'<ul class="list">'+t.slice().reverse().map(item).join('')+'</ul>':UI.empty({em:'search',text:'Nenhuma questão desse tipo.',label:'Mostrar todas',act:'qz',arg:'filtro:todas'}));
     return {body:aviso+UI.card({id:'qz-banco',title:'Meu banco ('+all.length+')',body:corpo}),fab:pri('Nova questão','plus','qz','editar:nova')}; },
@@ -1788,10 +1806,10 @@ const Qz={ L:['A','B','C','D','E'],
     else if(op==='sair') S.tr=null;
     else if(op==='resp') tr.resp=v;
     else if(op==='ver'){ if(!tr.resp) return UI.toast('Escolha uma alternativa para ver a resposta'); const ok=tr.resp===q.g; if(ok) tr.ac++; (q.hist=q.hist||[]).push({d:D.iso(D.today()),r:tr.resp,ok,seg:Math.round((Date.now()-tr.t0)/1000),just:tr.just}); tr.fase=1;
-      if(!ok) Err.auto({id:'trn_'+tr.ids[tr.i]+'_'+D.iso(D.today()),fonte:'treino',origem:Qz.origem(q)||'Questão autoral',a:q.a,eixo:Qz.eixo(q),resp:tr.resp,gab:q.g,qid:tr.ids[tr.i]}); Auto.dom([q.a]); }
+      if(!ok) Err.auto({id:'trn_'+tr.ids[tr.i]+'_'+D.iso(D.today()),fonte:'treino',origem:Qz.origem(q)||'Questão autoral',a:q.a,eixo:Qz.eixo(q),resp:tr.resp,gab:q.g,qid:tr.ids[tr.i],snap:Qz.snap(q)}); Auto.dom([q.a]); }
     else if(op==='chute'){ const h=q.hist[q.hist.length-1]; if(!h.ok&&!h.chute) return UI.toast('Só dá para marcar chute em uma resposta certa'); h.chute=!h.chute; h.ok=!h.chute; tr.ac+=h.ok?1:-1;
       const ce='trn_'+tr.ids[tr.i]+'_'+D.iso(D.today());
-      if(h.chute) Err.auto({id:ce,fonte:'treino',origem:Qz.origem(q)||'Questão autoral',a:q.a,eixo:Qz.eixo(q),resp:q.g,gab:q.g,tipo:4,qid:tr.ids[tr.i]});
+      if(h.chute) Err.auto({id:ce,fonte:'treino',origem:Qz.origem(q)||'Questão autoral',a:q.a,eixo:Qz.eixo(q),resp:q.g,gab:q.g,tipo:4,qid:tr.ids[tr.i],snap:Qz.snap(q)});
       else { const e=Store.getp(['erros',ce]); if(e&&e.tipo===4&&!e.corrigir) delete Store.data.erros[ce]; } Auto.dom([q.a]); }
     else if(op==='erro'){ Err.form('trn_'+tr.ids[tr.i]+'_'+D.iso(D.today())); return; }
     else if(op==='prox'){ tr.i++; tr.resp=tr.just=''; tr.fase=0; tr.t0=Date.now(); }
@@ -1890,7 +1908,7 @@ const Dia={
   /* minutos do dia: o que foi digitado no diário; se vazio, a soma dos blocos concluídos */
   mins(i){ const m=parseInt(Dia.get(i).min,10); return isNaN(m)?D.horasDia(i):m; },
   tem(g){ return !!(g&&(g.estudei||g.min||g.humor||g.energia)); },
-  chart(vals,labels,nome,mx){ return '<div class="chart" role="img" aria-label="'+UI.esc(nome+': '+labels.map((l,k)=>l+' '+(vals[k]||'sem registro')).join(', '))+'">'+vals.map((v,k)=>'<div><i style="height:'+(v?6+Math.round(v/mx*64):4)+'px"></i>'+(v||'–')+'<br>'+UI.esc(labels[k])+'</div>').join('')+'</div>'; },
+  chart(vals,labels,nome,mx,cor){ return '<div class="chart" role="img" aria-label="'+UI.esc(nome+': '+labels.map((l,k)=>l+' '+(vals[k]||'sem registro')).join(', '))+'">'+vals.map((v,k)=>'<div><i style="height:'+(v?6+Math.round(v/mx*64):4)+'px'+(cor?';background:'+cor+';opacity:.9':'')+'"></i>'+(v||'–')+'<br>'+UI.esc(labels[k])+'</div>').join('')+'</div>'; },
   media(a){ const v=a.filter(x=>x); return v.length?(v.reduce((p,q)=>p+q,0)/v.length).toFixed(1).replace('.',','):'–'; },
   tela(){ const i=Dia.iso(), t=Dia.dt(i), g=Dia.get(i), hoje=D.iso(D.today()), pend=(Store.data.dias[i]||{}).pendencia;
     const seg=(k,nome)=>'<div class="field"><span>'+nome+' (1 a 5)</span><div class="seg" role="group" aria-label="'+nome+'">'+[1,2,3,4,5].map(v=>'<button type="button" data-act="di" data-arg="'+k+':'+v+'" aria-pressed="'+(g[k]===v)+'">'+v+'</button>').join('')+'</div></div>';
@@ -1908,9 +1926,9 @@ const Dia={
     const reg=isos.filter(x=>Dia.tem(Dia.get(x))).length;
     const graf=UI.card({id:'di-g',title:'Semana de '+D.dm(dias[0])+' a '+D.dm(dias[5]),action:UI.tag(reg?'ok':'warn',reg+' de 6 dias'),body:
       '<div class="row-btns">'+UI.btn({label:'Semana anterior',act:'di',arg:'sem:-1',cls:'sm'})+UI.btn({label:'Próxima semana',act:'di',arg:'sem:1',cls:'sm'})+'</div>'+
-      '<p style="margin:12px 0 4px"><b>Humor · média '+Dia.media(hu)+'</b></p>'+Dia.chart(hu,lab,'Humor',5)+
-      '<p style="margin:12px 0 4px"><b>Energia · média '+Dia.media(en)+'</b></p>'+Dia.chart(en,lab,'Energia',5)+
-      '<p style="margin:12px 0 4px"><b>Minutos estudados</b></p>'+Dia.chart(mi,lab,'Minutos estudados',Math.max.apply(null,mi.concat([240])))+
+      '<p style="margin:12px 0 4px"><b>Humor · média '+Dia.media(hu)+'</b></p>'+Dia.chart(hu,lab,'Humor',5,'var(--c-evo)')+
+      '<p style="margin:12px 0 4px"><b>Energia · média '+Dia.media(en)+'</b></p>'+Dia.chart(en,lab,'Energia',5,'var(--c-du)')+
+      '<p style="margin:12px 0 4px"><b>Minutos estudados</b></p>'+Dia.chart(mi,lab,'Minutos estudados',Math.max.apply(null,mi.concat([240])),'var(--c-prog)')+
       '<p class="note" style="margin-top:8px">Compare os três gráficos no mesmo dia para ver o que ajuda no seu estudo. Dia sem registro aparece com traço.</p>'});
     /* registros recentes */
     const rec=Object.keys(Store.data.dias).filter(x=>Dia.tem(Dia.get(x))).sort().reverse().slice(0,14);
@@ -2129,7 +2147,7 @@ const Foco={
     return UI.card({id:'h-energia',title:'Energia de hoje',collapsed:!!e&&e>2,action:e?UI.tag(e<=2?'warn':'ok',e<=2?'baixa':'boa'):'',body:'<div class="seg" role="group" aria-label="Energia de hoje, de 1 a 5">'+[1,2,3,4,5].map(v=>'<button type="button" data-act="cans" data-arg="en:'+v+'" aria-pressed="'+(e===v)+'">'+v+'</button>').join('')+'</div><p class="note" style="margin-top:8px">1 = muito baixa, 5 = muito alta. Com 1 ou 2, sugerimos um plano reduzido. Toque de novo para limpar. O valor vale também para o Diário.</p>'}); },
   cartaoCansaco(iso){ const e=Foco.energia(iso), c=Foco.cansaco(iso); if(!(e===1||e===2)) return '';
     const bl=Foco.RED.map(i=>[i,Data.blocos[i]]), tot=bl.reduce((a,x)=>a+x[1][1],0);
-    const lista='<div class="bgrid">'+bl.map(x=>{ const i=x[0], b=x[1], ok=S.checks['blk'+i]; return '<div class="bcard'+(ok?' ok':'')+'"><div class="bt">'+UI.cbx('blk'+i,'Marcar '+b[0],ok)+'<div class="grow"><div class="t">'+b[0]+'</div><div class="s">'+b[1]+' min'+(ok?' · feito':'')+'</div></div></div><p class="sub">'+UI.esc(b[2])+'</p>'+UI.bar(ok?100:0)+UI.btn({label:ok?'Refazer bloco':'Iniciar bloco',icon:'play',act:'timer',arg:'bloco|'+i,cls:'sm'})+'</div>'; }).join('')+'</div>';
+    const lista='<div class="bgrid">'+bl.map(x=>{ const i=x[0], b=x[1], ok=S.checks['blk'+i]; return '<div class="bcard'+(ok?' ok':'')+'"><div class="bt">'+UI.cbx('blk'+i,'Marcar '+b[0],ok)+'<div class="grow"><div class="t">'+b[0]+'</div><div class="s">'+b[1]+' min'+(ok?' · feito':'')+'</div></div></div><p class="sub">'+UI.esc(b[2])+'</p>'+UI.bar(ok?100:0,'teal')+UI.btn({label:ok?'Refazer bloco':'Iniciar bloco',icon:'play',act:'timer',arg:'bloco|'+i,cls:'sm'})+'</div>'; }).join('')+'</div>';
     const msg=c==='sim'?'Plano reduzido ativo hoje: '+tot+' min, sem leitura densa. O plano completo está recolhido abaixo.':'Energia baixa hoje. Sugestão: no lugar da leitura densa, fazer questões, correção e revisão ('+tot+' min). O plano completo continua abaixo.';
     return UI.card({id:'h-cansaco',title:'Plano reduzido',collapsed:c==='nao',action:UI.tag('warn',c==='sim'?'ativo':c==='nao'?'plano completo':'sugestão'),
       body:'<p>'+msg+'</p>'+lista+'<div class="row-btns" style="margin-top:12px">'+(c==='sim'?UI.btn({label:'Voltar ao plano completo',act:'cans',arg:'nao',cls:'sm'}):UI.btn({label:'Usar o plano reduzido hoje',act:'cans',arg:'sim',cls:'sm'})+(c==='nao'?'':UI.btn({label:'Manter o plano completo',act:'cans',arg:'nao',cls:'sm'})))+'</div>'}); },
@@ -2341,7 +2359,7 @@ const App = {
     const topo=S.tab==='hoje'?'':'<div class="rcard rhero"><div class="hi">'+sau+(nome?', '+UI.esc(nome):'')+'</div><div class="rbig"><b>'+(dias>=0?dias:0)+'</b> '+(dias===1?'dia':'dias')+' para a prova</div><span class="wk">'+D.semanaTxt(t)+'</span></div>';
     return '<aside class="rail" aria-label="Resumo">'+topo+
       '<div class="rcard"><h3>Horas da semana</h3><div class="rv">'+D.hh(D.horasSemana(t))+' de 24 h</div><div class="rbars">'+barras+'</div></div>'+
-      sem+(S.tab==='hoje'?'':'<div class="rcard"><h3>Hoje</h3><div class="rv">'+feitos+' de '+Data.blocos.length+' blocos</div>'+UI.bar(Math.round(feitos/Data.blocos.length*100))+'</div>')+
+      sem+(S.tab==='hoje'?'':'<div class="rcard"><h3>Hoje</h3><div class="rv">'+feitos+' de '+Data.blocos.length+' blocos</div>'+UI.bar(Math.round(feitos/Data.blocos.length*100),'teal')+'</div>')+
       '<div class="rcard"><h3>Revisões de hoje</h3><p class="sub">'+(nv?D.plural(nv,'revisão vencida','revisões vencidas'):'Nenhuma revisão vencida.')+(ne?' · '+D.plural(ne,'erro a rever','erros a rever'):'')+(pn?' · '+D.plural(pn,'dia pendente','dias pendentes'):'')+'</p>'+UI.btn({label:'Ver tudo',act:'goto',arg:'hoje/revisoes',cls:'sm'})+'</div></aside>'; },
   go(tab,sub){ S.tab=tab; if(sub) S.sub[tab]=sub; App.render(); },
   /* ação de cada botão/toque */
@@ -2369,6 +2387,7 @@ const App = {
       case 'rev-show': S.revShow=arg; App.render(true); break;
       case 'rev-resp': { const q=arg.split('~'); const m=Rev.responder(q[0],q[1]); S.revShow=''; UI.toast(m); App.render(true); break; }
       case 'erro-form': Err.form(arg); break;
+      case 'erro-ver': Err.ver(arg); break;
       case 'erro-salvar': if(Err.salvar(arg)){ UI.close(); UI.toast('Erro salvo'); App.render(true); } break;
       case 'erro-rev': { const e=Store.getp(['erros',arg]); if(e){ e.rev=e.rev?'':D.iso(D.today()); Store.save(); UI.toast(e.rev?'Marcado como revisado':'Voltou para “não revisado”'); App.render(true); } break; }
       case 'erro-del': UI.sheet({title:'Apagar este erro?',body:'<p>O erro sai do caderno. Não dá para desfazer.</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Apagar erro',style:'danger solid',act:'erro-del-ok',arg:arg})+'</div>'}); break;
@@ -2428,7 +2447,7 @@ const App = {
   tour(i){ S.tour=i; const p=Data.tourPassos[i]; if(!p){ UI.close(); Store.data.config.tourVisto=true; Store.save(); return; }
     UI.sheet({title:p[1],body:'<div class="dots" aria-hidden="true">'+Data.tourPassos.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div><p style="font-size:16px"><span aria-hidden="true" class="tour-i">'+UI.ic(p[0])+'</span><br>'+UI.esc(p[2])+'</p><p class="sub">Passo '+(i+1)+' de 5</p><div class="row-btns">'+UI.btn({label:'Pular tour',act:'tour-skip'})+UI.btn({label:i===4?'Começar':'Próximo',style:'primary',act:'tour-next'})+'</div>'}); },
   init(){
-    Store.load(); Qz.carregaFixas(); Auto.snap(false); Sim.backfill(); UI.banner();
+    Store.load(); Qz.carregaFixas(); Auto.snap(false); Sim.backfill(); Err.backfill(); UI.banner();
     document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; if(el.classList.contains('ov')&&e.target!==el) return; App.act(el.dataset.act,el.dataset.arg,el); });
     const gravaCampo=c=>{ const s=c.dataset.store; Store.setp(s.split('.'),c.value,/^(config|retificacao)\./.test(s)); };
     document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.sel){ S.sel[c.dataset.sel]=c.value; App.render(true); return; } if(c.id==='er-t'){ const n=document.getElementById('er-sug'); if(n) n.textContent=Err.sug(c.value); return; } if(c.dataset.chk){ S.checks[c.dataset.chk]=c.checked; if(/^(d\d+-\d+|ent\d+|blk\d+|et:[^:]+:\d+|pz-\w+|inscricao-paga)$/.test(c.dataset.chk)) App.render(true); } if(c.dataset.store){ gravaCampo(c); if(c.dataset.store==='config.dataTeste') App.render(true); else if(/^links\./.test(c.dataset.store)) Bib.fAtualiza(); } });
