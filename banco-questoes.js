@@ -43,6 +43,16 @@ window.BANCO_QUESTOES={versao:"2026-12-14",textos:{
   "titulo": "Determinantes geopolíticos da saúde (trecho)",
   "fonte": "Deisy Ventura, “Determinantes geopolíticos da saúde: uma chamada à reflexão e à ação”, Jornal da USP. Disponível em: https://jornal.usp.br/. Adaptado",
   "txt": "Dizer que estamos “enxugando o gelo” é uma forma popular de descrever nossa impotência diante das causas de um problema, que nos condena a somente minimizar os danos dele decorrentes. É o caso de quem atua na área da saúde, que convive diariamente com os limites das intervenções ao seu alcance. Também como usuários do sistema de saúde somos confrontados com fatores estruturais que condicionam nossos comportamentos. Essas constatações estão entre os muitos modos de explicar o que chamamos de “determinantes sociais da saúde”.\n\nAo defini-los, a Organização Mundial da Saúde (OMS) afirma que a esperança de vida é influenciada por fatores como o lugar onde se vive, o nível de escolaridade, a raça, o gênero, entre outros. Em relatório recente analisando os indicadores dos países com maior e menor expectativa de vida, a organização identificou uma diferença média de 33 anos. Ao contrário do que se poderia imaginar, os extremos não correspondem diretamente aos países com maior e menor renda. Tal complexidade vem levando ao uso, por extensão, de expressões como “determinantes geopolíticos da saúde”.\n\nTrata-se de uma provocação no sentido de explorar os impactos da atualidade internacional sobre a saúde pública. É preciso reconhecer que o campo das relações internacionais não dá aos temas de saúde coletiva a atenção que merecem. Entre muitos exemplos, menciono uma emergência de saúde pública atual, que é a poliomielite. Declarada em maio de 2014, a continuidade dessa emergência foi confirmada pela OMS. Como é possível que uma “emergência” dure quase doze anos? A resposta está nos conflitos armados que puseram fim ao sonho de erradicar uma doença cuja persistência é vergonhosa.\n\nIsto significa que, além dos numerosos civis mortos e feridos, há muitas outras dimensões do aniquilamento da saúde a lamentar. Alguém diria: basta fechar as fronteiras ou fazer exigências rigorosas sobre a saúde de quem viaja. Na prática, restrições formais jamais evitaram que pessoas passassem de um território a outro, eis que as motivações que as levam a mover-se prescindem de um despachante, em muitos casos sendo a simples sobrevivência. O que as restrições encorajam é o ingresso irregular, que depaupera inutilmente quem circula, por vezes famílias inteiras que vão perdendo o que possuem ao longo de deslocamentos. Permitir a entrada regular, prestando assistência a quem chega e acompanhando seu percurso por meio da vigilância em saúde, é a melhor forma de proteger um país. A propósito, o Sistema Único de Saúde é um bastião da segurança nacional ao garantir o acesso à saúde a todas as pessoas que se encontram em nosso território."
+ },
+ "p04-t01": {
+  "titulo": "Preconceitos individuais e coletivos (trecho)",
+  "fonte": "Norberto Bobbio. Elogio da serenidade e outros escritos morais, 1998. Adaptado",
+  "txt": "Existem várias formas de preconceito. Uma primeira distinção útil é aquela entre preconceitos individuais e preconceitos coletivos. Neste momento, não estou interessado nos preconceitos individuais, tais como as superstições, as crenças no azar, na maldição, no mau-olhado, que nos induzem a cruzar os dedos e a carregar folhas de arruda, ou a não realizar certas ações, como viajar às sextas-feiras ou sentar-se à mesa em treze pessoas, a buscar apoio em amuletos para afastar o azar ou em talismãs para trazer sorte. Não me interesso por isso porque são crenças mais ou menos inócuas, que não têm a periculosidade social dos preconceitos coletivos.\nChamo de preconceitos coletivos aqueles que são compartilhados por um grupo social inteiro e estão dirigidos a outro grupo social. A periculosidade dos preconceitos coletivos depende do fato de que muitos conflitos entre grupos, que podem até mesmo degenerar na violência, derivam do modo distorcido com que um grupo social julga o outro, gerando incompreensão, rivalidade, inimizade, desprezo ou escárnio. Geralmente, este juízo distorcido é recíproco, e em ambas as partes é tão mais forte quanto mais intensa é a identificação entre os membros individuais e o próprio grupo. A identificação com o próprio grupo faz com que se perceba o outro como diverso, ou mesmo como hostil. Para esta identificação-contraposição contribui precisamente o preconceito, ou seja, o juízo negativo que os membros de um grupo fazem das características do grupo rival.\nOs preconceitos de grupo são inumeráveis, mas os dois historicamente mais relevantes e influentes são o preconceito nacional e o preconceito de classe. Não é por outro motivo que os grandes conflitos que marcaram a história da humanidade são os derivados das guerras entre nações ou povos (ou também raças) e da luta de classes. Não há nação que não traga nas costas uma ideia persistente, tenaz e dificilmente modificável da própria identidade, que se apoiaria em sua pretensa e presumida diversidade em relação a todas as outras nações. Há uma grande diferença, às vezes uma oposição, entre o modo como um povo vê a si mesmo e o modo como é visto pelos outros povos; mas, geralmente, ambos os modos são constituídos por ideias fixas, por generalizações superficiais (todos os alemães são prepotentes, todos os italianos são espertalhões etc.), que precisamente por isso são chamadas de “estereótipos”."
+ },
+ "p04-t02": {
+  "titulo": "O coração humano e a viagem a Marte",
+  "fonte": "Fernando Reinach. www.estadao.com.br, 28.10.2024. Adaptado",
+  "txt": "A humanidade se divide em dois grupos. Um com bilhões de pessoas, que sabem que o futuro da espécie está fadado a ocorrer aqui na superfície da Terra. O outro grupo, minúsculo, acredita que nosso futuro está em outros planetas, talvez Marte, onde deveríamos estabelecer colônias.\nConstruir o foguete e pousar em Marte é factível com a tecnologia atual. Mas será que o ser humano aguenta a viagem de meses? Se não aguentar, o plano vai por água abaixo, pois não existe no horizonte engenharia capaz de criar um ser humano adaptado à vida no foguete ou em Marte. A novidade é um estudo que demonstrou que nosso coração já começa a deteriorar com menos de um mês funcionando sem gravidade.\nPara esse estudo foram construídos pequenos corações humanos capazes de funcionar fora do corpo. São feitos de tecido cardíaco vivo, ligados a dois pontos de fixação dentro de um aparelho que tem um reservatório de alimentos.\nComo o tecido muscular cardíaco está ligado a sensores presentes nos pontos de fixação, a frequência e a força de cada batimento cardíaco podem ser medidas. Tudo em tempo real. O resultado é uma caixa lacrada contendo um pequeno coração vivo.\nOs cientistas enviaram para a estação espacial uma dessas caixas e mantiveram outra idêntica na Terra. A única diferença entre as duas é que uma operava na ausência de gravidade e a outra, com gravidade normal. A que foi para o espaço ficou 30 dias sem gravidade e retornou à Terra. Durante esses 30 dias, o funcionamento desses dois pequenos corações pôde ser comparado.\nA conclusão é que o coração humano deteriora e envelhece rapidamente na ausência de gravidade. Isso, é claro, se torna um grande risco para viagens que duram meses, como a que pretende levar seres humanos até Marte. Problemas semelhantes ocorrem nos rins dos astronautas e no sistema imune, mas ainda não foram bem estudados. Me parece que resolver esses problemas antes de enviar pessoas a Marte é um desafio mais complicado do que construir os foguetes. E pode atrasar muito, ou mesmo tornar impossível, longas viagens espaciais."
  }
 },questoes:[
  {
@@ -1769,5 +1779,1016 @@ window.BANCO_QUESTOES={versao:"2026-12-14",textos:{
   "cargo": "Psicólogo",
   "num": "50",
   "link": "prova psicólogo 03.pdf"
+ },
+ {
+  "id": "p04-01",
+  "e": "Em relação ao que classifica como preconceitos individuais, o autor",
+  "alt": [
+   "defende sua relevância para a compreensão de uma sociedade.",
+   "apresenta uma crítica contundente ao cultivo de crenças e superstições.",
+   "argumenta que interferem negativamente nas relações pessoais.",
+   "sugere que são passíveis de provocar fragmentação social.",
+   "elucida seu sentido com exemplos de atitudes daqueles que os cultivam."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "1",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t01"
+ },
+ {
+  "id": "p04-02",
+  "e": "Afirma-se no texto que a intensidade dos preconceitos individuais",
+  "alt": [
+   "é determinada pela ausência de ações violentas por parte de um grupo em relação a outro.",
+   "é atenuada à medida que membros de grupos sociais distintos se aproximam e interagem.",
+   "varia segundo os tipos de conflito existentes entre os membros de um mesmo grupo.",
+   "está diretamente ligada ao grau de identificação dos indivíduos com o grupo a que pertencem.",
+   "aumenta à medida que os indivíduos não se veem como parte legítima do próprio grupo social."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "2",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t01"
+ },
+ {
+  "id": "p04-03",
+  "e": "Na opinião do autor, uma determinada nação",
+  "alt": [
+   "vê a si mesma a partir do olhar de outras nações.",
+   "tende a se considerar igual às demais nações.",
+   "tem sempre uma autoimagem bem estabelecida.",
+   "evita construir ideias estereotipadas sobre si.",
+   "busca julgar outras nações de forma positiva."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "3",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t01"
+ },
+ {
+  "id": "p04-04",
+  "e": "Nos trechos do 1o parágrafo “Uma primeira distinção útil...” e “... são crenças mais ou menos inócuas...”, os vocábulos destacados apresentam, respectivamente, como sinônimos: [termos destacados: “distinção” e “inócuas”]",
+  "alt": [
+   "constatação e nocivas.",
+   "diferenciação e inofensivas.",
+   "diferenciação e benéficas.",
+   "observação e inofensivas.",
+   "análise e nocivas."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "4",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t01"
+ },
+ {
+  "id": "p04-05",
+  "e": "Considere os trechos a seguir. • ... não estou interessado nos preconceitos individuais... (1o parágrafo) • ... que podem até mesmo degenerar na violência... (2o parágrafo) A reescrita das passagens destacadas está em conformidade com a norma-padrão de regência verbal em: [trechos destacados: “estou interessado nos” e “degenerar na”]",
+  "alt": [
+   "me refiro nos ... provocar",
+   "menciono os ... acarretar",
+   "aludo nos ... transformar-se em",
+   "me debruço sobre os ... causar de",
+   "me preocupo dos ... implicar de"
+  ],
+  "g": "B",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "5",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t01"
+ },
+ {
+  "id": "p04-06",
+  "e": "Assinale a alternativa em que a forma verbal destacada está de acordo com a norma-padrão.",
+  "alt": [
+   "Se você a “ver” na escola, dê-lhe meu recado.",
+   "Ontem “mantemos” todos a decisão de não viajar.",
+   "Os cientistas não “previram” essa quantidade de chuvas.",
+   "Se todos “virem” aqui amanhã, faremos uma festa linda.",
+   "O governo “interviu” a tempo de evitar uma tragédia."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-pontuacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "6",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-07",
+  "e": "De acordo com as informações do texto, é correto afirmar que o estudo nele mencionado",
+  "alt": [
+   "prevê a possibilidade de construção de corações artificiais que possibilitem a viagem de humanos a Marte.",
+   "revela que o corpo humano suporta uma viagem ao espaço com duração maior do que 30 dias.",
+   "propõe a realização de novas pesquisas que investiguem o efeito da ausência de gravidade sobre os rins.",
+   "conclui que uma viagem a Marte é atualmente factível apenas para indivíduos que não sofrem de problemas cardíacos.",
+   "apresenta resultados acerca do coração humano desfavoráveis aos anseios dos entusiastas da vida em Marte."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "7",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t02"
+ },
+ {
+  "id": "p04-08",
+  "e": "Há expressão empregada em sentido figurado em:",
+  "alt": [
+   "O outro grupo, minúsculo, acredita que nosso futuro está em outros planetas... (1o parágrafo)",
+   "Construir o foguete e pousar em Marte é factível com a tecnologia atual. (2o parágrafo)",
+   "Se não aguentar, o plano vai por água abaixo, pois não existe no horizonte... (2o parágrafo)",
+   "Para esse estudo foram construídos pequenos corações humanos capazes de funcionar fora do corpo. (3o parágrafo)",
+   "A única diferença entre as duas é que uma operava na ausência de gravidade... (5o parágrafo)"
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "8",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t02"
+ },
+ {
+  "id": "p04-09",
+  "e": "Assinale a alternativa em cujo trecho a vírgula marca a omissão de um vocábulo.",
+  "alt": [
+   "Um com bilhões de pessoas, que sabem que o futuro da espécie está fadado a ocorrer aqui... (1o parágrafo)",
+   "... talvez Marte, onde deveríamos estabelecer colônias. (1o parágrafo)",
+   "... está ligado a sensores presentes nos pontos de fixação, a frequência e a força de cada batimento cardíaco podem ser medidas. (4o parágrafo).",
+   "... uma operava na ausência de gravidade e a outra, com gravidade normal... (5o parágrafo)",
+   "E pode atrasar muito, ou mesmo tornar impossível... (6o parágrafo)"
+  ],
+  "g": "D",
+  "j": "",
+  "a": "por-pontuacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "9",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t02"
+ },
+ {
+  "id": "p04-10",
+  "e": "O trecho do 4o parágrafo “Como o tecido muscular cardíaco está ligado a sensores presentes nos pontos de fixação, a frequência e a força de cada batimento cardíaco podem ser medidas” foi reescrito, preservando o sentido original, em:",
+  "alt": [
+   "A frequência e a força de cada batimento cardíaco podem ser medidas uma vez que o tecido muscular cardíaco está ligado a sensores presentes nos pontos de fixação.",
+   "A frequência e a força de cada batimento cardíaco podem ser medidas caso o tecido muscular cardíaco esteja ligado a sensores presentes nos pontos de fixação.",
+   "O tecido muscular cardíaco está ligado a sensores presentes nos pontos de fixação, pois a frequência e a força de cada batimento cardíaco podem ser medidas.",
+   "O tecido muscular cardíaco está ligado a sensores presentes nos pontos de fixação, para que a frequência e a força de cada batimento cardíaco podem ser medidas.",
+   "De modo que o tecido muscular esteja ligado a sensores presentes nos pontos de fixação, a frequência e a força de cada batimento cardíaco podem ser medidas."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "10",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t02"
+ },
+ {
+  "id": "p04-11",
+  "e": "No trecho do 2o parágrafo “... nosso coração já começa a deteriorar com menos de um mês funcionando sem gravidade”, as expressões destacadas apresentam, respectivamente, circunstâncias de [expressões destacadas: “já” e “sem gravidade”]",
+  "alt": [
+   "afirmação e modo.",
+   "tempo e modo.",
+   "afirmação e negação.",
+   "modo e negação.",
+   "tempo e intensidade."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "por-pontuacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "11",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t02"
+ },
+ {
+  "id": "p04-12",
+  "e": "Considere os trechos a seguir. • ... dentro de um aparelho que tem um reservatório de alimentos. (3o parágrafo) • ... um grande risco para viagens que duram meses... (6o parágrafo) Os vocábulos destacados podem ser, correta e respectivamente, substituídos por: [termo destacado nos dois trechos: “que”]",
+  "alt": [
+   "do qual ... a qual",
+   "do qual ... das quais",
+   "o qual ... das quais",
+   "o qual ... as quais",
+   "no qual ... as quais"
+  ],
+  "g": "D",
+  "j": "",
+  "a": "por-pontuacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "12",
+  "link": "prova psicólogo 04.pdf",
+  "tb": "p04-t02"
+ },
+ {
+  "id": "p04-13",
+  "e": "Assinale a alternativa cuja frase está em conformidade com a norma-padrão de concordância verbal.",
+  "alt": [
+   "Existe ainda hoje riscos desconhecidos relativos à participação de seres humanos em viagens espaciais.",
+   "Fazem décadas que pesquisadores e cientistas se dedicam a conhecer e compreender o universo.",
+   "Realizam-se estudos acerca do comportamento do corpo humano durante uma viagem espacial.",
+   "Nunca houveram tantas pessoas interessadas na possível colonização de outros planetas.",
+   "O experimento dos cientistas contaram com a utilização de corações artificiais."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "13",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-14",
+  "e": "Considere os trechos a seguir. • ________ a oportunidade de estudar astronomia. • ________ que os estudos sobre a vida no espaço avancem. • Sempre ________ a respeito das pesquisas que realiza. Assinale a alternativa que preenche, correta e respectivamente, as lacunas de acordo com a norma-padrão de colocação pronominal.",
+  "alt": [
+   "Haviam-lhe dado ... Espera-se ... lhe perguntam",
+   "Haviam dado-lhe ... Se espera ... lhe perguntam",
+   "Lhe haviam dado ... Espera-se ... lhe perguntam",
+   "Haviam dado-lhe ... Se espera ... perguntam-lhe",
+   "Haviam-lhe dado ... Espera-se ... perguntam-lhe"
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "14",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-15",
+  "e": "Na neurociência, a relação entre ________ manutenção de padrões e a criatividade também é mediada principalmente pelo córtex pré-frontal, que desempenha um papel crucial nas funções executivas e nas tomadas de decisões. Próximo ________ essa área do cérebro temos o sistema límbico, relacionado ________ decisões mais emocionais e intuitivas. O neocórtex é responsável pelo pensamento crítico e por decisões mais estratégicas. A dinâmica entre esses sistemas é essencial para a resolução criativa de problemas, permitindo que questionemos nossas escolhas e desbloqueemos ________ capacidade de reconfigurar nosso pensamento e nossas experiências. (Rubens Bollos. www.nexojornal.com.br . 01.11.2024. Adaptado) Assinale a alternativa que preenche, correta e respectivamente, as lacunas.",
+  "alt": [
+   "a ... a ... às ... a",
+   "a ... à ... à ... a",
+   "à ... a ... às ... à",
+   "a ... à ... às ... à",
+   "à ... a ... à ... a"
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "15",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-16",
+  "e": "Em uma comunidade rural, a população enfrenta dificuldades de acesso aos serviços de saúde. Apesar de a Constituição Federal garantir a saúde como um direito de todos e um dever do Estado, os moradores da região enfrentam barreiras significativas. A unidade de saúde mais próxima está a 30 km de distância, o que dificulta o deslocamento, especialmente para pessoas idosas e com dificuldades de locomoção. Um levantamento identificou que mais de 60% dos moradores não passam por consultas médicas regulares. O relato traz elementos que apontam o não atendimento ao princípio do Sistema Único de Saúde (SUS) denominado",
+  "alt": [
+   "descentralização.",
+   "universalidade.",
+   "resolutividade.",
+   "integralidade.",
+   "intersetorialidade."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "pol-reforma",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "16",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-17",
+  "e": "O financiamento do SUS é condição fundamental para sua implementação e garantia de oferta de ações e serviços de saúde de qualidade e acessíveis a todos os cidadãos, conforme os preceitos constitucionais. Esse financiamento envolve diversas fontes de recursos que sustentam as ações e os serviços oferecidos pelo sistema. Assinale a alternativa correta que indica uma das fontes de financiamento do SUS.",
+  "alt": [
+   "Doações regulares de organizações não governamentais internacionais.",
+   "Contribuições de empresas privadas de saúde.",
+   "Contribuições voluntárias de pessoas físicas.",
+   "Taxas, multas, emolumentos e preços públicos arrecadados.",
+   "Percentual fixo do Imposto de Renda de pessoa jurídica."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "pol-marcos",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "17",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-18",
+  "e": "Em relação à Atenção Básica no Sistema Único de Saúde (SUS), assinale a alternativa correta.",
+  "alt": [
+   "É composta por serviços e ações de saúde, que proporcionam, no âmbito individual e coletivo, a promoção, prevenção, diagnóstico, tratamento e reabilitação.",
+   "As equipes da atenção básica são compostas por generalistas das áreas de medicina e enfermagem, além dos agentes comunitários de saúde, não cabendo outros profissionais de saúde.",
+   "A descentralização é o principal princípio do SUS atrelado à atenção básica, na medida em que seu objetivo é a estruturação de ações em distritos sanitários nos municípios.",
+   "O controle social na atenção básica, estabelecido na Constituição Federal, é realizado por meio da instituição dos Conselhos Comunitários.",
+   "O Ministério da Saúde é responsável por garantir mecanismos e estabelecer um fluxo de articulação entre a atenção básica e a média e alta complexidade nos territórios."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "pol-aps",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "18",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-19",
+  "e": "Maria, 58 anos, foi diagnosticada com diabetes tipo 2 há três anos. Ela frequenta a Unidade Básica de Saúde para o acompanhamento de sua condição, mas apresenta dificuldades em gerenciar a doença. Apesar de passar por consultas regulares, seu controle glicêmico ainda é instável. Maria tem dificuldades em seguir a dieta recomendada e muitas vezes esquece de tomar a medicação. Diante dessa situação, a equipe reuniu-se para definir um conjunto de propostas de condutas terapêuticas articuladas e o acompanhamento do caso específico da Maria, uma vez que já foram tentadas ações pontuais e não se atingiu o resultado esperado devido a certa dificuldade em sua condução. Essa ferramenta de cogestão do cuidado é denominada",
+  "alt": [
+   "apoio matricial.",
+   "territorialização.",
+   "projeto terapêutico singular.",
+   "pactuação do apoio.",
+   "acolhimento."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "pol-aps",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "19",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-20",
+  "e": "O estado de São Paulo vem enfrentando queimadas intensas provocadas por ações humanas e potencializadas pelas condições climáticas, com temperaturas altas, ventos fortes e baixa umidade relativa do ar. Um estudo epidemiológico foi realizado com o objetivo de avaliar os efeitos diretos e indiretos das queimadas na saúde da população, identificar grupos vulneráveis mais afetados e propor recomendações para mitigar os impactos à saúde. A pesquisa foi realizada em áreas urbanas e rurais afetadas por queimadas, com a aplicação de questionários para coletar dados sobre saúde respiratória, sintomas relacionados, e condições de saúde pré-existentes. O estudo epidemiológico conduzido é do tipo",
+  "alt": [
+   "caso-controle.",
+   "coorte.",
+   "estudo de caso.",
+   "ecológico.",
+   "transversal."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "pol-vigilancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "20",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-21",
+  "e": "Em uma cidade de 100000 habitantes, que enfrenta um surto de dengue, em um período de um mês, 200 casos novos da doença foram registrados, sendo que 10 pacientes diagnosticados foram a óbito. Com base nesses dados, a incidência e letalidade da doença correspondem, respectivamente, a",
+  "alt": [
+   "0,2% e 5%.",
+   "5% e 0,2%.",
+   "2% e 0,5%.",
+   "0,2% e 0,5%.",
+   "0,2% e 0,01%."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "pol-vigilancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "21",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-22",
+  "e": "Assinale a alternativa que expressa a definição de história natural da doença.",
+  "alt": [
+   "Trata-se do processo que envolve a transmissão de agentes patogênicos entre indivíduos.",
+   "É o conjunto de processos interativos que compreendem as primeiras forças que criam o estímulo patológico até o seu desfecho, passando pela resposta a esse estímulo.",
+   "Trata-se da sequência de eventos que ocorrem após o diagnóstico da doença, antes da instituição do tratamento.",
+   "É a descrição dos tratamentos e intervenções aplicadas a indivíduos afetados por uma doença.",
+   "Trata-se do estudo das causas genéticas que levam ao surgimento de uma condição de saúde."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "pol-vigilancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "22",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-23",
+  "e": "Assinale a alternativa que contém uma característica correta das Redes de Atenção à Saúde (RAS).",
+  "alt": [
+   "As redes pressupõem independência das ações dos serviços.",
+   "Compreende um conjunto de equipamentos de saúde que buscam o diagnóstico e tratamento dos agravos à saúde da população.",
+   "As redes formam relações horizontais entre os diferentes pontos de atenção por objetivos comuns.",
+   "As redes pressupõem a atenção especializada como ordenadora das ações.",
+   "O planejamento e a organização das redes devem ser simples para se aplicarem a qualquer tipo de população."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "pol-redes",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "23",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-24",
+  "e": "A Vigilância em Saúde inclui um conjunto de ações voltadas à promoção e proteção da saúde e prevenção de doenças, contribuindo para a melhoria da qualidade de vida da população. Assinale a alternativa que contém duas atividades relacionadas a seu processo de trabalho.",
+  "alt": [
+   "Monitoramento da qualidade da água e realização de consultas médicas para estabelecimento de diagnóstico.",
+   "Campanhas de vacinação e monitoramento e tratamento de doenças transmissíveis.",
+   "Promoção de hábitos saudáveis e controle, fiscalização e administração de medicamentos.",
+   "Coleta de taxas e multas e planejamento financeiro da saúde.",
+   "Notificação de casos de doenças e inspeção sanitária de estabelecimentos de saúde."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "pol-vigilancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "24",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-25",
+  "e": "Os indicadores são medidas-síntese que contêm informação relevante sobre determinados atributos e dimensões do estado de saúde, bem como do desempenho do sistema de saúde. Vistos em conjunto, devem refletir a situação sanitária de uma população e servir para a vigilância das condições de saúde. Assinale a alternativa correta sobre um dos indicadores, que é o coeficiente de prevalência.",
+  "alt": [
+   "Expressa a ocorrência de novos casos de uma doença em uma população durante um período específico.",
+   "Relaciona-se com os óbitos em uma população em um determinado período, geralmente expresso por mil habitantes.",
+   "Refere-se a internações hospitalares devido a problemas de saúde específico.",
+   "Refere-se a casos totais, entre os novos e antigos, de uma doença em uma população em um determinado período.",
+   "Refere-se a pessoas com acesso a serviços de saúde essenciais, incluindo consultas médicas e atendimentos de emergência."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "pol-vigilancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "25",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-26",
+  "e": "A prática da psicanálise é um método que tem suas normas, sua teoria geral e sua técnica. É correto afirmar que",
+  "alt": [
+   "a metodologia psicanalítica tem seu alicerce em técnicas científicas efetivas baseadas em evidências.",
+   "a psicanálise como método tem o objetivo de solucionar o enigma existencial do ser humano.",
+   "a concepção do inconsciente e da sexualidade são centrais na psicanálise e norteiam o método psicanalítico.",
+   "o método psicanalítico tem como objetivo solucionar de forma direta aquilo que se apresenta à consciência.",
+   "a psicanálise, enquanto metodologia, intervém nas relações interpessoais da vida do paciente “por meio de representações”."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "26",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-27",
+  "e": "Para E. Pichon-Rivière, o conceito de “bode expiatório” pode ser entendido como uma forma de o grupo",
+  "alt": [
+   "aplacar sua culpa coletiva e as ansiedades inconscientes por meio de uma prática ritual ancestral.",
+   "transferir suas ansiedades para um indivíduo que passa a mobilizar a agressividade coletiva e ser atacado pelo grupo como um todo.",
+   "propagar atitudes de conformidade que direcionam as tensões do grupo para uma minoria de modo a preservar a identidade da maioria.",
+   "projetar, em outro, os próprios aspectos sombrios inconscientes que o grupo, enquanto totalidade, não quer enfrentar.",
+   "evitar enfrentar suas verdadeiras dificuldades e resistências ao progresso do grupo transferindo a culpa para um único indivíduo."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-psicoterapia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "27",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-28",
+  "e": "Dentre as ações que o terapeuta em sua linha de trabalho cognitivo-comportamental pode realizar, destaca-se:",
+  "alt": [
+   "possibilitar ao paciente descobrir seus próprios desejos.",
+   "estimular o paciente a lembrar sua infância e falar sobre esse tema.",
+   "auxiliar o paciente a compreender a importância da adesão à medicação.",
+   "incentivar o paciente a entrar em contato com seus conflitos interiores.",
+   "ajudar o paciente a buscar emoções mais intensas e diversificadas."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "28",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-29",
+  "e": "Criança de 6 anos presencia na escola um colega que danifica a mochila de sua melhor amiga. Indignada comunica à professora o fato, e argumenta que esta deveria fazer justiça e punir o autor do ato, deixando-o de castigo, sem comer lanche. Para Piaget, esse tipo de argumento refere-se à",
+  "alt": [
+   "sanção por reciprocidade.",
+   "ruptura do laço solidário.",
+   "exclusão por moral social.",
+   "punição por desobediência.",
+   "sanção expiatória."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "29",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-30",
+  "e": "Ao abordar a relação entre processos proprioceptivos e processos cognitivos da criança em seu primeiro ano de vida, R. Spitz (1945) considera que",
+  "alt": [
+   "há uma evolução paralela entre processos proprioceptivos e conteúdos cognitivos.",
+   "a percepção cenestésica afeta o desenvolvimento motor, emocional e cognitivo.",
+   "as emoções formam a base da propriocepção e, depois, das representações cognitivas.",
+   "através da relação com o cuidador (holding), a criança cria a percepção cenestésica.",
+   "a formação da percepção cenestésica independe das interações sociais da criança."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "30",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-31",
+  "e": "No período pós-revolução dos anos 1920 e 1930, surge um conjunto de trabalhos escritos por intelectuais da Rússia que buscava uma ligação entre o novo regime e a crescente produção científica. A proposta era que se estudasse o ser humano tomando-se como central a relação social dialética e de interdependência em sua constituição. (Palangana, 1998) Assinale a alternativa correta.",
+  "alt": [
+   "Entre os intelectuais, a que o texto se refere, está Adler, responsável pela Psicologia Cognitivo-Comportamental.",
+   "O texto trata dos primórdios da Psicologia do Desenvolvimento tendo Piaget como responsável pelas principais produções científicas da época.",
+   "Trata-se do início da Psicologia Histórico-Cultural, sendo Vygotsky um dos precursores dessa metodologia de ética humanista.",
+   "Luria esteve no desenvolvimento dessa nova corrente psicológica, responsável por pesquisas relacionadas às pulsões.",
+   "O texto refere-se ao início do materialismo dialético, destacando-se a obra de Wallon sobre o ser humano em sua integralidade."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "31",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-32",
+  "e": "Jonas apresenta grande dificuldade em expressar sentimentos de tristeza, angústia ou amor. Na visão de W. Reich, é provável que tal indivíduo tenha desenvolvido uma couraça",
+  "alt": [
+   "torácica.",
+   "pélvica.",
+   "escapular.",
+   "abdominal.",
+   "cervical."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "32",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-33",
+  "e": "Em relação à visão de Carl Rogers, assinale a alternativa correta.",
+  "alt": [
+   "Os aspectos intelectuais do indivíduo são os mais importantes para a atualização do potencial integral da pessoa.",
+   "A saúde psíquica caracteriza-se pelo equilíbrio entre as instâncias conscientes e inconscientes do indivíduo.",
+   "Rogers considera que a pessoa com funcionamento integral está comprometida com um processo contínuo de atualização.",
+   "A palavra “cliente” denota que o indivíduo precisa de ajuda, e que deverá ser cuidado por profissionais de saúde.",
+   "É fundamental na terapia recuperar as vivências passadas que afetam a ligação emocional do paciente com o terapeuta."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "33",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-34",
+  "e": "Assinale a alternativa que corresponde à visão de Freud sobre as fases psicossexuais do desenvolvimento da criança.",
+  "alt": [
+   "A fase genital coincide com o início da puberdade, quando o jovem toma consciência das diferenças sexuais anatômicas.",
+   "Ao final da latência, a atenção se volta à micção e à evacuação, sendo que o controle fisiológico é a principal fonte de prazer.",
+   "O período de latência corresponde a fase de maior apego da criança ao pai e à mãe, havendo identificação com um dos genitores.",
+   "A consciência das diferenças sexuais se dá na fase fálica, que se caracteriza pela percepção de se ter pênis ou a falta dele.",
+   "A superação do conflito edípico se dá no período da latência, com a descatexização das figuras parentais."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "34",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-35",
+  "e": "Segundo Melanie Klein, no contexto terapêutico, ao brincar a criança",
+  "alt": [
+   "foge da realidade em que vive.",
+   "elimina as defesas contra medos e angústias.",
+   "bloqueia a expressão dos impulsos agressivos.",
+   "inibe a pulsão de morte, promovendo a pulsão de vida.",
+   "adota comunicação com valor de associações genuínas."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-psicoterapia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "35",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-36",
+  "e": "Durante observação lúdica, um garoto de 7 anos permanece a maior parte do atendimento arrumando brinquedos e jogos na sala: caixas, legos e animais. Separa-os por cores e tamanho. Organiza carrinhos em filas e verbaliza que estão no estacionamento. Inicia uma brincadeira, mas percebe um carrinho fora da fila e permanece o resto do tempo trocando a posição entre eles, conferindo novamente os tamanhos e os lugares que dispôs os outros brinquedos na prateleira. O comportamento dessa criança evidencia",
+  "alt": [
+   "maneirismos e movimentos estereotipados.",
+   "plasticidade na disposição dos carrinhos.",
+   "rigidez com componentes neuróticos.",
+   "organização que expressa alto nível cognitivo.",
+   "brincadeira que indica funcionamento psicótico."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "36",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-37",
+  "e": "O teste HTP (casa-árvore-pessoa) foi aplicado por psicólogo para avaliar aspectos da personalidade de um paciente. Ao iniciar a execução de cada desenho, o indivíduo alterou a posição do papel que lhe foi apresentado. A casa desenhada ultrapassou as bordas do papel. O traçado da árvore foi realizado com muita pressão no lápis. A figura humana foi desenhada grande em relação ao tamanho do papel e com ênfase na boca e dentes. Essas características no teste HTP indicam",
+  "alt": [
+   "rejeição e sentimentos de isolamento.",
+   "capacidade de se adaptar ao contexto de aplicação.",
+   "expressão gráfica introversiva.",
+   "espírito de oposição e tendências agressivas.",
+   "criatividade e espontaneidade."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "37",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-38",
+  "e": "Em relação à escala Wechsler de inteligência para Crianças (WISC-IV), é correto afirmar que",
+  "alt": [
+   "Cubos, Dígitos e Raciocínio Matricial avaliam o QI de Execução (QIE).",
+   "Compreensão, Vocabulário e Conceitos de Figuras avaliam Compreensão Verbal (CV).",
+   "Semelhanças, Código e Cancelamento avaliam a Velocidade de Processamento (VP).",
+   "Dígitos e Sequência de Números e Letras avaliam a Memória Operacional (MO).",
+   "Cubos, Raciocínio Matricial e Cancelamento avaliam o Raciocínio Perceptual (RP)."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "38",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-39",
+  "e": "Afirma-se que o objetivo primordial da visita domiciliar é",
+  "alt": [
+   "avaliar se outros integrantes da família necessitam de atendimento em saúde mental.",
+   "incluir a família no processo de tratamento e promover sua capacitação para resolver seus problemas.",
+   "orientar e fiscalizar os familiares quanto ao uso de medicação a ser utilizada pelo paciente.",
+   "verificar se as relações familiares são saudáveis o suficiente para reintegrar o paciente ao lar.",
+   "analisar se a condição socioeconômica da família a qualifica para cuidar do paciente."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "39",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-40",
+  "e": "A equipe multidisciplinar pode ser estruturada de duas formas: vertical e horizontal. Em relação a essa perspectiva, é correto afirmar que",
+  "alt": [
+   "na estrutura horizontal, o saber médico é soberano sobre os demais saberes da equipe.",
+   "na estrutura horizontal, o princípio básico está fundamentado na psiquiatria tradicional.",
+   "na estrutura horizontal, a loucura é plurideterminada e vista como fenômeno existencial.",
+   "na estrutura vertical, compreende-se a subjetividade do sujeito sem dicotomizá-lo.",
+   "na estrutura vertical, fatores biológicos, sociais e psicológicos se complementam."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "40",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-41",
+  "e": "Paulo, um senhor de 66 anos, sofreu um acidente vascular encefálico isquêmico (AVCI) em região do hemisfério esquerdo, próximo à área frontal. Logo após o ocorrido, além de sequelas físicas, passou a apresentar humor deprimido, com aumento de sensibilidade, desânimo e diminuição significativa de seu interesse ou prazer em várias situações cotidianas. Dados de sua história de vida apontam ausência de episódios depressivos antes da ocorrência do AVC. Os dados relatados permitem afirmar que o quadro que Paulo apresenta é",
+  "alt": [
+   "depressão endógena.",
+   "transtorno distímico.",
+   "depressão mista.",
+   "depressão atípica.",
+   "depressão secundária."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-psicopatologia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "41",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-42",
+  "e": "Mulher, de 35 anos, casada e com dores difusas pelo corpo, chega ao psicólogo do Serviço Público, encaminhada pelo clínico geral que afirmou que os exames estão normais e que a queixa dela é emocional. A paciente apresenta-se ao psicólogo revoltada, dizendo que não está inventando, “suas dores são reais”. A princípio, nesse caso, o psicólogo deve",
+  "alt": [
+   "encaminhar a paciente para o psiquiatra, pois a revolta dela indica necessidade de medicação.",
+   "informar à paciente sobre a relação entre as dores, conflitos pessoais, familiares e profissionais.",
+   "avaliar se devido ao estresse há um ganho secundário da dor para afastar-se do trabalho.",
+   "investigar por meio de escuta ativa se existe relação entre as dores e tendências hipocondríacas.",
+   "escutar a história da paciente validando suas dores e a relação com aspectos depressivos."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-psicoterapia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "42",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-43",
+  "e": "A alteração patológica mais frequente do humor é",
+  "alt": [
+   "apatia.",
+   "angústia.",
+   "ansiedade.",
+   "distimia.",
+   "labilidade afetiva."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-psicopatologia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "43",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-44",
+  "e": "Assinale a alternativa correta que está em conformidade com a Política Nacional de Saúde Mental, apoiada na Lei no 10.216/01.",
+  "alt": [
+   "Prioriza o acesso das pessoas com transtornos mentais ao serviço público, garantindo a elas o cuidado em hospitais psiquiátricos, localizados próximo de suas residências.",
+   "Prevê que as pessoas com transtornos mentais utilizem serviços oferecidos por convênios de livre escolha com especialidades médicas e equipe multiprofissional.",
+   "Visa atendimento gratuito de pessoas que sofrem de transtornos mentais e acesso irrestrito a clubes, atividades de cultura, esporte e lazer.",
+   "Dá preferência à assistência as pessoas com transtornos mentais, por meio de encaminhamentos a clínicas de especialidades e serviços de acolhimento desses usuários.",
+   "Busca consolidar um modelo de atenção à saúde mental aberto e de base comunitária, oferecendo cuidados em redes de apoio como Centros de Apoio Psicossocial."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "44",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-45",
+  "e": "A Lei no 10.216/01, que diz respeito aos direitos e à proteção das pessoas acometidas de transtorno mental, determina que a internação",
+  "alt": [
+   "de pessoas com transtorno mental em instituições psiquiátricas só será realizada mediante laudo da equipe de saúde circunstanciado e justificado.",
+   "voluntária em instituição psiquiátrica ocorrerá por solicitação da família acompanhada de laudo do médico psiquiatra.",
+   "compulsória é estabelecida por laudo médico específico e indicação de um familiar responsável pelos cuidados dispensados ao usuário.",
+   "voluntária se dá com consentimento do usuário que deve assinar um documento declarando que optou por essa medida.",
+   "involuntária se dá quando é direcionada a instituições asilares solicitada pela família e assinada pelo usuário."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "45",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-46",
+  "e": "O conceito de “cuidar em liberdade”, base da Política Nacional de Saúde Mental, significa",
+  "alt": [
+   "promover assistência em hospitais psiquiátricos de acordo com a escolha da família.",
+   "garantir os cuidados à saúde mental respeitando a liberdade e dignidade das pessoas.",
+   "preservar o direito à internação psiquiátrica com atendimento médico a toda família.",
+   "favorecer consultas em psiquiatria nas UBS, com gratuidade das medicações.",
+   "manter prontuários alcançáveis para que os internos possam optar sobre medicações."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "46",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-47",
+  "e": "De acordo com o Código de Ética Profissional do Psicólogo, no prontuário ao qual tem acesso a equipe multiprofissional, o registro de informações do paciente deve estar em concordância com o sigilo profissional. Tendo isso em vista, assinale a alternativa correta.",
+  "alt": [
+   "O psicólogo deverá registrar em prontuário somente as informações do paciente necessárias para se atingir os objetivos do trabalho multiprofissional.",
+   "Cabe ao paciente o direito de determinar quais informações o psicólogo poderá registrar no relatório profissional.",
+   "Devem ser registradas todas as informações do paciente em prontuário, pois a equipe multiprofissional se encontra sob sigilo profissional.",
+   "O chefe da equipe multiprofissional determinará quais informações sigilosas o psicólogo deverá incluir no relatório multiprofissional.",
+   "Nenhuma informação sigilosa do paciente deverá ser incluída pelo psicólogo no prontuário liberado para acesso à equipe multiprofissional."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-etica",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "47",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-48",
+  "e": "O Estatuto do Idoso determina que pessoas com idade igual ou superior a 60 (sessenta) anos",
+  "alt": [
+   "gozam dos direitos fundamentais inerentes à pessoa humana graças a dispositivos para preservação de sua saúde, sua liberdade e dignidade assegurados por lei.",
+   "têm prioridade no atendimento e inscrição em moradias asilares de natureza pública e privada quando for essa a escolha da família.",
+   "devem ter destinados dois salários mínimos as suas famílias de modo a assegurar sua saúde e atividades de lazer.",
+   "dispõem de cotas que asseguram sua prioridade no ingresso em universidade pública estadual ou federal de sua escolha.",
+   "têm direito à reabilitação em convênios particulares, orientada pela geriatria e gerontologia, para reduzir as sequelas de saúde."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "48",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-49",
+  "e": "Entre as principais funções e responsabilidades do psicólogo que trabalha em uma Unidade de Pronto Atendimento (UPA) 24 horas, encontra-se:",
+  "alt": [
+   "a realização de avaliação psicológica, com objetivo de averiguar prontamente as condições psicológicas do paciente.",
+   "a prática de atendimento grupal, com base em um trabalho psicoeducacional, a fim de absorver a grande demanda de pacientes.",
+   "a elaboração de um trabalho de sala de espera, para favorecer um ambiente mais acolhedor e compreensivo para os pacientes e suas famílias.",
+   "o suporte imediato a pacientes em situações de crise, que estão passando por momentos de grande estresse ou trauma.",
+   "a colaboração com outros profissionais de saúde, compartilhando todos os dados dos pacientes, pois no pronto atendimento o sigilo pode ser quebrado."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "49",
+  "link": "prova psicólogo 04.pdf"
+ },
+ {
+  "id": "p04-50",
+  "e": "De acordo com o artigo 94 do Estatuto da Criança e do Adolescente, as entidades que desenvolvem programas de internação têm como uma das obrigações:",
+  "alt": [
+   "oferecer atendimento terapêutico coletivo.",
+   "entregar documentos pessoais aos pais.",
+   "instalar equipamentos para atividades físicas.",
+   "propiciar escolarização e profissionalização.",
+   "ofertar trabalho voluntário na entidade."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "50",
+  "link": "prova psicólogo 04.pdf"
  }
 ]};
