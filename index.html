@@ -1291,14 +1291,18 @@ const Err = {
     r[o.id]={data:o.data||D.iso(D.today()),origem:o.origem||'',a:o.a||'',tipo:o.tipo===undefined?'':o.tipo,corrigir:'',rev:'',fonte:o.fonte||'',eixo:o.eixo||'',resp:o.resp||'',gab:o.gab||'',duv:!!o.duv,qid:o.qid||'',snap:o.snap||null}; Auto.erro(o.id); return true; },
   /* cópia da questão guardada no erro: continua válida se o banco mudar */
   snapDe(e){ if(e.snap&&e.snap.e) return e.snap; const q=e.qid&&(Store.data.questoes||{})[e.qid]; return q?Qz.snap(q):null; },
-  qhtml(e){ const z=Err.snapDe(e); if(!z) return '<p class="note">Este erro não tem cópia do enunciado (foi registrado sem questão do banco).</p>';
+  qb(e){ return e.qid&&(Store.data.questoes||{})[e.qid]||null; },
+  qhtml(e,sj){ const z=Err.snapDe(e), qb=Err.qb(e), J=(qb&&qb.j)||(z&&z.j)||''; if(!z) return '<p class="note">Este erro não tem cópia do enunciado (foi registrado sem questão do banco).</p>';
     const gab=e.gab||z.g||'', resp=e.resp||'';
     return (z.cod?'<p class="sub"><b>'+UI.esc(z.cod)+'</b>'+(z.ori?' · '+UI.esc(z.ori):'')+'</p>':'')+Qz.tb(z)+'<div class="qz-en">'+UI.esc(z.e)+'</div>'+
       (z.alt||[]).map((t,i)=>{ const l=Qz.L[i]; return '<div class="dom-row qz-r'+(l===gab?' cor':l===resp?' min':'')+'"><p><b>'+l+')</b> '+UI.esc(t)+(l===gab?' '+UI.tag('ok','gabarito'):'')+(l===resp&&l!==gab?' '+UI.tag('warn','sua resposta'):'')+(l===resp&&l===gab?' '+UI.tag('warn','sua resposta (acerto com dúvida)'):'')+'</p></div>'; }).join('')+
-      (!resp?'<p class="note">Você deixou esta questão em branco.</p>':'')+(z.j?'<p class="sub"><b>Justificativa da questão:</b> '+UI.esc(z.j)+'</p>':''); },
+      (!resp?'<p class="note">Você deixou esta questão em branco.</p>':'')+(sj?'':J?'<p class="sub"><b>Justificativa:</b> '+UI.esc(J)+'</p>':'<p class="note">Sem justificativa ainda.</p>'); },
   ver(id){ const e=Store.getp(['erros',id]); if(!e) return; const z=Err.snapDe(e);
     UI.sheet({title:z&&z.cod?'Questão '+z.cod:'Questão do erro',body:'<p class="sub">'+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':'Simulado')+' ':'')+(Err.cl(e)?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+Data.erros[e.tipo][0]):UI.tag('warn','A classificar'))+' '+Rev.dm(e.data)+(Err.orig(e)?' · '+UI.esc(Err.orig(e)):'')+'</p>'+Err.qhtml(e)+
-      '<div class="row-btns">'+UI.btn({label:'Fechar',act:'close'})+UI.btn({label:Err.cl(e)||!e.fonte?'Editar':'Classificar',style:'primary',act:'erro-form',arg:id})+'</div>'}); },
+      '<div class="row-btns">'+UI.btn({label:'Fechar',act:'close'})+(Err.qb(e)?UI.btn({label:Err.qb(e).j?'Editar justificativa':'Escrever justificativa',act:'erro-just',arg:id}):'')+UI.btn({label:Err.cl(e)||!e.fonte?'Editar':'Classificar',style:'primary',act:'erro-form',arg:id})+'</div>'}); },
+  just(id){ const e=Store.getp(['erros',id]), q=e&&Err.qb(e); if(!q) return UI.toast('Esta questão não está mais no banco.');
+    UI.sheet({title:'Justificativa'+(Qz.cod(q)?' · '+Qz.cod(q):''),body:Err.qhtml(e,1)+UI.field('Sua justificativa (por que o gabarito está certo e o que a alternativa errada escondia)','<textarea id="er-j" rows="5">'+UI.esc(q.j||'')+'</textarea>')+'<div class="row-btns">'+UI.btn({label:'Voltar',act:'erro-ver',arg:id})+UI.btn({label:'Salvar justificativa',style:'primary',act:'erro-just-ok',arg:id})+'</div>'}); },
+  justOk(id){ const e=Store.getp(['erros',id]), q=e&&Err.qb(e), t=document.getElementById('er-j'); if(!q||!t) return; q.j=t.value.trim(); if(e.snap) e.snap.j=q.j; Store.save(); UI.toast(q.j?'Justificativa salva':'Justificativa removida'); Err.ver(id); },
   backfill(){ try{ let m=false; const r=Store.data.erros||{}; for(const k in r){ const e=r[k]; if(e&&typeof e==='object'&&!e.snap&&e.qid){ const q=(Store.data.questoes||{})[e.qid]; if(q){ e.snap=Qz.snap(q); m=true; } } } if(m) Store.save(); }catch(x){} },
   resp(e){ return e.gab?'sua resposta '+(e.resp||'em branco')+' · gabarito '+e.gab+(e.duv?' · marcada com dúvida':''):''; },
   opcoes(sel){ return '<option value="">Escolha o assunto</option>'+Object.keys(Data.eixos).map(k=>'<optgroup label="'+UI.esc(Data.eixos[k].curto)+'">'+Data.eixos[k].assuntos.map(a=>'<option value="'+a[0]+'"'+(sel===a[0]?' selected':'')+'>'+UI.esc(a[1])+'</option>').join('')+'</optgroup>').join(''); },
@@ -2414,6 +2418,8 @@ const App = {
       case 'rev-resp': { const q=arg.split('~'); const m=Rev.responder(q[0],q[1]); S.revShow=''; UI.toast(m); App.render(true); break; }
       case 'erro-form': Err.form(arg); break;
       case 'erro-ver': Err.ver(arg); break;
+      case 'erro-just': Err.just(arg); break;
+      case 'erro-just-ok': Err.justOk(arg); break;
       case 'erro-salvar': if(Err.salvar(arg)){ UI.close(); UI.toast('Erro salvo'); App.render(true); } break;
       case 'erro-rev': { const e=Store.getp(['erros',arg]); if(e){ e.rev=e.rev?'':D.iso(D.today()); Store.save(); UI.toast(e.rev?'Marcado como revisado':'Voltou para “não revisado”'); App.render(true); } break; }
       case 'erro-del': UI.sheet({title:'Apagar este erro?',body:'<p>O erro sai do caderno. Não dá para desfazer.</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Apagar erro',style:'danger solid',act:'erro-del-ok',arg:arg})+'</div>'}); break;
