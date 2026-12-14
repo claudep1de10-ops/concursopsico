@@ -1359,7 +1359,7 @@ const Bib={
   li:(t,d)=>'<li><div class="li" style="align-items:flex-start"><div class="grow">'+t+'</div>'+(d||'')+'</div></li>',
   blocos(a){ return a.map(b=>Array.isArray(b)?'<p class="sub"><b>'+b[0].map(c=>UI.esc(c)).join(' · ')+'</b></p><ul class="list">'+b.slice(1).map(r=>Bib.li(r.map((c,i)=>'<div class="'+(i?'s':'t')+'">'+(i&&b[0].length>2?'<b>'+UI.esc(b[0][i])+':</b> ':'')+Bib.auto(c)+'</div>').join(''))).join('')+'</ul>':'<p style="margin:8px 0">'+Bib.auto(b)+'</p>').join(''); },
   auto:t=>UI.esc(t).replace(/(https?:\/\/)?\b[\w-]+(\.[\w-]+)*\.(br|org|com)\b(\/[\w\-./]*[\w/])?/g,m=>'<a class="lnk" target="_blank" rel="noopener" href="'+(m.startsWith('http')?m:'https://'+m)+'">'+m+'</a>'),
-  link(i){ const [n,u,ok]=Data.links[i]; return Bib.li('<div class="t">'+UI.esc(n)+'</div><a class="lnk s" target="_blank" rel="noopener" href="'+u+'">'+u+'</a><div>'+UI.tag(ok?'ok':'warn',ok?'confirmado em 13/12/2026':'não testado')+'</div>'+UI.field('Testei em','<input type="date" data-store="links.l'+i+'" value="'+UI.esc((Store.data.links||{})['l'+i]||'')+'">')+UI.btn({label:'Checar confiabilidade',act:'bib',arg:'conf',cls:'sm'})); },
+  link(i){ const [n,u,ok]=Data.links[i]; return Bib.li('<div class="t">'+UI.esc(n)+'</div><a class="lnk s" target="_blank" rel="noopener" href="'+u+'">'+u+'</a><div>'+Bib.tag(i)+'</div>'+UI.field('Testei em','<input type="date" data-store="links.l'+i+'" value="'+UI.esc((Store.data.links||{})['l'+i]||'')+'">')); },
   doAssunto(t){ const K=[/VUNESP/,/Prefeitura/,/Constitui|CF,? art/,/8\.080/,/8\.142/,/7\.508/,/10\.216/,/8\.069|\bECA\b/,/10\.741|Pessoa Idosa/,/14\.831/,/CFP/,/SATEPSI/i,/Fiocruz|Campus Virtual/,/SciELO/i,/OpenStax/,/\bBVS\b/];
     const l=K.map((r,i)=>r.test(t)?i:-1).filter(i=>i>=0); return l.length?'<ul class="list">'+l.map(Bib.link).join('')+'</ul>':'<p class="note">Sem link direto no guia. Veja a Biblioteca.</p>'; },
   livros(){ const f=S.sel.lf||'todos', tipos={gratis:'Gratuito',emp:'Empréstimo',sem:'Sem versão gratuita'}; let h='', n=0;
@@ -1781,7 +1781,7 @@ Qz.tb=function(q){ try{ const B=window.BANCO_QUESTOES, t=q&&q.tb&&B&&B.textos&&B
   return '<details class="qz-tb" open><summary>Texto-base · '+UI.esc(t.titulo||'')+'</summary>'+(t.img?'<img src="'+t.img+'" alt="'+UI.esc(t.titulo||'Figura do texto-base')+'">':'')+(t.txt?'<div class="qz-tx">'+UI.esc(t.txt)+'</div>':'')+(t.fonte?'<p class="sub">'+UI.esc(t.fonte)+'</p>':'')+'</details>'; }catch(e){ return ''; } };
 /* questões fixas: vêm do arquivo banco-questoes.js e entram em todos os aparelhos; histórico e comentários de cada questão ficam salvos neste aparelho */
 Qz.carregaFixas=function(){ try{ const B=window.BANCO_QUESTOES; if(!B||!Array.isArray(B.questoes)) return; const q=Store.data.questoes=Store.data.questoes||{}; let mudou=false;
-  B.questoes.forEach(b=>{ const o=q[b.id], n=Object.assign({},o||{},b,{fixa:true,hist:(o&&o.hist)||[]}); delete n.id;
+  B.questoes.forEach(b=>{ const o=q[b.id], n=Object.assign({},o||{},b,{fixa:true,hist:(o&&o.hist)||[]}); delete n.id; if(o&&o.j&&!b.j) n.j=o.j;
     if(JSON.stringify(o)!==JSON.stringify(n)){ q[b.id]=n; mudou=true; } });
   if(mudou) Store.write(); }catch(e){} };
 Screens.treinar.questoes=Qz.banco;
@@ -2091,22 +2091,28 @@ Bib.cards14T=function(){ const a=Data.guia[14], p=a.findIndex(x=>typeof x==='str
 
 /* --- Fontes --- */
 Bib.GR=[['Concurso',[0,1]],['Normas',[2,3,4,5,6,7,8,9]],['Psicologia',[10,11]],['Estudo gratuito',[12,13,14,15]]];
+Bib.dt=function(i){ return (Store.data.links||{})['l'+i]||''; };
+Bib.ef=function(i){ return !!Data.links[i][2]||!!Bib.dt(i); };
+Bib.tag=function(i){ const d=Bib.dt(i); return Data.links[i][2]?UI.tag('ok','confirmado em 13/12/2026'):d?UI.tag('ok','testado em '+(/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):UI.esc(d))):UI.tag('warn','não testado'); };
+Bib.fSum=function(){ const t=Data.links.length, c=Data.links.filter(l=>l[2]).length, u=Data.links.filter((l,i)=>!l[2]&&Bib.dt(i)).length;
+  return '<p class="note fx-sum">'+c+' de '+t+' links confirmados em 13/12/2026'+(u?' e '+u+(u===1?' testado':' testados')+' por você':'')+'. Faltam '+(t-c-u)+'. '+UI.btn({label:'Checar confiabilidade',act:'bib',arg:'conf',cls:'sm'})+'</p>'; };
+Bib.fAtualiza=function(){ const s=document.querySelector('.fx-sum'), b=document.querySelector('.fx-bar'); if(s) s.outerHTML=Bib.fSum(); if(b) b.outerHTML=Bib.fBar(); Bib.fRefresh(); };
 Bib.fRow=function(i){ const l=Data.links[i], n=l[0], u=l[1], ok=l[2];
-  return '<li class="fr"><div class="fr-m"><div class="t">'+UI.esc(n)+'</div><a class="lnk s fr-u" target="_blank" rel="noopener" href="'+u+'">'+u+'</a></div><div class="fr-s">'+UI.tag(ok?'ok':'warn',ok?'confirmado em 13/12/2026':'não testado')+'</div>'+
-    '<div class="fr-c"><label class="fr-d"><span>Testei em</span><input type="date" data-store="links.l'+i+'" value="'+UI.esc((Store.data.links||{})['l'+i]||'')+'" aria-label="Testei em: '+UI.esc(n)+'"></label>'+UI.btn({label:'Checar confiabilidade',act:'bib',arg:'conf',cls:'sm'})+'</div></li>'; };
+  return '<li class="fr"><div class="fr-m"><div class="t">'+UI.esc(n)+'</div><a class="lnk s fr-u" target="_blank" rel="noopener" href="'+u+'">'+u+'</a></div><div class="fr-s">'+Bib.tag(i)+'</div>'+
+    '<div class="fr-c"><label class="fr-d"><span>Testei em</span><input type="date" data-store="links.l'+i+'" value="'+UI.esc((Store.data.links||{})['l'+i]||'')+'" aria-label="Testei em: '+UI.esc(n)+'"></label></div></li>'; };
 Bib.fLista=function(){ const f=S.sel.ff||'todos', q=edNorm(S.fq||'').trim().split(/\s+/).filter(Boolean); let h='', n=0;
-  Bib.GR.forEach(g=>{ const l=g[1].filter(i=>{ const k=Data.links[i]; return (f==='todos'||(f==='ok')===!!k[2])&&q.every(w=>edNorm(k[0]+' '+k[1]).indexOf(w)>=0); });
+  Bib.GR.forEach(g=>{ const l=g[1].filter(i=>{ const k=Data.links[i]; return (f==='todos'||(f==='ok')===Bib.ef(i))&&q.every(w=>edNorm(k[0]+' '+k[1]).indexOf(w)>=0); });
     if(!l.length) return; n+=l.length; h+='<h3 class="grp-h">'+g[0]+' <span class="grp-n">'+l.length+'</span></h3><ul class="list">'+l.map(Bib.fRow).join('')+'</ul>'; });
   return n?h:UI.empty({em:'link',text:'Nenhum link com essa busca ou filtro.',label:'Mostrar todos',act:'bib',arg:'limpa-f'}); };
 Bib.fRefresh=function(){ const l=document.getElementById('fx-list'); if(l) l.innerHTML=Bib.fLista(); };
-Bib.fBar=function(){ const t=Data.links.length, ok=Data.links.filter(l=>l[2]).length;
+Bib.fBar=function(){ const t=Data.links.length, ok=Data.links.filter((l,i)=>Bib.ef(i)).length;
   return '<div class="fx-bar"><label class="field"><span class="sr">Buscar link</span><input type="search" data-fq placeholder="Buscar link" aria-label="Buscar link" value="'+UI.esc(S.fq||'')+'"></label>'+
     UI.chips('ff',[['todos','Todos ('+t+')'],['pend','Não testados ('+(t-ok)+')'],['ok','Confirmados ('+ok+')']],'todos')+'</div>'; };
 Screens.biblioteca.fontes=function(){ const r=Store.data.retificacao, t=Data.links.length, ok=Data.links.filter(l=>l[2]).length;
   const ret=UI.card({id:'b-ret',title:'Retificação nº 05',action:UI.tag(r.conferida?'ok':'warn',r.conferida?'conferida':'não conferida'),
     body:'<p class="note">Publicada em 09/12/2026. O guia não leu esse documento. Compare com o Anexo II, o Anexo IV e o capítulo 6.</p><p class="rt-l"><a class="lnk" href="https://portal.jandira.sp.gov.br/concurso/60" target="_blank" rel="noopener">Abrir a página da Prefeitura '+UI.ic('ext')+'</a> '+UI.tag('ok','confirmado em 13/12/2026')+'</p>'+
       '<div class="rt-g">'+UI.field('Conferida em','<input type="date" value="'+UI.esc(r.data)+'" data-store="retificacao.data">')+UI.field('Observações',UI.ta('Anote o que mudou ou escreva “nada mudou”.').replace('<textarea','<textarea data-store="retificacao.obs"').replace('></textarea>','>'+UI.esc(r.obs)+'</textarea>'))+'</div>'});
-  const lk=(UI.card({id:'b-links',title:'Fontes e portais',body:'<p class="note fx-sum">'+ok+' de '+t+' links confirmados em 13/12/2026. Os outros '+(t-ok)+' ainda não foram testados.</p>'+Bib.fBar()+'<div id="fx-list">'+Bib.fLista()+'</div>'}));
+  const lk=(UI.card({id:'b-links',title:'Fontes e portais',body:Bib.fSum()+Bib.fBar()+'<div id="fx-list">'+Bib.fLista()+'</div>'}));
   return {body:ret+lk+Bib.cards14T()+Bib.cardT({id:'b-g5',title:'Hierarquia de fontes e confiabilidade',collapsed:true,body:Data.guia[5]}),
     primary:r.conferida?pri('Desmarcar conferência','check','retif'):pri('Marcar Retificação nº 05 como conferida','check','retif')}; };
 
@@ -2329,7 +2335,7 @@ const App = {
     Store.load(); Qz.carregaFixas(); UI.banner();
     document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; if(el.classList.contains('ov')&&e.target!==el) return; App.act(el.dataset.act,el.dataset.arg,el); });
     const gravaCampo=c=>{ const s=c.dataset.store; Store.setp(s.split('.'),c.value,/^(config|retificacao)\./.test(s)); };
-    document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.sel){ S.sel[c.dataset.sel]=c.value; App.render(true); return; } if(c.id==='er-t'){ const n=document.getElementById('er-sug'); if(n) n.textContent=Err.sug(c.value); return; } if(c.dataset.chk){ S.checks[c.dataset.chk]=c.checked; if(/^(d\d+-\d+|ent\d+|blk\d+|et:[^:]+:\d+|pz-\w+|inscricao-paga)$/.test(c.dataset.chk)) App.render(true); } if(c.dataset.store){ gravaCampo(c); if(c.dataset.store==='config.dataTeste') App.render(true); } });
+    document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.sel){ S.sel[c.dataset.sel]=c.value; App.render(true); return; } if(c.id==='er-t'){ const n=document.getElementById('er-sug'); if(n) n.textContent=Err.sug(c.value); return; } if(c.dataset.chk){ S.checks[c.dataset.chk]=c.checked; if(/^(d\d+-\d+|ent\d+|blk\d+|et:[^:]+:\d+|pz-\w+|inscricao-paga)$/.test(c.dataset.chk)) App.render(true); } if(c.dataset.store){ gravaCampo(c); if(c.dataset.store==='config.dataTeste') App.render(true); else if(/^links\./.test(c.dataset.store)) Bib.fAtualiza(); } });
     document.addEventListener('input',e=>{ const c=e.target; if(c.dataset&&c.dataset.edq){ S.edq=c.value; edFiltro(); } if(c.dataset&&c.dataset.nq!==undefined){ S.nq=c.value; const l=document.getElementById('nt-list'); if(l) l.innerHTML=Nt.lista(); } if(c.dataset&&c.dataset.fq!==undefined){ S.fq=c.value; Bib.fRefresh(); } if(c.dataset&&c.dataset.lq!==undefined){ S.lq=c.value; Bib.lRefresh(); } if(c.dataset&&c.dataset.gq!==undefined){ const l=document.getElementById('bq-res'); if(l) l.innerHTML=Bq.html(c.value); } if(c.dataset&&c.dataset.store) gravaCampo(c); });
     window.addEventListener('pagehide',()=>Store.flush());
     document.addEventListener('visibilitychange',()=>{ if(document.hidden) Store.flush(); });
