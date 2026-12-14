@@ -74,6 +74,16 @@ window.BANCO_QUESTOES={versao:"2026-12-14",textos:{
   "titulo": "Adolescência: quais alertas a minissérie traz para pais e escolas?",
   "fonte": "Tatiane Calixto. “Adolescência: quais alertas a minissérie traz para pais e escolas?”, 02.04.2025. Disponível em: https://novaescola.org.br/. Adaptado",
   "txt": "Com uma trama intensa e provocações perturbadoras sobre a convivência escolar e digital dos jovens, a minissérie Adolescência (Netflix, 2025) dominou os debates nas redes sociais. Para além da ficção, a produção escancara dilemas da juventude contemporânea, desde o impacto das relações virtuais até os problemas das relações escolares. Mas como responsáveis e educadores podem lidar com esses desafios?\n\nRaul Alves de Souza, doutor em Educação Escolar pela UNESP e membro associado ao Grupo de Estudos e Pesquisas em Educação Moral da UNICAMP/UNESP, alerta para o papel essencial da escola na formação social, moral e emocional dos estudantes. Segundo ele, os desafios enfrentados pelos adolescentes atualmente são mais complexos do que os das gerações passadas, e a solução passa, necessariamente, por mais diálogo, planejamento e formação dos professores para lidar com essas questões. Em entrevista, o educador defende:\n\n“A escola é responsável pela formação sociomoral e emocional dos alunos e pelas questões da saúde mental. Ela sempre foi e sempre será. Trata-se de um lugar que, por excelência, permite que os alunos convivam e criem laços sociais. Isso deve ser olhado pela escola de maneira concreta e objetiva, estabelecendo ações planejadas e intencionais que visam a melhoria da qualidade da convivência dentro do seu âmbito. Na série, fica claro o quanto a escola falhou nesse aspecto. Convivência escolar bem planejada é pré-requisito para saúde mental e relações mais saudáveis.\n\nLidar com situações de conflitos, indisciplina, bullying, entre outros problemas de convivência existentes dentro da escola é parte da tarefa de educar. A grande questão é o quanto nós, professores, estamos preparados para lidar com esses problemas.”"
+ },
+ "p08-t01": {
+  "titulo": "Julho na fazenda (trecho)",
+  "fonte": "Humberto Werneck, https://www.estadao.com.br/cultura/humberto-werneck/na-toca-mas-viajando/, 05.03.2025. Adaptado",
+  "txt": "Janeiro, na casa onde me criei, podia transcorrer em qualquer lugar, desde que ensolarado – estou me lembrando de Guarapari, Araxá, Bertioga, Salvador –, mas nosso julho era sempre na fazenda. Não havia escolha, e ninguém reclamava.\n\nQuando menino, me parecia uma distância enorme a percorrer. Só mais tarde me dei conta de que aquelas terras de meus avós ficavam a 14 km da Praça Sete, o umbigo de Belo Horizonte, município ao qual acabaram sendo integralmente incorporadas. Ficava tão perto que, com a família em férias, meu pai seguia todas as manhãs para o batente em seu consultório.\n\nA sensação de lonjura que me dava tinha a ver com a progressiva piora nas condições dos caminhos sobre os quais, lotado, trafegava o nosso carro – primeiro, um Chevrolet 1939, depois uma sucessão de Kombis, única solução automobilística para um casal que se desdobrou numa dezena de crias.\n\nO asfalto não tardava a dar lugar ao calçamento, e este a uma estrada de terra, à qual não faltavam “costelas”, ondulações que me faziam pensar no plano inclinado de um tanque onde se esfrega a roupa. A certa altura, entrava em nosso campo de visão, à direita, o soturno prédio do Matadouro Municipal.\n\nA fazenda parecia longe, também, pela diferença de temperatura, no inverno muito mais baixa do que em Belo Horizonte. O frio era revoltante aos domingos, quando, nuns restos ainda escuros de madrugada, nossos pais nos acordavam para a missa das 6, a uns poucos quilômetros dali, na capela do sanatório que meu avô fizera construir.\n\nAcho que comecei a perder a fé religiosa naquelas madrugadas em que me obrigavam a deixar o bem-bom das cobertas e seguir, em jejum, para a missa das 6. Foi lá que adquiri o direito irrevogável a uma vaga no Paraíso, não importando que pecados tenha cometido desde então, e quantos venha a cometer ainda. Estará assim compensado, espero, o sofrimento térmico que passei, com o Rodrigo e o Otávio, meus irmãos parelhos, quando nosso pai, um cavalheiro, nos mandava apear do carro e seguir a pé, cedendo a alguém de mais idade (na época, praticamente não havia quem não o fosse) três assentos ainda quentes no Chevrolet 1939."
+ },
+ "p08-t02": {
+  "titulo": "Calor extremo nas grandes cidades brasileiras",
+  "fonte": "Isadora Rupp, https://www.nexojornal.com.br/expresso/2025/02/23/clima-calor-extremo-mudancas-climaticas-desigualdade-cidade-solucao, 23.02.2025. Adaptado",
+  "txt": "Antes de 2023 e 2024 – os anos mais quentes já registrados – as consequências do calor extremo não estavam no radar das prefeituras nas grandes cidades brasileiras, e o assunto ficava restrito a uma questão puramente meteorológica. Mas as ondas de calor sucessivas levaram os governos a adotar atitudes emergenciais para mitigar os efeitos do calor e diminuir o risco para a população.\n\nEm setembro de 2023, a prefeitura de São Paulo iniciou a Operação Altas Temperaturas, em parceria com o governo do estado, que é mobilizada sempre que os termômetros atingem 32 ºC.\n\nA infraestrutura consiste em 10 tendas que são montadas em pontos estratégicos da cidade e que acolhem qualquer pessoa que precise de um local com temperatura amena para descansar e se hidratar, mas o foco é a população vulnerável e em situação de rua. Há distribuição de água, chá gelado, frutas e bonés para pessoas em situação de rua e vendedores ambulantes.\n\nEm junho de 2024, a prefeitura do Rio de Janeiro implementou um protocolo de alerta, com a classificação de níveis de calor, para ajudar a estabelecer ações públicas nos períodos em que a cidade estiver sob altas temperaturas. A escala vai de 1 a 5.\n\nNesses dias, a prefeitura adota procedimentos como indicação de equipamentos públicos já existentes que servem como pontos de resfriamento, oferta de estações de hidratação ou distribuição de água e cancelamento ou reagendamento de eventos de médio e grande porte, assim como megaeventos em áreas externas."
  }
 },questoes:[
  {
@@ -4592,5 +4602,913 @@ window.BANCO_QUESTOES={versao:"2026-12-14",textos:{
   "cargo": "Psicólogo",
   "num": "50",
   "link": "prova psicólogo 07.pdf"
+ },
+ {
+  "id": "p08-01",
+  "e": "Um dos motivos pelos quais o autor tinha a sensação de que era longo o percurso que costumava fazer até a fazenda da família era o fato de",
+  "alt": [
+   "as viagens realizadas por ele em janeiro serem, em geral, para locais mais próximos de Belo Horizonte, sua cidade natal.",
+   "os veículos em que ele, os pais e os irmãos viajavam não atingirem velocidade satisfatória, por sempre apresentarem problemas mecânicos.",
+   "as crianças passarem o trajeto inteiro aborrecidas por irem todos os anos ao mesmo local, sem que pudessem escolher destino diverso.",
+   "as estradas contarem com um tráfego intenso de veículos na direção de Belo Horizonte, o que tornava a viagem lenta e perigosa.",
+   "a diferença de temperatura entre o local da fazenda e Belo Horizonte ser grande, o que lhe causava a impressão de maior distância geográfica."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "1",
+  "link": "prova psicólogo 08.pdf",
+  "tb": "p08-t01"
+ },
+ {
+  "id": "p08-02",
+  "e": "De acordo com informações presentes no texto, é correto afirmar que a família do autor era",
+  "alt": [
+   "humilde.",
+   "irresponsável.",
+   "desunida.",
+   "numerosa.",
+   "destemida."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "2",
+  "link": "prova psicólogo 08.pdf",
+  "tb": "p08-t01"
+ },
+ {
+  "id": "p08-03",
+  "e": "Considere as passagens:\n• … nosso julho era [em negrito: sempre] na fazenda. (1º parágrafo)\n• … entrava em nosso campo de visão, [em negrito: à direita], o soturno prédio do Matadouro Municipal. (4º parágrafo)\n• … deixar o bem-bom das cobertas e seguir, [em negrito: em jejum], para a missa das 6. (6º parágrafo)\nAs expressões destacadas apresentam, correta e respectivamente, circunstâncias de:",
+  "alt": [
+   "tempo, lugar e modo.",
+   "intensidade, lugar e negação.",
+   "afirmação, modo e intensidade.",
+   "intensidade, afirmação e modo.",
+   "tempo, lugar e negação."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-pontuacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "3",
+  "link": "prova psicólogo 08.pdf",
+  "tb": "p08-t01"
+ },
+ {
+  "id": "p08-04",
+  "e": "No trecho “Janeiro, na casa [em negrito: onde] me criei, podia transcorrer em qualquer lugar, [em negrito: desde que] ensolarado…” (1º parágrafo), as expressões destacadas podem ser, correta e respectivamente, substituídas por:",
+  "alt": [
+   "a que … quando",
+   "em que … se",
+   "em que … quando",
+   "que … caso",
+   "que … se"
+  ],
+  "g": "B",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "4",
+  "link": "prova psicólogo 08.pdf",
+  "tb": "p08-t01"
+ },
+ {
+  "id": "p08-05",
+  "e": "Assinale a alternativa em que a alteração da posição do pronome em relação ao verbo, indicada entre colchetes, está em conformidade com a norma-padrão.",
+  "alt": [
+   "Só mais tarde [em negrito: me dei] [dei-me] conta de que aquelas terras… (2º parágrafo)",
+   "A sensação de lonjura que [em negrito: me dava] [dava-me]… (3º parágrafo)",
+   "… de um tanque onde [em negrito: se esfrega] [esfrega-se] a roupa… (4º parágrafo)",
+   "… nossos pais [em negrito: nos acordavam] [acordavam-nos] para a missa das 6… (5º parágrafo)",
+   "… praticamente não havia quem não [em negrito: o fosse] [fosse-o]… (6º parágrafo)"
+  ],
+  "g": "D",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "5",
+  "link": "prova psicólogo 08.pdf",
+  "tb": "p08-t01"
+ },
+ {
+  "id": "p08-06",
+  "e": "A fim de proteger a população dos efeitos das altas temperaturas, prefeituras de grandes cidades brasileiras passaram a adotar medidas como",
+  "alt": [
+   "investir parte das verbas das áreas de saúde e educação em ações que visam ao conforto térmico dos transeuntes.",
+   "buscar a assessoria de meteorologistas para o planejamento de ações voltadas ao enfrentamento da crise climática.",
+   "tomar decisões relativas à ocasião da realização de eventos que possam acarretar aglomeração de pessoas.",
+   "disponibilizar sistemas de resfriamento em abrigos municipais de pernoite destinados à população de rua.",
+   "recomendar às pessoas que procurem não sair às ruas quando a temperatura chegar a 32 graus."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "6",
+  "link": "prova psicólogo 08.pdf",
+  "tb": "p08-t02"
+ },
+ {
+  "id": "p08-07",
+  "e": "Considere as passagens:\n• … atitudes emergenciais para [em negrito: mitigar] os efeitos do calor… (1º parágrafo)\n• … qualquer pessoa que precise de um local com temperatura [em negrito: amena]… (3º parágrafo)\nConsiderando o sentido com que foram empregados nos trechos, os vocábulos destacados têm, respectivamente, como antônimo e sinônimo:",
+  "alt": [
+   "intensificar e simples.",
+   "aliviar e flexível.",
+   "aumentar e branda.",
+   "impedir e adequada.",
+   "mensurar e aprazível."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "7",
+  "link": "prova psicólogo 08.pdf",
+  "tb": "p08-t02"
+ },
+ {
+  "id": "p08-08",
+  "e": "Assinale a alternativa em cujo trecho há vocábulo empregado em sentido figurado.",
+  "alt": [
+   "… as consequências do calor extremo não estavam no radar das prefeituras nas grandes cidades brasileiras… (1º parágrafo)",
+   "Em setembro de 2023, a prefeitura de São Paulo iniciou a Operação Altas Temperaturas… (2º parágrafo)",
+   "A infraestrutura consiste em 10 tendas que são montadas em pontos estratégicos… (3º parágrafo)",
+   "Em junho de 2024, a prefeitura do Rio de Janeiro implementou um protocolo de alerta… (4º parágrafo)",
+   "… que servem como pontos de resfriamento, oferta de estações de hidratação ou distribuição de água… (5º parágrafo)"
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "8",
+  "link": "prova psicólogo 08.pdf",
+  "tb": "p08-t02"
+ },
+ {
+  "id": "p08-09",
+  "e": "Assinale a alternativa redigida em conformidade com a norma-padrão de emprego da vírgula e de concordância verbal.",
+  "alt": [
+   "Antes de 2023, não haviam políticas públicas voltadas ao combate das consequências do calor extremo.",
+   "Adotaram-se recentemente, medidas emergenciais relacionadas às fortes ondas de calor que têm ocorrido no país.",
+   "Procedimentos, como distribuição de água, passou a ser adotado em função das elevadas temperaturas.",
+   "Existe, atualmente, equipamentos públicos voltados à redução dos efeitos nocivos do calor para o ser humano.",
+   "A população tem sofrido, nos últimos tempos, com as sucessivas ondas de calor que vêm ocorrendo no país."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "por-pontuacao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "9",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-10",
+  "e": "Assinale a alternativa em que se atende à norma-padrão de regência verbal.",
+  "alt": [
+   "Diferentes cidades têm adotado medidas que buscam ao combate aos males provocados pelas altas temperaturas.",
+   "Moradores de cidades brasileiras anseiam por medidas capazes de reduzir os impactos do aquecimento global.",
+   "Em dias muito quentes, as pessoas não devem frequentar em lugares em que não seja possível proteger-se do calor.",
+   "Há gestores públicos que atualmente se interessam de medidas capazes de proporcionar conforto térmico à população.",
+   "Nem todas as pessoas tomam de providências necessárias para sua proteção em dias de temperaturas muito altas."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "10",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-11",
+  "e": "Uma empresa do setor industrial tem registrado um aumento significativo nos casos de doenças ocupacionais entre seus trabalhadores. O sindicato da categoria entrou em contato com os órgãos de saúde para buscar soluções. Com base nessa situação, assinale a alternativa que representa uma atribuição do Sistema Único de Saúde (SUS), conforme estabelecido pela Constituição Federal Brasileira.",
+  "alt": [
+   "Regulamentar a jornada de trabalho dos empregados da indústria para reduzir a carga horária e minimizar riscos à saúde.",
+   "Estabelecer critérios para a concessão de benefícios previdenciários aos trabalhadores acometidos por doenças ocupacionais.",
+   "Orientar o sindicato a procurar o Ministério do Trabalho para a realização das fiscalizações devidas, orientando-o de que a fiscalização do trabalho é a única competente para agir no interior da empresa.",
+   "Executar ações de vigilância sanitária e epidemiológica, bem como colaborar na proteção do meio ambiente e na fiscalização das condições de trabalho.",
+   "Definir os critérios para o pagamento de adicional de insalubridade aos trabalhadores expostos a agentes nocivos no ambiente de trabalho."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "pol-marcos",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "11",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-12",
+  "e": "O SUS deve oferecer serviços de saúde a todos os cidadãos e cidadãs, independentemente de sua condição social ou econômica. O princípio doutrinário que fundamente esse direito é o da",
+  "alt": [
+   "integralidade.",
+   "universalidade.",
+   "equidade.",
+   "descentralização.",
+   "hierarquização."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "pol-reforma",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "12",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-13",
+  "e": "Diante da alta taxa de hospitalização por complicações de diabetes e hipertensão em um município de médio porte, o Conselho Municipal de Saúde solicitou à Secretaria de Saúde medidas para fortalecer a Estratégia Saúde da Família (ESF). Considerando os princípios da Atenção Básica no SUS, assinale a alternativa que apresenta a medida correta a ser tomada pela Secretaria.",
+  "alt": [
+   "Reduzir o número de Agentes Comunitários de Saúde (ACS) para priorizar consultas médicas especializadas, encaminhando os pacientes diretamente para cardiologistas e endocrinologistas.",
+   "Ampliar a capacitação das equipes de Saúde da Família para qualificar o manejo de doenças crônicas, fortalecer o vínculo com os usuários e promover ações de educação em saúde na comunidade.",
+   "Criar uma triagem obrigatória na Unidade de Pronto Atendimento (UPA) antes do atendimento na Atenção Básica, garantindo que apenas casos graves sejam encaminhados para as Unidades Básicas de Saúde (UBS).",
+   "Direcionar os investimentos principalmente para a compra de medicamentos para controle de hipertensão e diabetes, garantindo que todos os pacientes tenham acesso aos fármacos prescritos.",
+   "Priorizar a criação de hospitais de pequeno porte no município para garantir que os pacientes com doenças crônicas tenham acesso mais rápido à internação quando necessário."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "pol-aps",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "13",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-14",
+  "e": "O gestor municipal de saúde de um município com recursos limitados e dificuldades na coleta de dados primários para avaliar a situação epidemiológica local decide conduzir um estudo utilizando dados secundários agregados disponíveis nos registros de órgãos públicos locais. Considerando essa abordagem, assinale a alternativa que corresponde ao tipo de estudo mais adequado e viável a ser realizado.",
+  "alt": [
+   "Estudo de coorte prospectivo.",
+   "Ensaio clínico randomizado.",
+   "Estudo ecológico.",
+   "Estudo de caso-controle.",
+   "Inquérito epidemiológico transversal."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "pol-vigilancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "14",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-15",
+  "e": "O conjunto de medidas voltadas para intervir em problemas de saúde provenientes da produção e circulação de bens, da prestação de serviços de interesse público na área da saúde e do meio ambiente, bem como para eliminar, reduzir ou prevenir riscos à saúde, é definido como",
+  "alt": [
+   "promoção da saúde.",
+   "vigilância em saúde.",
+   "gestão integrada de riscos em saúde.",
+   "vigilância epidemiológica.",
+   "vigilância sanitária."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "pol-vigilancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "15",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-16",
+  "e": "Uma prefeitura deseja avaliar o nível de saúde da população do município e, para isso, analisa diferentes indicadores epidemiológicos. O gestor municipal observa que a taxa de mortalidade infantil apresentou uma redução significativa nos últimos cinco anos. Ao mesmo tempo, há um aumento da expectativa de vida ao nascer e uma queda na incidência de doenças evitáveis por vacinação.\nAssinale a alternativa que corresponde à interpretação mais adequada sobre a situação da saúde da população desse município.",
+  "alt": [
+   "A redução da mortalidade infantil e o aumento da expectativa de vida indicam melhorias nas condições de saúde e qualidade de vida, sugerindo maior acesso a serviços de saúde e saneamento básico.",
+   "A queda da mortalidade infantil pode ser um indicador isolado sem impacto relevante sobre a saúde geral da população, pois a melhoria desse índice não está associada a políticas públicas eficazes.",
+   "O aumento da expectativa de vida pode estar relacionado exclusivamente à evolução tecnológica dos hospitais da região, não necessariamente refletindo melhorias nos determinantes sociais da saúde.",
+   "A redução da mortalidade infantil e a melhora nos índices de vacinação indicam apenas uma mudança nos padrões demográficos e não necessariamente uma melhora na qualidade de vida da população.",
+   "O crescimento da expectativa de vida ao nascer pode estar relacionado ao envelhecimento populacional e não às melhorias nos serviços de saúde e condições socioeconômicas."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "pol-vigilancia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "16",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-17",
+  "e": "Assinale a alternativa que indica um dos maiores desafios globais enfrentados pelos sistemas de saúde públicos no mundo contemporâneo.",
+  "alt": [
+   "Envelhecimento populacional e aumento das doenças crônicas.",
+   "Falta de interesse da população em utilizar serviços de saúde.",
+   "Redução da expectativa de vida.",
+   "Diminuição dos custos com tecnologia médica.",
+   "Privatização total dos serviços de saúde."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "pol-promocao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "17",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-18",
+  "e": "O conceito de “atenção primária à saúde como ordenadora da rede” significa que a atenção primária",
+  "alt": [
+   "é responsável por todos os procedimentos de alta complexidade.",
+   "possui maior autonomia financeira em relação aos outros níveis de atenção.",
+   "deve ser o primeiro ponto de contato do usuário com o sistema e coordenar o seu cuidado nas demais instâncias da rede.",
+   "deve se concentrar exclusivamente em ações de prevenção de doenças.",
+   "define quais serviços especializados o usuário pode acessar, sem necessidade de avaliação prévia."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "pol-aps",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "18",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-19",
+  "e": "Maria é uma mãe solo que mora em uma região periférica de uma grande cidade. Seu filho de 5 anos está com sintomas de febre alta, tosse persistente e dificuldade para respirar há três dias. Ela tentou agendar uma consulta na UBS mais próxima, mas foi informada de que a próxima vaga disponível é só dali a duas semanas. Para que ela consiga garantir o atendimento imediato do filho, a alternativa mais adequada é",
+  "alt": [
+   "procurar o Conselho Municipal de Saúde e denunciar a situação.",
+   "procurar um hospital particular, mesmo sem condições financeiras, para garantir o atendimento imediato.",
+   "automedicar a criança com remédios caseiros e esperar que surja a vaga da consulta.",
+   "solicitar o atendimento pelo SAMU.",
+   "dirigir-se a uma Unidade de Pronto Atendimento (UPA) ou Pronto-Socorro (PS) da rede pública para avaliação de urgência."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "pol-redes",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "19",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-20",
+  "e": "Uma campanha educativa sobre os malefícios do tabagismo, veiculada em diversos meios de comunicação e direcionada à população em geral, pode ser classificada como uma ação de prevenção",
+  "alt": [
+   "terciária, pois busca reduzir as complicações do tabagismo em indivíduos já doentes.",
+   "secundária, ao identificar precocemente fumantes para tratamento.",
+   "quaternária, ao evitar intervenções médicas desnecessárias relacionadas ao tabagismo.",
+   "primária, pois visa evitar a iniciação ao tabagismo e estimular a adoção de hábitos saudáveis.",
+   "específica, ao atuar diretamente na redução dos danos à saúde de fumantes ativos."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "pol-promocao",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "20",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-26",
+  "e": "Jéssica é uma psicóloga que trabalha em uma escola pública. A direção da escola solicita que ela aplique testes de inteligência nos estudantes com dificuldades de aprendizagem, a fim de selecionar aqueles que deverão ser encaminhados à educação especial. Com base na orientação sobre atribuições do(a) psicólogo(a) no contexto escolar e educacional do Conselho Regional de Psicologia de São Paulo, a conduta ética e tecnicamente adequada de Jéssica, diante dessa demanda institucional, seria",
+  "alt": [
+   "consentir com a aplicação dos testes, se isso fizer parte de um projeto de promoção do potencial intelectual das crianças a partir das dificuldades individuais identificadas por meio da testagem.",
+   "encaminhar as crianças com dificuldades para clínicas externas, na medida em que não cabe ao psicólogo escolar aplicar testes psicológicos ou interferir nos processos pedagógicos da instituição.",
+   "apontar que a avaliação só poderá ser feita se houver um termo de consentimento livre e esclarecido assinado pelos pais das crianças, conforme prevê o Código de Ética Profissional do Psicólogo.",
+   "explicar à direção que a atuação do psicólogo em contextos escolares e educacionais deve ser pautada em uma dimensão institucional, superando a queixa individual e analisando criticamente os processos escolares.",
+   "indicar para a direção que o Conselho Regional de Psicologia – 6ª Região não autoriza a aplicação de testes de inteligência em qualquer contexto por seu caráter discriminatório e excludente."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "26",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-27",
+  "e": "Um paciente músico está prestes a se apresentar publicamente. Ocorre-lhe um pensamento: “Vou errar”. O paciente se sente temeroso e ansioso. Faz então uma suposição: “se eu beber, ficarei menos ansioso e poderei me apresentar”. De imediato, ingere uma bebida alcoólica. Segundo a Teoria Cognitivo-Comportamental, esse comportamento é classificado como",
+  "alt": [
+   "esquema disfuncional.",
+   "crença intermediária.",
+   "pensamento automático.",
+   "dessensibilização experiencial.",
+   "estratégia compensatória."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "27",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-28",
+  "e": "Durante o processo psicoterapêutico, um paciente de 36 anos relata o seguinte sonho: “Estava em uma cidade desconhecida e escura. Ao caminhar por uma viela, avistei uma figura encapuzada, que começou a me perseguir. Senti medo e tentei fugir, mas ela sempre aparecia à minha frente, como se estivesse me cercando. No final, fui forçado a olhar nos olhos dessa figura e percebi que era eu mesmo.”\nCom base na psicologia analítica de Jung, a figura encapuzada no sonho representa:",
+  "alt": [
+   "o ego em conflito com a persona, sinalizando a necessidade de aceitar a visão dos outros a respeito de si mesmo.",
+   "uma manifestação do arquétipo do herói, simbolizando a luta pela integração do medo inconsciente.",
+   "a presença de um complexo paterno não resolvido, projetado na figura masculina que o amedronta.",
+   "um símbolo do inconsciente coletivo ancestral, desvinculado do momento de vida pessoal do sonhador.",
+   "o arquétipo da sombra, indicando conteúdos não incorporados da psique que precisam ser integrados à consciência."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "28",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-29",
+  "e": "Durante um processo grupal de orientação fenomenológico-existencial, o coordenador observa uma mudança na qualidade do vínculo entre os participantes: após momentos de grande abertura emocional e trocas autênticas, instalam-se silêncios prolongados, comentários protocolares e certa rigidez na interação. Nenhum conteúdo diretamente mobilizador é trazido, embora o clima sugira um campo de tensão não verbalizada.\nAssinale a alternativa que apresenta a conduta mais coerente, nesse cenário, com os fundamentos da orientação adotada.",
+  "alt": [
+   "Fornecer ao grupo uma devolutiva objetiva, retomando temas anteriores e apontando a possível oscilação emocional como resistência diante da intimidade construída.",
+   "Facilitar a retomada de conteúdos anteriores por meio de uma pergunta direta, reestabelecendo a narrativa emocional que havia sido interrompida.",
+   "Acolher o silêncio como parte legítima do processo grupal, mantendo uma atitude de presença disponível que sustente o campo e favoreça a escuta do não dito.",
+   "Intervir pontualmente com uma interpretação simbólica da atmosfera do grupo, utilizando o “aqui e agora” como recurso técnico para desbloquear o fluxo.",
+   "Propor uma breve dinâmica que facilite a expressão emocional e atue como catalisadora das tensões latentes, promovendo a coesão grupal."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "29",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-30",
+  "e": "Durante uma sessão de ludoterapia com uma criança de 6 anos, o terapeuta observa que ela repete, de maneira insistente, uma brincadeira na qual bonecos são colocados em um “quarto escuro” e impedidos de sair. Quando o terapeuta tenta interagir com os personagens, a criança diz com firmeza: “Eles têm que ficar presos, senão vai acontecer uma coisa ruim”. Essa cena se repete em diferentes sessões, com pequenas variações.\nConsiderando os fundamentos da ludoterapia psicanalítica, a atitude mais adequada do terapeuta diante dessa manifestação no brincar seria",
+  "alt": [
+   "observar e acompanhar o enredo sem interpretações precipitadas, oferecendo um enquadre constante que favoreça a simbolização e o livre acesso ao inconsciente.",
+   "utilizar a brincadeira como ponto de partida para explicar à criança que ela está expressando seus medos de forma simbólica.",
+   "sugerir que a criança mude o enredo da brincadeira, encorajando-a a representar algo mais alegre e positivo.",
+   "interromper a repetição da brincadeira e propor uma nova atividade, para que a criança explore diferentes recursos lúdicos.",
+   "interpretar para a criança que os bonecos representam sentimentos que ela ainda não consegue lidar conscientemente."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-psicoterapia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "30",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-31",
+  "e": "Com base nas contribuições de Jean Piaget e Lev Vygotsky, assinale a alternativa que apresenta corretamente uma diferença central entre suas perspectivas sobre o desenvolvimento moral.",
+  "alt": [
+   "Para Piaget, o desenvolvimento moral é impulsionado principalmente pela internalização das normas sociais por meio da linguagem; já Vygotsky valoriza a vivência de conflitos entre pares como base para a construção da autonomia.",
+   "Para Vygotsky, o desenvolvimento moral depende da mediação simbólica realizada por adultos e da internalização dos signos culturais; Piaget, por sua vez, destaca o papel da cooperação entre iguais na construção ativa da moralidade.",
+   "Piaget entende que o desenvolvimento moral ocorre por meio de feedback consistente por parte dos adultos, enquanto Vygotsky acredita que ele depende essencialmente da conquista da linguagem interna.",
+   "Ambos os autores reconhecem o papel da interação social no desenvolvimento moral, mas consideram que a transmissão transgeracional constitui o principal agente formador da consciência moral.",
+   "Vygotsky defende que a moralidade surge da assimilação de valores universais transmitidos pelas instituições culturais, ao passo que Piaget vê a moral como fruto de esquemas herdados, anteriores à experiência social."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "31",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-32",
+  "e": "Sérgio é um psicólogo que trabalha em uma instituição onde atuam também outros psicólogos. Ele discorda bastante da abordagem que um colega tem adotado para tratar de um paciente de 15 anos, com histórico de vitimização, por julgá-la muito centrada em questões imediatas da vida do jovem. De acordo com o Código de Ética Profissional do Psicólogo, a conduta mais adequada a ser adotada por Sérgio seria",
+  "alt": [
+   "afastar-se de qualquer envolvimento com o caso para não se responsabilizar por uma abordagem da qual discorda.",
+   "solicitar a transferência do jovem para seus próprios cuidados, de modo a oferecer-lhe um atendimento de melhor qualidade.",
+   "sugerir aos responsáveis pelo paciente a troca de profissional, argumentando que a abordagem atual é ineficaz.",
+   "respeitar a autonomia técnica do colega, buscando o diálogo profissional para discutir a situação de forma ética e construtiva.",
+   "convocar outros colegas para uma reunião a fim de discutirem as estratégias adotadas pelo colega nesse caso específico."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-etica",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "32",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-33",
+  "e": "Durante o processo psicoterapêutico com um paciente com histórico de crises de asma sem causa orgânica evidente, o terapeuta observa que, diante de situações emocionais conflituosas, o paciente tende a descrever sensações físicas de sufocamento, sem conseguir simbolizar os afetos vividos. Ao longo das sessões, o paciente evita associações mais livres e recorre a descrições detalhadas de sintomas corporais.\nCom base na psicoterapia individual de orientação psicossomática psicanalítica, qual deve ser o foco da intervenção do terapeuta diante dessa manifestação?",
+  "alt": [
+   "Apontar para o paciente que sua dificuldade respiratória é uma forma inconsciente de evitar conflitos emocionais que ele não consegue enfrentar.",
+   "Incentivar o paciente a substituir a narrativa corporal por narrativas emocionais, sugerindo que se concentre menos nos sintomas físicos.",
+   "Solicitar que o paciente mantenha um diário físico, anotando a frequência e a intensidade dos sintomas, para facilitar o monitoramento psicoterapêutico objetivo.",
+   "Ensinar técnicas de respiração e relaxamento ao paciente como estratégias de controle da sintomatologia psicossomática.",
+   "Trabalhar gradualmente a ampliação da capacidade representacional do paciente, acolhendo as manifestações somáticas como linguagem psíquica."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-psicoterapia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "33",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-34",
+  "e": "Durante a entrevista clínica inicial com um paciente encaminhado por sofrimento inespecífico, o psicólogo observa que, após um início verbalmente ativo, o paciente começa a responder de forma lacônica, evitando contato visual e desinvestindo o diálogo. O terapeuta sente certo incômodo com o silêncio e a passividade do outro. Considerando a abordagem de José Bleger, a postura técnica mais apropriada diante desse cenário seria",
+  "alt": [
+   "assumir uma atitude interpretativa moderada, devolvendo ao paciente a hipótese de que o silêncio pode ser uma forma de comunicação indireta de hostilidade reprimida.",
+   "preencher os silêncios com explorações neutras sobre a rotina do paciente, criando espaço para reativar o fluxo discursivo sem pressionar diretamente o vínculo.",
+   "sustentar o campo vincular em suspensão, acolhendo a opacidade comunicativa como expressão do vínculo ambíguo e preservando a escuta do não dito no silêncio.",
+   "registrar a mudança como indicativo de retraimento defensivo e adotar um novo enquadre mais diretivo para conter a ansiedade do paciente e reorganizar a entrevista.",
+   "fazer uso do elemento contratransferencial mobilizado pelo silêncio, apontando para o paciente como a falta de colaboração impede a elaboração psíquica."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "34",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-35",
+  "e": "É correto afirmar que, na visão da psicanálise, os transtornos fóbicos",
+  "alt": [
+   "são reações aprendidas diante de estímulos que provocam reações adversas generalizadas para outros elementos do ambiente vivencial.",
+   "refletem uma resposta adaptativa ao medo real, sendo sua causa diretamente ligada à experiência traumática vivida de forma consciente.",
+   "resultam da externalização de angústias internas inconscientes, deslocadas para objetos ou situações externas como forma de defesa psíquica.",
+   "constituem respostas fisiológicas do sistema nervoso autônomo, cujas causas são predominantemente de natureza neuroquímica.",
+   "têm origem no pensamento mágico da infância e tendem a desaparecer espontaneamente com a chegada à adolescência."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-psicopatologia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "35",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-36",
+  "e": "O tratamento e a prevenção da dependência química em jovens envolvem ações interdisciplinares. Com base nas diretrizes do SUS e nos modelos clínicos atuais, assinale a alternativa que apresenta uma estratégia adequada de tratamento ou prevenção da dependência química.",
+  "alt": [
+   "Oferecer tratamento ambulatorial em hospital geral com ênfase na medicalização, dado que o vínculo terapêutico tende a ser instável nesses indivíduos.",
+   "Incentivar práticas educativas de prevenção baseadas em intervenções psicoeducativas sobre o uso de substâncias.",
+   "Utilizar internação psiquiátrica como estratégia preventiva preferencial para usuários em situação de vulnerabilidade, assegurando abstinência precoce.",
+   "Desenvolver ações de cuidado com escuta qualificada, redução de danos e construção de projetos terapêuticos singulares em dispositivos como CAPS AD.",
+   "Concentrar a prevenção primária na vigilância de condutas de risco, promovendo campanhas baseadas no isolamento social dos usuários."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "36",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-37",
+  "e": "Laura, de 36 anos, procura atendimento psicológico relatando dores crônicas no estômago, náuseas recorrentes e episódios de tontura. Já consultou diversos especialistas e realizou múltiplos exames, todos com resultados normais. Apesar disso, continua acreditando que tem um problema físico sério, expressando sofrimento intenso. Ela evita alimentos específicos, sente-se limitada em sua rotina e demonstra angústia persistente com a possibilidade de estar doente, mesmo diante da ausência de diagnóstico médico.\nConsiderando a natureza do quadro descrito, o diagnóstico mais compatível com os sintomas apresentados seria o transtorno",
+  "alt": [
+   "de ansiedade generalizada.",
+   "psicossomático.",
+   "obsessivo-compulsivo.",
+   "de sintomas somáticos.",
+   "de pânico."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-psicopatologia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "37",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-38",
+  "e": "Um paciente adulto relata episódios de ansiedade intensa ao falar em público, acompanhados de sintomas físicos (sudorese, taquicardia) e pensamentos recorrentes de fracasso e humilhação. Após escutar o relato, o terapeuta intervém: “Vamos explorar juntos o que você sente agora, neste momento, ao lembrar dessas situações. Observe como isso aparece no seu corpo. Que sensações emergem enquanto falamos disso aqui?”\nAssinale a abordagem subjacente à intervenção do terapeuta.",
+  "alt": [
+   "Gestalt-terapia.",
+   "Psicanálise freudiana.",
+   "Terapia Cognitivo-Comportamental.",
+   "Psicologia Analítica (Jung).",
+   "Psicodrama."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "38",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-39",
+  "e": "Durante uma avaliação clínica, três pacientes apresentam episódios com delírios e alucinações. Todos relatam ouvir vozes e manifestam ideias persecutórias. No entanto, há diferenças marcantes em seus quadros:\n– o paciente A apresenta humor deprimido há meses, com alucinações auditivas críticas. As alterações perceptivas aparecem apenas nos momentos de rebaixamento do humor.\n– o paciente B mantém um estado de humor estável, com sintomas psicóticos persistentes, como neologismos, desorganização do pensamento e embotamento afetivo.\n– o paciente C alterna entre fases de depressão profunda e agitação intensa, mas também tem episódios de delírios e alucinações que ocorrem mesmo fora das fases afetivas.\nCom base no quadro clínico, associe corretamente os prováveis diagnósticos.",
+  "alt": [
+   "Paciente A: esquizofrenia; paciente B: transtorno bipolar com sintomas psicóticos; paciente C: transtorno de personalidade esquizoide.",
+   "Paciente A: transtorno esquizoafetivo; paciente B: transtorno depressivo maior com sintomas psicóticos; paciente C: esquizofrenia.",
+   "Paciente A: transtorno depressivo maior com sintomas psicóticos; paciente B: esquizofrenia; paciente C: transtorno esquizoafetivo.",
+   "Paciente A: transtorno de personalidade esquiva; paciente B: esquizofrenia paranoide; paciente C: transtorno delirante persistente.",
+   "Paciente A: transtorno bipolar tipo I; paciente B: esquizofrenia; paciente C: transtorno depressivo recorrente."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-psicopatologia",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "39",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-40",
+  "e": "Um dos primeiros passos fundamentais na elaboração de um projeto de pesquisa em psicologia é a definição clara do problema de pesquisa. Com base nos princípios da metodologia científica, é correto afirmar que um bom problema de pesquisa",
+  "alt": [
+   "é amplo e abrangente, de forma a permitir que o pesquisador explore diferentes temas ao longo do estudo.",
+   "precisa ser formulado como uma dúvida clara, delimitada e viável, que possa ser investigada empírica ou teoricamente.",
+   "parte da opinião do pesquisador e expressa sua hipótese inicial como premissa principal da questão a ser investigada.",
+   "consiste em uma pergunta que já tem resposta conhecida, mas que pode ser replicada em outro contexto.",
+   "privilegia temas atuais e polêmicos, mesmo que não haja delimitação clara e explícita de objetivos."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "40",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-41",
+  "e": "Uma equipe de psicólogos experimentais projeta uma pesquisa para estudar o impacto de pistas visuais inconscientes na tomada de decisão sob pressão. Para isso, manipula a presença ou ausência de estímulos subliminares durante uma tarefa de escolha rápida, controlando o tempo de exposição, iluminação e distância da tela. As respostas dos participantes são medidas em termos de tempo de reação e acurácia.\nCom base nas características dessa pesquisa, assinale a alternativa que melhor descreve como a pesquisa contempla os critérios metodológicos centrais da psicologia experimental adotados no estudo.",
+  "alt": [
+   "Enfatiza a validade ecológica e a observação naturalista, priorizando a generalização dos resultados para contextos da vida real.",
+   "Baseia-se na introspecção sistemática dos participantes sobre a experiência subjetiva, a fim de acessar os conteúdos inconscientes.",
+   "Realiza controle de variáveis independentes e padronização de condições experimentais, visando à identificação de relações causais confiáveis.",
+   "Parte de narrativas interpretativas e métodos indutivos para compreender como o sujeito atribui sentido à experiência vivida.",
+   "Utiliza triangulação metodológica e dados qualitativos para aprofundar a análise da atividade representacional."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "41",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-42",
+  "e": "No contexto das políticas públicas de atenção psicossocial no Brasil, tanto os Centros de Convivência quanto os Programas Comunitários configuram modalidades de cuidado. No entanto, há diferenças importantes entre esses dispositivos.\nAssinale a alternativa que apresenta corretamente uma diferença fundamental entre as duas modalidades.",
+  "alt": [
+   "Centros de Convivência oferecem serviços terapêuticos coletivos, enquanto Programas Comunitários atuam na oferta de oficinas abrigadas voltadas à reabilitação psicossocial.",
+   "Programas Comunitários são voltados exclusivamente à população com problemas de drogadição, ao passo que os Centros de Convivência atendem demandas de saúde coletiva e vínculos comunitários mais amplos.",
+   "Os Centros de Convivência se organizam em torno da construção coletiva de vínculos e protagonismo social; os Programas Comunitários seguem um modelo centrado no controle institucional de atividades comunitárias.",
+   "Os Centros de Convivência atuam com ênfase na sociabilidade, cultura e inclusão social, enquanto os Programas Comunitários frequentemente se organizam por meio de ações focalizadas, com objetivos mais assistencialistas.",
+   "Os Centros de Convivência operam com acompanhamento clínico intensivo de grupos fechados; os Programas Comunitários atuam de forma espontânea e livre, sem qualquer objetivo terapêutico ou de inclusão social."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "42",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-43",
+  "e": "Uma empresa de médio porte enfrenta dificuldades com aumento do turnover, queda na motivação e conflitos interpessoais em vários setores. A área de Recursos Humanos decide realizar um diagnóstico situacional para levantar informações sobre clima organizacional, comunicação interna e gestão de pessoas. Com base nas principais técnicas de diagnóstico situacional utilizadas em RH, assinale a alternativa que propõe uma estratégia adequada e coerente com boas práticas para iniciar esse processo.",
+  "alt": [
+   "Aplicar inventários padronizados de comprovada validade empírica para medir traços de personalidade dos colaboradores, identificando perfis mais resilientes à pressão organizacional.",
+   "Planejar a coleta de dados baseada em entrevistas individuais com os líderes e diretores da empresa, considerando que eles têm uma visão mais estratégica e completa do ambiente organizacional.",
+   "Promover uma pesquisa de clima organizacional com coleta anônima de dados, combinada a grupos focais com representantes de diferentes áreas, para mapear percepções e identificar padrões.",
+   "Solicitar aos gestores que preencham relatórios avaliativos específicos de cada setor da empresa sobre a performance e comportamento das equipes, e usar esses dados como base principal para o diagnóstico.",
+   "Priorizar o uso de indicadores quantitativos (mensuração de absenteísmo, rotatividade, produtividade) para evitar subjetividade e manter o foco em dados que ofereçam uma visão objetiva dos problemas da empresa."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "43",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-44",
+  "e": "No cenário atual do mundo do trabalho, observa-se o crescimento de transtornos mentais relacionados ao trabalho, como ansiedade, depressão e esgotamento profissional. Considerando os pressupostos da Saúde do Trabalhador e da Psicodinâmica do Trabalho, de C. Dejours, assinale a alternativa que apresenta uma ação potencialmente eficaz para lidar com esse fenômeno.",
+  "alt": [
+   "Desenvolver protocolos de avaliação individual do sofrimento psíquico, com ênfase na responsabilização ética do trabalhador sobre a gestão de suas emoções e limites no contexto organizacional.",
+   "Investir em estratégias organizacionais que favoreçam a mediação de conflitos interpessoais e a construção de sentido no trabalho, a partir da escuta de vivências coletivas.",
+   "Promover treinamentos voltados ao fortalecimento da adaptabilidade dos colaboradores frente às novas exigências do mercado e aos riscos psicossociais emergentes.",
+   "Estabelecer ações focadas na performance e no controle de produtividade, reduzindo ambivalências subjetivas e promovendo clareza nas metas laborais a serem atingidas pelo trabalhador.",
+   "Implementar campanhas educativas sobre saúde mental, baseadas em orientações padronizadas de autocuidado e resiliência pessoal, acessíveis a todos os setores produtivos da empresa."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "44",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-45",
+  "e": "Uma empresa apresenta boas condições físicas e benefícios, mas há insatisfação entre seus funcionários quanto a reconhecimento, distanciamento da liderança e baixa valorização de sua participação nas decisões. O clima está deteriorado e o engajamento, em queda. Com base na abordagem de Qualidade de Vida no Trabalho (QVT), o tipo de liderança mais recomendado para reverter esse cenário, atendendo tanto às demandas dos trabalhadores quanto aos interesses da empresa, seria a liderança",
+  "alt": [
+   "transformacional.",
+   "laissez-faire.",
+   "autocrática.",
+   "transacional.",
+   "servidora."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "45",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-46",
+  "e": "Durante uma investigação sobre as fontes de desgaste psíquico em uma fábrica, a equipe de saúde ocupacional identificou que os operadores frequentemente se desviavam das orientações formais contidas em manuais e protocolos técnicos. Apesar disso, os resultados da produção eram mantidos e até otimizados em alguns casos. Segundo os trabalhadores, os desvios eram necessários para lidar com contradições entre metas de produtividade e condições materiais de trabalho. À luz da teoria psicodinâmica do trabalho, de Christophe Dejours, o fenômeno descrito revela",
+  "alt": [
+   "uma falha no sistema de controle gerencial, que permite lacunas entre o trabalho normatizado e sua execução, comprometendo o princípio da racionalização produtiva próprio das organizações bem-sucedidas.",
+   "a presença de um tipo de resistência individual à autoridade organizacional, expressa pela recusa em seguir normas como forma de afirmação subjetiva diante de um ambiente percebido como opressor.",
+   "a manifestação da distância estrutural entre trabalho prescrito e trabalho real, que implica a mobilização da subjetividade, da inteligência prática e da criatividade dos trabalhadores.",
+   "um processo de transgressão tácita às regras corporativas, decorrente da incapacidade dos trabalhadores de se adequarem às normas da organização.",
+   "a existência de uma cultura organizacional permissiva, que valoriza a informalidade e a adaptação em detrimento da padronização das condutas laborais nem sempre eficientes no contexto prático de sua realização."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "46",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-47",
+  "e": "Em uma organização em processo de reestruturação, a diretoria enviou um comunicado por e-mail a todos os colaboradores, informando sobre mudanças na política de cargos e salários. A mensagem utilizava termos técnicos da área jurídica e de recursos humanos, sem contextualização ou adaptação ao público-alvo interno. A falta de clareza resultou em interpretações divergentes, circulação de boatos e intensificação do sentimento de insegurança entre os funcionários, mesmo antes da implementação de qualquer medida prática. Com base na teoria da comunicação organizacional, assinale a alternativa que apresenta o tipo de ruído comunicacional responsável por deflagrar a instabilidade interna.",
+  "alt": [
+   "Físico, decorrente de limitações inerentes ao canal assíncrono utilizado (e-mail), que comprometeu a interatividade e impediu o esclarecimento imediato de dúvidas, intensificando o impacto negativo da comunicação sobre os receptores.",
+   "Semântico, provocado pelo uso de linguagem inadequada ao público receptor, resultando em distorção da mensagem original e comprometendo a eficácia do processo comunicacional.",
+   "Funcional, resultante da escolha de um canal formal de comunicação descendente, que desconsiderou a necessidade de feedback imediato e diálogo entre os níveis organizacionais.",
+   "Emocional, intensificado por predisposições existentes nos colaboradores, como ansiedade frente à reestruturação e aos emissores da mensagem, que distorceram a recepção racional da mensagem transmitida.",
+   "Cultural, ocasionado por vieses interpretativos dos colaboradores decorrentes de diferenças de valores e crenças entre os setores jurídico e operacional, inviabilizando o entendimento comum da mensagem."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "47",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-48",
+  "e": "Durante um diagnóstico organizacional, a área de Recursos Humanos de uma empresa identificou que, embora os colaboradores apresentassem competências técnicas adequadas e recebessem remuneração compatível com o mercado, os índices de absenteísmo e desmotivação vinham aumentando progressivamente. Os gestores relataram falta de iniciativa, baixo engajamento e clima organizacional tenso. Uma ação estratégica mais adequada para lidar com esse cenário seria",
+  "alt": [
+   "reforçar programas de capacitação técnica, entendendo que a atualização constante de habilidades técnicas é o principal fator para a retomada do desempenho e da motivação.",
+   "realocar os colaboradores para áreas diferentes, a fim de diversificar as tarefas e estimular a adaptabilidade como forma de renovar a motivação e o clima interno em diferentes ambientes.",
+   "reestruturar os sistemas de recompensas tangíveis, como salários e benefícios, entendendo que a motivação depende diretamente da compensação financeira recebida como indicador de reconhecimento.",
+   "desenvolver um plano de ação baseado em práticas de gestão de clima organizacional, promovendo escuta ativa, reconhecimento simbólico e oportunidades de participação nas decisões organizacionais.",
+   "implementar avaliações individuais de desempenho com foco em produtividade, para identificar colaboradores que estejam contribuindo negativamente para o clima da equipe."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "48",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-49",
+  "e": "Uma empresa decide adotar um sistema de avaliação de desempenho baseado na Teoria AMO (Ability, Motivation, Opportunity — habilidade, motivação, oportunidade), segundo a qual o desempenho dos colaboradores depende do desenvolvimento de suas competências, da sua motivação e das oportunidades oferecidas pela organização.\nConsiderando essa teoria, espera-se que o colaborador",
+  "alt": [
+   "construa sua motivação a partir do alinhamento de suas competências às demandas externas, responsabilizando-se pelo próprio desenvolvimento, cabendo à organização validar os resultados obtidos, sem interferir diretamente em seu aprimoramento.",
+   "atue de forma predominantemente autônoma no aprimoramento de suas habilidades e na identificação de oportunidades internas, sendo o desempenho compreendido como resultado da capacidade individual de adaptação a contextos organizacionais.",
+   "engaje-se em processos contínuos de desenvolvimento de suas habilidades, estimulado por práticas organizacionais que promovam a aprendizagem, o reconhecimento e a criação de condições estruturais para a aplicação efetiva de suas competências.",
+   "baseie seu desempenho na confiança em seus traços pessoais de competência e resiliência, partindo da premissa de que seu valor individual será suficiente para suprir as demandas da organização na qual está inserido.",
+   "comprometa-se prioritariamente com o cumprimento das metas organizacionais, utilizando habilidades previamente adquiridas e motivação intrínseca, com a organização atuando principalmente no reconhecimento e valorização de seu desempenho."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "49",
+  "link": "prova psicólogo 08.pdf"
+ },
+ {
+  "id": "p08-50",
+  "e": "A Lei nº 13.935/2019 estabelece a inserção de psicólogos na rede pública de educação básica. De acordo com essa legislação, a atuação desses profissionais deve estar voltada, prioritariamente, para",
+  "alt": [
+   "a mediação das relações entre os alunos (ou pais) e professores (ou direção) envolvidos em conflitos associados a desempenho acadêmico.",
+   "a promoção de um ambiente de trabalho satisfatório para docentes e pessoal administrativo a fim de motivar o desempenho acadêmico discente.",
+   "a realização de psicodiagnósticos voltados para a prevenção de bullying ou de outros problemas de conduta dos alunos.",
+   "a elaboração de projetos político-pedagógicos a serem submetidos à direção do estabelecimento educacional em que operam.",
+   "o atendimento das necessidades e prioridades definidas pelas políticas de educação, por meio de equipes multiprofissionais."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2025",
+  "banca": "VUNESP",
+  "cargo": "Psicólogo",
+  "num": "50",
+  "link": "prova psicólogo 08.pdf"
  }
 ]};
