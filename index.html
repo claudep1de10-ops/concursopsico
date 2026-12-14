@@ -616,6 +616,37 @@ h1{font-weight:800;letter-spacing:-.04em}
 .chart i{position:relative}
 .chart i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 70%)}
 .tag{letter-spacing:0;box-shadow:inset 0 0 0 1px rgba(14,14,14,.06)}
+
+/* ===== SALA DE PROVA: ao treinar ou fazer simulado, o site vira outro lugar (sem abas, sem menu, só a prova) ===== */
+@keyframes sala{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+html[data-imersivo]{--bg:#0A141F;--hd:#0A141F;--pat:radial-gradient(80% 40% at 50% 0%,rgba(56,189,248,.14),transparent 70%)}
+html[data-imersivo] #nav,html[data-imersivo] .rail,html[data-imersivo] .subtabs,html[data-imersivo] .head .ibtn,html[data-imersivo] .head .logo,html[data-imersivo] .head .area-t{display:none!important}
+html[data-imersivo] main{margin-left:0!important;padding-bottom:120px!important}
+html[data-imersivo] .lay{display:block!important;max-width:760px;margin:0 auto;padding:0 16px!important}
+html[data-imersivo] .dock{left:0!important;right:0!important;justify-content:center!important;padding:0 16px!important}
+html[data-imersivo] .head{box-shadow:none;border-bottom:1px solid rgba(255,255,255,.08)}
+html[data-imersivo] .head::after{display:none}
+html[data-imersivo] .topbar{justify-content:center;text-align:center}
+html[data-imersivo] .ttl{text-align:center}
+html[data-imersivo] .head .crumb{letter-spacing:.2em}
+html[data-imersivo] .card{background:#FBFBF7;box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+html[data-imersivo] .card::before{background:var(--acc)}
+html[data-imersivo] body{background-color:var(--bg);background-image:var(--pat)}
+html[data-imersivo] .head{background:#0A141F}
+html[data-imersivo] .head h1{background:none;-webkit-text-fill-color:#fff;color:#fff}
+html[data-imersivo] .head .crumb{color:#A9BCD0}
+html[data-imersivo] .page.enter{animation:sala .4s ease both}
+
+/* ===== MESA DO DIA (aba Hoje): um bloco por vez, o resto recolhido ===== */
+.mesa{text-align:center;padding:28px 20px 24px;margin:0 0 20px;border-radius:26px;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line)}
+.passos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 22px}
+.passo{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--soft);color:var(--txt2d)}
+.passo.ok{background:var(--ok);color:#fff}
+.passo.now{background:var(--ink);color:var(--acc);box-shadow:0 0 0 4px rgba(212,242,90,.5)}
+.mesa-k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--txt2d)}
+.mesa-t{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.03em;margin:8px 0 10px}
+.mesa-d{max-width:46ch;margin:0 auto;color:var(--txt2d)}
+.mesa-n{margin:16px 0 0;font-size:14px;color:var(--txt2)}
 </style>
 </head>
 <body>
@@ -626,7 +657,13 @@ h1{font-weight:800;letter-spacing:-.04em}
 <div id="layer"></div>
 <div id="toast" aria-live="polite" role="status"></div>
 
-<script src="banco-questoes.js?v=20261214c"></script>
+<script>
+/* banco fixo: o navegador confere se o arquivo mudou (304 se igual), então não precisa mais trocar ?v= à mão */
+window.BANCO_PRONTO=Promise.race([
+  fetch('banco-questoes.js',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const s=document.createElement('script'); s.textContent=t; document.head.appendChild(s); })
+    .catch(()=>new Promise(ok=>{ const s=document.createElement('script'); s.src='banco-questoes.js'; s.onload=s.onerror=ok; document.head.appendChild(s); })),
+  new Promise(ok=>setTimeout(ok,6000))]);
+</script>
 <script>
 "use strict";
 /* =========================================================
@@ -1339,8 +1376,8 @@ const Sim={
   Q:{mini:{esp:10,por:8,pol:7},diag:{esp:10,por:10,pol:5},comp:{esp:25,por:15,pol:10}},
   MIN:{mini:90,diag:90,comp:180}, N:{esp:'Específicos',por:'Português',pol:'Política'},
   L:['A','B','C','D','E'],
-  nome:m=>Data.modos.find(x=>x[0]===m)[1],
-  todos(){ return Object.entries(Store.data.simulados).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>a.criado-b.criado); },
+  nome:m=>/^p\d+$/.test(m)?'Prova '+m.slice(1):Data.modos.find(x=>x[0]===m)[1],
+  todos(){ Sim.regProvas(); return Object.entries(Store.data.simulados).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>a.criado-b.criado); },
   atual(){ return Sim.todos().find(x=>x.fase!=='fim'); },
   feitos(){ return Sim.todos().filter(x=>x.fase==='fim'); },
   areas(m){ let n=0; return Object.entries(Sim.Q[m]).map(([k,q])=>{ const a=[k,n+1,n+q]; n+=q; return a; }); },
@@ -1404,13 +1441,18 @@ const Sim={
     Store.save(); App.render(a!=='iniciar'&&a!=='encerrar'); }
 };
 /* erros do simulado vão sozinhos para o caderno de erros (Revisar › Erros), sem preencher nada na hora */
-Sim.cod=function(x,n){ try{ const sq=x.qs&&x.qs[n], b=sq&&Qz.todas().find(z=>z.e===sq.e); return b?Qz.cod(b):''; }catch(e){ return ''; } };
+Sim.bq=function(sq){ if(!sq) return null; const t=Qz.todas(); return (sq.id&&t.find(z=>z.id===sq.id))||t.find(z=>z.e===sq.e)||null; };
+/* provas antigas: cada prova do banco vira um simulado próprio (mesmas questões, na ordem do número) */
+Sim.provas=function(){ const g={}; Qz.todas().forEach(q=>{ const c=Qz.cod(q); if(c) (g[c.slice(1,3)]=g[c.slice(1,3)]||[]).push(q); });
+  return Object.keys(g).sort().map(p=>{ const l=g[p].sort((a,b)=>parseInt(a.num,10)-parseInt(b.num,10)), n={esp:0,por:0,pol:0}; l.forEach(q=>n[Qz.eixo(q)]++); return {id:'p'+p,p,l,n,t:l.length}; }); };
+Sim.regProvas=function(){ const n=Object.keys(Store.data.questoes||{}).length; if(Sim._rp===n) return; Sim._rp=n; Sim.provas().forEach(v=>{ Sim.Q[v.id]=v.n; Sim.MIN[v.id]=Math.round(v.t*3.6); }); };
+Sim.cod=function(x,n){ try{ const sq=x.qs&&x.qs[n], b=Sim.bq(sq); return b?Qz.cod(b):''; }catch(e){ return ''; } };
 Sim.org=function(x,n){ return 'Simulado '+Sim.nome(x.modo)+' '+Sim.dia(x.data)+', questão '+n; };
 Sim.eid=function(x,n){ const id='sim_'+x.id+'_'+n; if(Store.data.erros&&Store.data.erros[id]) return id; const o=Sim.org(x,n), e=Err.lista().find(e=>e.origem===o||(e.origem||'').indexOf(o+' · ')===0); return e?e.id:''; };
 Sim.registra=function(x,op){ op=op||{}; const c=Sim.calc(x), it=[];
   if(op.chutes) Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let q=a;q<=b;q++) if(x.m&&x.m[q]&&x.r[q]&&x.r[q]===x.g[q]) it.push([q,k,1]); });
   else c.erros.forEach(([q,k])=>{ if(!op.so||q===op.so) it.push([q,k,0]); });
-  let novos=0; it.forEach(([q,k,ch])=>{ if(Sim.eid(x,q)) return; const sq=x.qs&&x.qs[q], bq=sq&&Qz.todas().find(z=>z.e===sq.e);
+  let novos=0; it.forEach(([q,k,ch])=>{ if(Sim.eid(x,q)) return; const sq=x.qs&&x.qs[q], bq=Sim.bq(sq);
     if(Err.auto({id:'sim_'+x.id+'_'+q,fonte:'simulado',data:x.data,origem:Sim.org(x,q)+(bq&&Qz.origem(bq)?' · '+Qz.origem(bq):''),a:bq?bq.a:'',qid:bq?bq.id:'',eixo:k,resp:x.r[q]||'',gab:x.g[q]||'',duv:!!(x.m&&x.m[q]),tipo:ch?4:'',snap:sq?{cod:bq?Qz.cod(bq):'',ori:bq?Qz.origem(bq):'',e:sq.e,alt:(sq.alt||[]).slice(),g:x.g[q]||'',j:bq?bq.j||'':'',tb:sq.tb||(bq&&bq.tb)||''}:null})) novos++; });
   return novos; };
 /* simulados já terminados antes desta versão: registra uma única vez (não ressuscita o que você apagar depois) */
@@ -1471,7 +1513,7 @@ Screens.hoje={
     if(tm.itens.length) corpo+='<ul class="list">'+tm.itens.map(x=>'<li><div class="li" style="align-items:flex-start">'+UI.eixoTag(x[0])+'<div class="grow">'+UI.esc(x[1])+'</div></div></li>').join('')+'</ul>';
     else if(n>=1&&n<=10&&!tm.rot&&dw!==0) corpo+='<p class="sub">Sem tema de conteúdo neste dia. Use o tempo para pendências e pontos fracos.</p>';
     if(n>=1&&n<=10) corpo+='<p class="sub">Entrega da semana '+n+': '+UI.esc((Data.roteiro.semanas[n-1].entrega||[]).join(' '))+'</p>';
-    const plano=UI.card({id:'h-plano',title:'Plano de hoje',action:UI.btn({label:'Ver semana',act:'goto',arg:'roteiro/semanas',cls:'sm'}),body:corpo});
+    const plano=UI.card({id:'h-plano',collapsed:true,sum:'Tema, itens e entrega do dia',title:'Plano de hoje',action:UI.btn({label:'Ver semana',act:'goto',arg:'roteiro/semanas',cls:'sm'}),body:corpo});
     /* três cartões de ritmo */
     const hs=D.horasSemana(t), seq=D.sequencia(t);
     const mini=(ic,lab,val,sub)=>'<div class="mini"><span class="mi">'+UI.ic(ic)+'</span><div><div class="s">'+lab+'</div><div class="v">'+val+'</div><div class="s">'+sub+'</div></div></div>';
@@ -1480,12 +1522,16 @@ Screens.hoje={
     const feitos=Data.blocos.filter((b,i)=>S.checks['blk'+i]).length;
     const red=(Foco.cansaco(iso)==='sim'&&[1,2].indexOf(Foco.energia(iso))>=0)?Foco.RED:null;
     const nx=Data.blocos.findIndex((b,i)=>!S.checks['blk'+i]&&(!red||red.indexOf(i)>=0));
-    const blocos=UI.card({id:'h-blocos',title:'Blocos do dia · 240 min',action:'<span class="tag">'+feitos+' de '+Data.blocos.length+'</span> '+UI.btn({label:'Concluir o dia',act:'concluir',cls:'sm'}),
+    const blocos=UI.card({id:'h-blocos',collapsed:true,sum:feitos+' de '+Data.blocos.length+' blocos feitos',title:'Blocos do dia · 240 min',action:'<span class="tag">'+feitos+' de '+Data.blocos.length+'</span> '+UI.btn({label:'Concluir o dia',act:'concluir',cls:'sm'}),
       body:'<div class="bgrid">'+Data.blocos.map((b,i)=>{ const ok=S.checks['blk'+i];
         return '<div class="bcard'+(ok?' ok':'')+(i===nx?' next':'')+'"><div class="bt">'+UI.cbx('blk'+i,'Marcar '+b[0],ok)+'<div class="grow"><div class="t">'+b[0]+'</div><div class="s">'+b[1]+' min'+(ok?' · feito':'')+'</div></div>'+(i===nx?UI.tag('ok','Próximo'):'')+'</div>'+
           '<p class="sub">'+UI.esc(b[2])+'</p>'+UI.bar(ok?100:0,'teal')+UI.btn({label:ok?'Refazer bloco':'Iniciar bloco',icon:'play',act:'timer',arg:'bloco|'+i,cls:'sm'})+'</div>'; }).join('')+'</div>'});
     const dia=(Store.data.dias[iso]||{});
-    return {body:Bib.lembrete()+retif+avisos+hero+plano+blocos+minis, primary:!Sim.feitos().some(f=>f.modo==='diag')?pri('Fazer o diagnóstico','play','goto','treinar/simulado'):dia.concluido?pri('Reabrir o dia','check','concluir'):(nx>=0?pri('Iniciar: '+Data.blocos[nx][0],'play','timer','bloco|'+nx):pri('Concluir o dia','check','concluir'))}; },
+    /* mesa do dia: uma coisa de cada vez; o resto fica recolhido */
+    const atual=nx>=0?Data.blocos[nx]:null, depois=nx>=0?Data.blocos.slice(nx+1).find((b,k)=>!S.checks['blk'+(nx+1+k)]):null;
+    const mesa='<section class="mesa" aria-label="Mesa do dia"><div class="passos" role="list" aria-label="Blocos do dia">'+Data.blocos.map((b,i)=>'<span role="listitem" class="passo'+(S.checks['blk'+i]?' ok':i===nx?' now':'')+'" aria-label="Bloco '+(i+1)+(S.checks['blk'+i]?', feito':i===nx?', agora':'')+'">'+(S.checks['blk'+i]?'✓':(i+1))+'</span>').join('')+'</div>'+
+      (atual?'<div class="mesa-k">Agora · '+atual[1]+' min</div><h2 class="mesa-t">'+UI.esc(atual[0])+'</h2><p class="mesa-d">'+UI.esc(atual[2])+'</p>'+(depois?'<p class="mesa-n">Depois: '+UI.esc(depois[0])+'</p>':'<p class="mesa-n">Este é o último bloco.</p>'):'<div class="mesa-k">Dia completo</div><h2 class="mesa-t">Tudo feito por hoje</h2><p class="mesa-d">Conclua o dia ou faça uma revisão leve.</p>')+'</section>';
+    return {body:Bib.lembrete()+retif+avisos+mesa+hero+plano+blocos+minis, primary:!Sim.feitos().some(f=>f.modo==='diag')?pri('Fazer o diagnóstico','play','goto','treinar/simulado'):dia.concluido?pri('Reabrir o dia','check','concluir'):(nx>=0?pri('Iniciar: '+Data.blocos[nx][0],'play','timer','bloco|'+nx):pri('Concluir o dia','check','concluir'))}; },
   revisoes(){ return {body:UI.card({id:'h-rev',title:'Revisões de hoje',action:UI.btn({label:'Ir ao Edital',act:'goto',arg:'edital/esp',cls:'sm'}),
       body:Rev.cardBody('hoje')})+Rev.integradaCard()+
       UI.card({id:'h-pend',title:'Dias pendentes do roteiro',action:UI.btn({label:'Abrir ajustes',act:'goto',arg:'roteiro/ajustes',cls:'sm'}),body:(function(){ const pd=D.pendentes(); return pd.length?'<ul class="list">'+pd.map(q=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">Semana '+q.n+' · '+Data.dias[q.i]+' '+D.dm(q.t)+'</div>'+(q.m?'<div class="s">'+UI.esc(q.m)+'</div>':'')+'</div>'+UI.btn({label:'Abrir semana',act:'open-sem',arg:String(q.n),cls:'sm'})+'</div></li>').join('')+'</ul>':UI.empty({em:'leaf',text:'Nenhum dia pendente. Se perder um dia, use “Perdi um dia” no Roteiro.'}); })()})+UI.card({id:'h-erros',title:'Erros do caderno para rever',action:UI.btn({label:'Abrir erros',act:'goto',arg:'revisar/erros',cls:'sm'}),body:(function(){ const l=Err.paraRever(); if(!l.length) return UI.empty({em:'notebook',text:Err.lista().length?'Todos os erros do caderno já foram revisados.':'Nenhum erro registrado ainda. Anote o primeiro quando errar uma questão.'});
@@ -1615,7 +1661,7 @@ Screens.treinar={
       UI.field('Assunto','<select><option>Todos os assuntos</option></select>')+UI.field('Quantidade',UI.chips('tq',[['5','5'],['10','10'],['20','20']],'10'))+
       '<p class="note">Você escreve uma justificativa curta antes de ver o gabarito. Depois analisa todas as alternativas.</p>'}),
       primary:pri('Começar treino','play','soon','',{disabled:true,reason:'Adicione ao menos 1 questão para treinar.'})}; },
-  simulado(){ const run=Sim.tela(); if(run) return run; const m=S.sel.modo||(Sim.feitos().some(f=>f.modo==='diag')?'mini':'diag'); return {body:UI.card({id:'t-modo',title:'Escolha o simulado',body:'<ul class="list sel">'+Data.modos.map(x=>'<li class="'+(m===x[0]?'on':'')+'"><button type="button" class="li" data-act="chip" data-g="modo" data-v="'+x[0]+'" aria-pressed="'+(m===x[0])+'"><div class="grow"><div class="t">'+x[1]+' · '+x[2]+'</div><div class="s">'+x[3]+'</div></div>'+(m===x[0]?UI.ic('check'):'')+'</button></li>').join('')+'</ul>'+
+  simulado(){ const run=Sim.tela(); if(run) return run; const m=S.sel.modo||(Sim.feitos().some(f=>f.modo==='diag')?'mini':'diag'); return {body:UI.card({id:'t-modo',title:'Escolha o simulado',body:'<ul class="list sel">'+Data.modos.concat(Sim.provas().map(v=>[v.id,'Prova '+v.p,v.t+' questões em '+Math.round(v.t*3.6)+' min',v.n.esp+' Específicos · '+v.n.por+' Português · '+v.n.pol+' Política de Saúde'])).map(x=>'<li class="'+(m===x[0]?'on':'')+'"><button type="button" class="li" data-act="chip" data-g="modo" data-v="'+x[0]+'" aria-pressed="'+(m===x[0])+'"><div class="grow"><div class="t">'+x[1]+' · '+x[2]+'</div><div class="s">'+x[3]+'</div></div>'+(m===x[0]?UI.ic('check'):'')+'</button></li>').join('')+'</ul>'+
       '<p class="note" style="margin-top:8px">Ritmo: 3 min 36 s por questão. Sem questões suas, o simulado vira uma folha de respostas em branco com cronômetro.</p>'})+
       UI.card({id:'t-cal',title:'Calendário dos simulados do guia',body:'<ul class="list">'+Data.simulados.map(s=>'<li><div class="li"><div class="grow"><div class="t">'+s[0]+'</div><div class="s">'+s[1]+'</div></div></div></li>').join('')+'</ul>'}),
       primary:pri('Iniciar simulado','play','sim','iniciar')}; },
@@ -1802,16 +1848,18 @@ const Qz={ L:['A','B','C','D','E'],
       sel('Gabarito','qz-g',[['','Escolha']].concat(Qz.L.map(l=>[l,l])),q.g)+f('Justificativa','qz-j',q.j,1)+UI.field('Assunto','<select id="qz-a">'+Err.opcoes(q.a)+'</select>')+
       sel('Tipo','qz-of',[['0','Autoral'],['1','Oficial']],q.of?'1':'0')+f('Ano','qz-ano',q.ano)+f('Banca','qz-banca',q.banca)+f('Cargo','qz-cargo',q.cargo)+f('Número','qz-num',q.num)+f('Link ou arquivo de origem','qz-link',q.link)+
       '<p class="note">Questão autoral não prova que a banca cobra o tema.</p><div class="row-btns">'+Qz.bt('Cancelar','cancelar')+Qz.bt('Salvar questão','salvar','primary')+'</div>'}); },
-  banco(){ if(S.qed) return {body:Qz.form()}; const all=Qz.todas(), qf=S.sel.qf||'todas', t=all.filter(q=>qf==='todas'||(qf==='oficial')===!!q.of);
+  banco(){ if(S.qed) return {body:Qz.form()}; const all=Qz.todas(), qf=S.sel.qf||'todas', nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), bq=nz(S.sel.qb).trim(),
+      t=all.filter(q=>(qf==='todas'||(qf==='oficial')===!!q.of)&&(!S.sel.qp||Qz.cod(q).slice(1,3)===S.sel.qp)&&(!S.sel.qa||q.a===S.sel.qa)&&(!bq||nz(Qz.cod(q)+' '+q.e+' '+(q.alt||[]).join(' ')).indexOf(bq)>=0));
     const aviso='<div class="strip info">'+UI.ic('help')+'<div class="strip-b">Questão <b>autoral</b> não prova que a banca cobra o tema. Cada questão leva a etiqueta “oficial” ou “autoral”.</div></div>';
-    const item=q=>'<li class="qb-li"><div class="t">'+(Qz.cod(q)?'<b>'+Qz.cod(q)+'</b> · ':'')+UI.esc(q.e.length>120?q.e.slice(0,120).trim()+'…':q.e)+'</div><div class="s">'+UI.esc(findAssunto(q.a).a[1])+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</div><div class="qb-a">'+UI.tag(q.of?'ok':'warn',q.of?'oficial':'autoral')+Qz.bt('Editar','editar:'+q.id)+Qz.bt('Apagar','apagar:'+q.id,'danger')+'</div></li>';
+    const item=q=>'<li class="qb-li"><div class="t">'+(Qz.cod(q)?'<b>'+Qz.cod(q)+'</b> · ':'')+UI.esc(q.e.length>120?q.e.slice(0,120).trim()+'…':q.e)+'</div><div class="s">'+UI.esc(findAssunto(q.a).a[1])+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</div><div class="qb-a">'+UI.tag(q.of?'ok':'warn',q.of?'oficial':'autoral')+(q.fixa?'':Qz.bt('Editar','editar:'+q.id)+Qz.bt('Apagar','apagar:'+q.id,'danger'))+'</div></li>';
     const corpo=!all.length?UI.empty({em:'notes',text:'Nenhuma questão ainda. Adicione as suas, com origem (ano, banca, cargo, número).',label:'Nova questão',act:'qz',arg:'editar:nova'}):
-      UI.chips('qf',[['todas','Todas ('+all.length+')'],['oficial','Oficiais'],['autoral','Autorais']],'todas')+(t.length?'<ul class="list">'+t.slice().reverse().map(item).join('')+'</ul>':UI.empty({em:'search',text:'Nenhuma questão desse tipo.',label:'Mostrar todas',act:'qz',arg:'filtro:todas'}));
+      '<label class="field"><span class="sr">Buscar questão</span><input type="search" data-sel="qb" placeholder="Buscar no enunciado ou nas alternativas" value="'+UI.esc(S.sel.qb||'')+'"></label>'+UI.field('Prova','<select data-sel="qp"><option value="">Todas as provas</option>'+Sim.provas().map(v=>'<option value="'+v.p+'"'+(S.sel.qp===v.p?' selected':'')+'>Prova '+v.p+'</option>').join('')+'</select>')+UI.field('Assunto','<select data-sel="qa">'+Err.opcoes(S.sel.qa).replace('Escolha o assunto','Todos os assuntos')+'</select>')+UI.chips('qf',[['todas','Todas ('+all.length+')'],['oficial','Oficiais'],['autoral','Autorais']],'todas')+'<p class="sub">'+t.length+' de '+all.length+' questões.</p>'+(t.length?'<ul class="list">'+t.slice().reverse().map(item).join('')+'</ul>':UI.empty({em:'search',text:'Nenhuma questão com esses filtros.',label:'Mostrar todas',act:'qz',arg:'filtro:todas'}));
     return {body:aviso+UI.card({id:'qz-banco',title:'Meu banco ('+all.length+')',body:corpo}),fab:pri('Nova questão','plus','qz','editar:nova')}; },
-  filtro(){ return Qz.todas().filter(q=>(!S.sel.te||Qz.eixo(q)===S.sel.te)&&(!S.sel.ta||q.a===S.sel.ta)); },
+  filtro(){ const ts=S.sel.ts||'todas'; return Qz.todas().filter(q=>{ const h=q.hist||[], u=h[h.length-1];
+      return (!S.sel.te||Qz.eixo(q)===S.sel.te)&&(!S.sel.ta||q.a===S.sel.ta)&&(!S.sel.tp||Qz.cod(q).slice(1,3)===S.sel.tp)&&(ts==='todas'||(ts==='err'?u&&!u.ok:!h.length)); }); },
   treino(){ const tr=S.tr;
     if(!tr){ const n=Qz.filtro().length;
-      return {body:UI.card({id:'qz-set',title:'Montar treino',body:UI.field('Eixo','<select data-sel="te"><option value="">Todos os eixos</option>'+Object.keys(Data.eixos).map(k=>'<option value="'+k+'"'+(S.sel.te===k?' selected':'')+'>'+Data.eixos[k].nome+'</option>').join('')+'</select>')+UI.field('Assunto','<select data-sel="ta">'+Err.opcoes(S.sel.ta).replace('Escolha o assunto','Todos os assuntos')+'</select>')+UI.field('Quantidade',UI.chips('tq',[['5','5'],['10','10'],['20','20']],S.sel.tq||'10'))+(Qz.todas().length?'<p class="sub">'+D.plural(n,'questão disponível','questões disponíveis')+'.</p>':UI.empty({em:'notes',text:'Você ainda não adicionou questões. O treino usa as suas questões.',label:'Nova questão',act:'goto',arg:'treinar/questoes'}))+'<p class="note">Você escolhe a alternativa e escreve uma justificativa curta antes de ver o gabarito. Depois comenta cada alternativa.</p>'}),
+      return {body:UI.card({id:'qz-set',title:'Montar treino',body:UI.field('Eixo','<select data-sel="te"><option value="">Todos os eixos</option>'+Object.keys(Data.eixos).map(k=>'<option value="'+k+'"'+(S.sel.te===k?' selected':'')+'>'+Data.eixos[k].nome+'</option>').join('')+'</select>')+UI.field('Assunto','<select data-sel="ta">'+Err.opcoes(S.sel.ta).replace('Escolha o assunto','Todos os assuntos')+'</select>')+UI.field('Prova','<select data-sel="tp"><option value="">Todas as provas</option>'+Sim.provas().map(v=>'<option value="'+v.p+'"'+(S.sel.tp===v.p?' selected':'')+'>Prova '+v.p+' ('+v.t+')</option>').join('')+'</select>')+UI.field('Quais questões',UI.chips('ts',[['todas','Todas'],['err','Que errei'],['nov','Nunca fiz']],S.sel.ts||'todas'))+UI.field('Quantidade',UI.chips('tq',[['5','5'],['10','10'],['20','20']],S.sel.tq||'10'))+(Qz.todas().length?'<p class="sub">'+D.plural(n,'questão disponível','questões disponíveis')+'.</p>':UI.empty({em:'notes',text:'Você ainda não adicionou questões. O treino usa as suas questões.',label:'Nova questão',act:'goto',arg:'treinar/questoes'}))+'<p class="note">Você escolhe a alternativa e escreve uma justificativa curta antes de ver o gabarito. Depois comenta cada alternativa.</p>'}),
         primary:pri('Começar treino','play','qz','comecar',n?{}:{disabled:true,reason:'Adicione uma questão deste filtro.'})}; }
     const q=(Store.data.questoes||{})[tr.ids[tr.i]];
     if(!q) return {body:UI.card({id:'qz-fim',title:'Treino concluído',body:'<p><b>'+tr.ac+' de '+tr.ids.length+'</b> acertos ('+Math.round(tr.ac*100/Math.max(1,tr.ids.length))+'%).</p><p class="sub">Os erros já foram para Revisar › Erros. Classifique o tipo de cada um quando puder.</p>'}),primary:pri('Novo treino','refresh','qz','sair')};
@@ -1824,14 +1872,14 @@ const Qz={ L:['A','B','C','D','E'],
       primary:tr.fase?pri('Próxima questão','go','qz','prox'):pri('Ver gabarito','check','qz','ver')}; },
   act(arg){ const [op,v]=arg.split(':'), tr=S.tr, j=document.getElementById('qz-just'); if(tr&&j) tr.just=j.value;
     const q=tr&&(Store.data.questoes||{})[tr.ids[tr.i]];
-    if(op==='editar') S.qed=v;
+    if(op==='editar'){ if((Store.data.questoes[v]||{}).fixa) return UI.toast('Questão fixa: altere na planilha'); S.qed=v; }
     else if(op==='cancelar') S.qed='';
-    else if(op==='filtro') S.sel.qf=v;
+    else if(op==='filtro'){ S.sel.qf=v; S.sel.qb=S.sel.qp=S.sel.qa=''; }
     else if(op==='salvar'){ const g=k=>document.getElementById('qz-'+k).value.trim(), alt=Qz.L.map((l,i)=>g(i));
       if(!g('e')||alt.some(x=>!x)||!g('g')||!g('a')) return UI.toast('Preencha enunciado, 5 alternativas, gabarito e assunto');
       const id=S.qed==='nova'?'q'+Date.now():S.qed; Store.data.questoes[id]=Object.assign({hist:[]},Store.data.questoes[id],{e:g('e'),alt,g:g('g'),j:g('j'),a:g('a'),of:g('of')==='1',ano:g('ano'),banca:g('banca'),cargo:g('cargo'),num:g('num'),link:g('link')}); S.qed=''; UI.toast('Questão salva'); }
     else if(op==='apagar') return UI.sheet({title:'Apagar esta questão?',body:'<p>Não dá para desfazer.</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+Qz.bt('Apagar','apagarok:'+v,'danger solid')+'</div>'});
-    else if(op==='apagarok'){ delete Store.data.questoes[v]; UI.close(); }
+    else if(op==='apagarok'){ if((Store.data.questoes[v]||{}).fixa){ UI.close(); return UI.toast('Questão fixa: altere na planilha'); } delete Store.data.questoes[v]; UI.close(); }
     else if(op==='comecar') S.tr={ids:Qz.filtro().sort(()=>Math.random()-.5).slice(0,+(S.sel.tq||10)).map(x=>x.id),i:0,ac:0,resp:'',just:'',fase:0,t0:Date.now()};
     else if(op==='sair') S.tr=null;
     else if(op==='resp') tr.resp=v;
@@ -1845,8 +1893,10 @@ const Qz={ L:['A','B','C','D','E'],
     else if(op==='prox'){ tr.i++; tr.resp=tr.just=''; tr.fase=0; tr.t0=Date.now(); }
     Store.save(); App.render(op==='resp'||op==='chute'); },
   /* usa o banco no simulado quando há questões suficientes em todos os eixos */
-  paraSimulado(x){ const pegar=Sim.areas(x.modo).map(([k,a,b])=>({a,b,l:Qz.todas().filter(q=>Qz.eixo(q)===k).sort(()=>Math.random()-.5)}));
-    if(pegar.some(p=>p.l.length<p.b-p.a+1)) return; x.qs={}; pegar.forEach(p=>{ for(let n=p.a;n<=p.b;n++){ const q=p.l[n-p.a]; x.qs[n]={e:q.e,alt:q.alt,tb:q.tb}; x.g[n]=q.g; } }); }
+  paraSimulado(x){ if(/^p\d+$/.test(x.modo)){ Sim.regProvas(); const v=Sim.provas().find(z=>z.id===x.modo); if(!v) return; x.qs={}; let n=0;
+      ['esp','por','pol'].forEach(k=>v.l.filter(q=>Qz.eixo(q)===k).forEach(q=>{ n++; x.qs[n]={id:q.id,e:q.e,alt:q.alt,tb:q.tb}; x.g[n]=q.g; })); return; }
+    const pegar=Sim.areas(x.modo).map(([k,a,b])=>({a,b,l:Qz.todas().filter(q=>Qz.eixo(q)===k).sort(()=>Math.random()-.5)}));
+    if(pegar.some(p=>p.l.length<p.b-p.a+1)) return; x.qs={}; pegar.forEach(p=>{ for(let n=p.a;n<=p.b;n++){ const q=p.l[n-p.a]; x.qs[n]={id:q.id,e:q.e,alt:q.alt,tb:q.tb}; x.g[n]=q.g; } }); }
 };
 /* texto-base: fica só em banco-questoes.js (window.BANCO_QUESTOES.textos); a questão guarda apenas o id em q.tb */
 Qz.tb=function(q){ try{ const B=window.BANCO_QUESTOES, t=q&&q.tb&&B&&B.textos&&B.textos[q.tb]; if(!t) return '';
@@ -2332,20 +2382,22 @@ const App = {
     /* migalha: Aba › Sub-aba › Assunto */
     const subLabel=tab.subs.find(x=>x[0]===sub)[1];
     const crumb=hasD?(tab.label+' › '+subLabel+' › '+(r.md.title||'')):(tab.label+' › '+subLabel);
-    const title=tab.label;
+    const title=tab.label; document.documentElement.dataset.area=S.tab;
+    const xs=S.tab==='treinar'?Sim.atual():null, im=!!(S.tab==='treinar'&&(S.tr||xs)), imT=S.tr?'Treino · '+Math.min(S.tr.i+1,S.tr.ids.length)+' de '+S.tr.ids.length:(xs?'Simulado '+Sim.nome(xs.modo):'');
+    if(im) document.documentElement.dataset.imersivo='1'; else delete document.documentElement.dataset.imersivo;
     /* sub-abas do topo: em tela estreita com assunto aberto, mostram as sub-abas do assunto */
     let tabsHTML;
     if(narrowDetail&&r.md.dseg){ tabsHTML=r.md.dseg.map(([id,l])=>'<button role="tab" type="button" data-act="dsub" data-arg="'+id+'" aria-selected="'+((S.dsub[S.tab]||'visao')===id)+'">'+l+'</button>').join(''); }
     else tabsHTML=tab.subs.map(([id,l])=>'<button role="tab" type="button" data-act="sub" data-arg="'+id+'" aria-selected="'+(sub===id)+'">'+l+'</button>').join('');
     const left=hasD?'<button type="button" class="back" data-act="back" aria-label="Voltar">'+UI.ic('back')+'Voltar</button>':'<span class="logo" aria-hidden="true"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0C2F3B"/><path d="M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z" fill="none" stroke="#D4F25A" stroke-width="2" stroke-linejoin="round"/></svg></span>';
-    const head='<header class="head"><div class="topbar">'+left+'<div class="ttl"><div class="crumb">'+UI.esc(crumb)+'</div><h1>'+UI.esc(title)+'</h1></div>'+
+    const head='<header class="head"><div class="topbar">'+left+'<div class="ttl"><div class="crumb">'+UI.esc(im?'Sala de prova':crumb)+'</div><h1>'+UI.esc(im?imT:title)+'</h1></div>'+
       '<button type="button" class="ibtn" data-act="duvida" aria-label="Registrar dúvida">'+UI.ic('pencil')+'</button><button type="button" class="ibtn" data-act="search" aria-label="Buscar">'+UI.ic('search')+'</button><button type="button" class="ibtn" data-act="help" aria-label="Ajuda desta aba">'+UI.ic('help')+'</button></div>'+
       '<div class="subtabs" role="tablist" aria-label="Sub-abas">'+tabsHTML+'</div></header>';
     let content;
     if(r.md){ let det=r.md.detail; if(wide&&hasD&&r.md.dseg){ det='<div class="subtabs" role="tablist" aria-label="Sub-abas do assunto" style="padding:0;margin:0 0 12px">'+r.md.dseg.map(([id,l])=>'<button role="tab" type="button" data-act="dsub" data-arg="'+id+'" aria-selected="'+((S.dsub[S.tab]||'visao')===id)+'">'+l+'</button>').join('')+'</div>'+det; }
       content=wide?'<div class="md"><aside class="md-list">'+r.md.list+'</aside><section class="md-detail">'+det+'</section></div>':(hasD?det:r.md.list); }
     else content=r.body;
-    content=Guia.topo(r)+content+Meus.card();
+    if(!im) content=Guia.topo(r)+content+Meus.card();
     document.getElementById('main').innerHTML=head+'<div class="lay"><div class="page'+(keep?'':' enter')+'">'+content+'</div>'+App.rail()+'</div>';
     /* botão principal (no máximo 1 por tela) */
     const act=r.fab||r.primary, dock=document.getElementById('dock');
@@ -2609,7 +2661,7 @@ const Sync={
     window.addEventListener('online',()=>this.sync()); if(this.ativo()) this.sync(); }
 };
 Screens.biblioteca.backup=(function(old){ return function(){ const r=old(); r.body=Sync.card()+r.body; return r; }; })(Screens.biblioteca.backup);
-App.init(); A11y.liga(); Sync.start();
+BANCO_PRONTO.then(()=>{ App.init(); A11y.liga(); Sync.start(); });
 </script>
 </body>
 </html>
