@@ -1921,7 +1921,7 @@ const Des={
   novoId(){ return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); },
   ler(id){ if(Des.cache[id]) return Des.cache[id]; let d=null; try{ const r=localStorage.getItem(Des.PRE+id); if(r) d=JSON.parse(r); }catch(e){}
     if(!d||!Array.isArray(d.tr)) d={v:1,bg:'liso',tr:[]}; return Des.cache[id]=d; },
-  gravar(id){ try{ localStorage.setItem(Des.PRE+id,JSON.stringify(Des.cache[id])); return true; }catch(e){ UI.toast('Sem espaço para salvar o desenho. Copie o backup e apague desenhos antigos.'); return false; } },
+  gravar(id){ try{ localStorage.setItem(Des.PRE+id,JSON.stringify(Des.cache[id])); if(typeof Sync!=='undefined') Sync.dmarca(id); return true; }catch(e){ UI.toast('Sem espaço para salvar o desenho. Copie o backup e apague desenhos antigos.'); return false; } },
   ids(){ const r=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf(Des.PRE)===0) r.push(k.slice(Des.PRE.length)); } }catch(e){} return r; },
   /* espaço usado no navegador (estimativa em caracteres; o limite típico é de cerca de 5 MB) */
   uso(){ let n=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); n+=k.length+(localStorage.getItem(k)||'').length; } }catch(e){} return n; },
@@ -2417,8 +2417,9 @@ const Sync={
       else if(rem.updated_at===this.s.base){ if(this.s.sujo) await this.envia(rem.updated_at); else this.ok=Date.now(); }
       else if(this.s.base&&!this.s.sujo) this.aplica(rem);
       else this.conflito(rem);
+      if(!this.aplicando) await this.sincDes();
     }catch(e){ if(e.status===400||e.status===401){ this.s.rt=''; this.salva(); this.erro='Sua sessão expirou. Entre de novo.'; } else this.erro='Sem conexão com a nuvem. Tento de novo quando voltar.'; }
-    finally{ this.busy=false; if(this.s&&this.s.sujo&&!this.erro&&!this.rem) this._t=setTimeout(()=>this.sync(),4000); this.tela(); } },
+    finally{ this.busy=false; if(this.s&&(this.s.sujo||this.dpend())&&!this.erro&&!this.rem) this._t=setTimeout(()=>this.sync(),4000); this.tela(); } },
   async envia(base){ const uid=this.s.uid, v0=this.v, j=JSON.stringify(Store.data), corpo={data:JSON.parse(j),updated_at:new Date().toISOString()}, h={Prefer:'return=representation'}; let r;
     if(base==null) r=await this.api('estudo_estado',{method:'POST',headers:h,body:JSON.stringify(Object.assign({user_id:uid},corpo))});
     else r=await this.api('estudo_estado?user_id=eq.'+uid+'&updated_at=eq.'+encodeURIComponent(base),{method:'PATCH',headers:h,body:JSON.stringify(corpo)});
@@ -2429,6 +2430,22 @@ const Sync={
     location.reload(); },
   conflito(rem){ this.rem=rem; if(document.querySelector('#layer .sheet')) return; const d=new Date(rem.updated_at);
     UI.sheet({title:'Os dados são diferentes',body:'<p>Este aparelho e a nuvem têm dados diferentes. A nuvem foi atualizada em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.</p><p class="note">Quem você não escolher será substituído. Na dúvida, toque em “Decidir depois” e copie um backup em Biblioteca › Backup.</p><div class="row-btns">'+UI.btn({label:'Decidir depois',act:'sync',arg:'depois'})+UI.btn({label:'Manter os deste aparelho',act:'sync',arg:'local'})+UI.btn({label:'Usar os da nuvem',style:'danger solid',act:'sync',arg:'nuvem'})+'</div>'}); },
+  dmarca(id){ if(!this.ativo()||this.aplicando) return; const s=this.s; (s.dsujo||(s.dsujo={}))[id]=new Date().toISOString(); this.salva(); clearTimeout(this._t); this._t=setTimeout(()=>this.sync(),4000); },
+  dpend(){ return !!(this.s&&this.s.dsujo&&Object.keys(this.s.dsujo).length); },
+  /* desenhos: uma linha por desenho; vale o mais recente; apagar aqui apaga na nuvem e vice-versa */
+  async sincDes(){ const s=this.s, uid=s.uid, q='estudo_desenhos', mapa=s.dmap||(s.dmap={}), sujo=s.dsujo||(s.dsujo={}), rem={};
+    (await this.api(q+'?select=id,updated_at&user_id=eq.'+uid)).forEach(r=>{ rem[r.id]=r.updated_at; });
+    const loc=Des.ids(), tem={}; loc.forEach(i=>{ tem[i]=1; }); let mudou=0;
+    const sobe=async id=>{ const r=await this.api(q,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({user_id:uid,id:id,data:Des.ler(id),updated_at:new Date().toISOString()})}); mapa[id]=r[0].updated_at; delete sujo[id]; };
+    const baixa=async id=>{ const r=await this.api(q+'?select=data,updated_at&user_id=eq.'+uid+'&id=eq.'+encodeURIComponent(id)); if(!r[0]) return; localStorage.setItem(Des.PRE+id,JSON.stringify(r[0].data)); delete Des.cache[id]; mapa[id]=r[0].updated_at; delete sujo[id]; mudou++; };
+    for(const id in rem){
+      if(!tem[id]){ if(mapa[id]){ await this.api(q+'?user_id=eq.'+uid+'&id=eq.'+encodeURIComponent(id),{method:'DELETE'}); delete mapa[id]; delete sujo[id]; } else await baixa(id); }
+      else if(rem[id]===mapa[id]){ if(sujo[id]) await sobe(id); }
+      else if(!sujo[id]) await baixa(id);
+      else if(Date.parse(sujo[id])>Date.parse(rem[id])) await sobe(id); else await baixa(id); }
+    for(const id of loc){ if(id in rem) continue; if(mapa[id]&&!sujo[id]){ localStorage.removeItem(Des.PRE+id); delete Des.cache[id]; delete mapa[id]; mudou++; } else await sobe(id); }
+    for(const id in sujo) if(!tem[id]&&!(id in rem)) delete sujo[id];
+    this.salva(); if(mudou&&!Des.full&&!document.querySelector('#layer .sheet')) App.render(true); },
   tela(){ if(S.tab==='biblioteca'&&S.sub.biblioteca==='backup'&&!document.querySelector('#layer .sheet')) App.render(true); },
   card(){ const s=this.s, on=this.ativo(); let b;
     if(on){ const hh=this.ok?new Date(this.ok).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
