@@ -579,6 +579,7 @@ body.des-open{overflow:hidden}
 <div id="layer"></div>
 <div id="toast" aria-live="polite" role="status"></div>
 
+<script src="banco-questoes.js"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1752,6 +1753,11 @@ const Qz={ L:['A','B','C','D','E'],
   paraSimulado(x){ const pegar=Sim.areas(x.modo).map(([k,a,b])=>({a,b,l:Qz.todas().filter(q=>Qz.eixo(q)===k).sort(()=>Math.random()-.5)}));
     if(pegar.some(p=>p.l.length<p.b-p.a+1)) return; x.qs={}; pegar.forEach(p=>{ for(let n=p.a;n<=p.b;n++){ const q=p.l[n-p.a]; x.qs[n]={e:q.e,alt:q.alt}; x.g[n]=q.g; } }); }
 };
+/* questões fixas: vêm do arquivo banco-questoes.js e entram em todos os aparelhos; histórico e comentários de cada questão ficam salvos neste aparelho */
+Qz.carregaFixas=function(){ try{ const B=window.BANCO_QUESTOES; if(!B||!Array.isArray(B.questoes)) return; const q=Store.data.questoes=Store.data.questoes||{}; let mudou=false;
+  B.questoes.forEach(b=>{ const o=q[b.id], n=Object.assign({},o||{},b,{fixa:true,hist:(o&&o.hist)||[]}); delete n.id;
+    if(JSON.stringify(o)!==JSON.stringify(n)){ q[b.id]=n; mudou=true; } });
+  if(mudou) Store.write(); }catch(e){} };
 Screens.treinar.questoes=Qz.banco;
 Screens.treinar.treino=Qz.treino;
 
@@ -2291,7 +2297,7 @@ const App = {
   tour(i){ S.tour=i; const p=Data.tourPassos[i]; if(!p){ UI.close(); Store.data.config.tourVisto=true; Store.save(); return; }
     UI.sheet({title:p[1],body:'<div class="dots" aria-hidden="true">'+Data.tourPassos.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div><p style="font-size:16px"><span aria-hidden="true" class="tour-i">'+UI.ic(p[0])+'</span><br>'+UI.esc(p[2])+'</p><p class="sub">Passo '+(i+1)+' de 5</p><div class="row-btns">'+UI.btn({label:'Pular tour',act:'tour-skip'})+UI.btn({label:i===4?'Começar':'Próximo',style:'primary',act:'tour-next'})+'</div>'}); },
   init(){
-    Store.load(); UI.banner();
+    Store.load(); Qz.carregaFixas(); UI.banner();
     document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; if(el.classList.contains('ov')&&e.target!==el) return; App.act(el.dataset.act,el.dataset.arg,el); });
     const gravaCampo=c=>{ const s=c.dataset.store; Store.setp(s.split('.'),c.value,/^(config|retificacao)\./.test(s)); };
     document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.sel){ S.sel[c.dataset.sel]=c.value; App.render(true); return; } if(c.id==='er-t'){ const n=document.getElementById('er-sug'); if(n) n.textContent=Err.sug(c.value); return; } if(c.dataset.chk){ S.checks[c.dataset.chk]=c.checked; if(/^(d\d+-\d+|ent\d+|blk\d+|et:[^:]+:\d+|pz-\w+|inscricao-paga)$/.test(c.dataset.chk)) App.render(true); } if(c.dataset.store){ gravaCampo(c); if(c.dataset.store==='config.dataTeste') App.render(true); } });
