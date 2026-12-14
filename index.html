@@ -586,6 +586,7 @@ main{overflow-x:clip}
 .ml{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}.ml a{overflow-wrap:anywhere;min-width:0}
 .sim-q{padding:28px 0;border-bottom:2px solid var(--pri-soft)}.sim-e{font-weight:700;line-height:1.65;margin:16px 0 22px}.sim-q p:not(.sim-e):not(.sim-rv){margin:16px 0;line-height:1.6}.sim-l{margin-top:18px}
 .qz-en{font-weight:700;margin-bottom:22px}.qz-alts .qz-alt{margin:14px 0}
+input[type=email],input[type=password]{width:100%;min-height:48px;padding:12px 14px;border:1.5px solid #D3DEE1;border-radius:14px;font-size:16px}
 </style>
 </head>
 <body>
@@ -1050,7 +1051,7 @@ const Store = {
       this.aviso='Os dados salvos estavam ilegíveis. Guardei uma cópia e comecei do zero.'; } }
     this.data=this.migrate(d); },
   /* gravação: tudo em try/catch; se falhar, a faixa amarela aparece */
-  write(){ try{ localStorage.setItem(this.KEY,JSON.stringify(this.data)); this.ok=true; this.lastSave=Date.now(); }catch(e){ this.ok=false; } UI.banner(); },
+  write(){ try{ localStorage.setItem(this.KEY,JSON.stringify(this.data)); this.ok=true; this.lastSave=Date.now(); }catch(e){ this.ok=false; } UI.banner(); if(typeof Sync!=='undefined') Sync.agenda(); },
   save(){ clearTimeout(this._t); this._t=setTimeout(()=>{ this._t=null; this.write(); },300); },
   flush(){ if(this._t){ clearTimeout(this._t); this._t=null; this.write(); } },
   /* leitura e gravação por caminho, por exemplo ['semanas','2','dias','3'] */
@@ -2282,6 +2283,7 @@ const App = {
       case 'erro-del-ok': { delete Store.data.erros[arg]; Store.save(); UI.close(); UI.toast('Erro apagado'); App.render(true); break; }
       case 'sim': Sim.act(arg); break;
       case 'bib': Bib.act(arg); break;
+      case 'sync': Sync.act(arg); break;
       case 'cad': Cad.act(arg); break;
       case 'qd': Qd.act(arg); break;
       case 'fc': Fc.act(arg); break;
@@ -2392,7 +2394,63 @@ const Meus={
     else { const c=arg.indexOf('|'), k=arg.slice(c+1); if(!confirm('Apagar este link?')) return; m[k].splice(+arg.slice(0,c),1); Store.write(); }
     App.render(true); }
 };
-App.init(); A11y.liga();
+/* ===== Sincronização com Supabase (login por e-mail e senha) ===== */
+const Sync={
+  URL:'https://parenefvjmkrgtivktwp.supabase.co', KEY:'sb_publishable_ND1v0hPHigO8hkIrDYV-Bw_f6jSlJV9', LS:'estudo:sync',
+  s:null, busy:false, v:0, ult:null, _t:null, _tp:null, rem:null, erro:'', ok:0,
+  load(){ try{ this.s=JSON.parse(localStorage.getItem(this.LS))||null; }catch(e){ this.s=null; } },
+  salva(){ try{ localStorage.setItem(this.LS,JSON.stringify(this.s)); }catch(e){} },
+  ativo(){ return !!(this.s&&this.s.rt&&this.s.uid); },
+  async auth(tipo,corpo){ const r=await fetch(this.URL+'/auth/v1/token?grant_type='+tipo,{method:'POST',headers:{apikey:this.KEY,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+    let j={}; try{ j=await r.json(); }catch(e){} if(!r.ok||!j.access_token){ const e=new Error('auth'); e.status=r.status; throw e; } return j; },
+  async token(){ const s=this.s; if(Date.now()<s.exp-60000) return s.at;
+    if(!this._tp) this._tp=this.auth('refresh_token',{refresh_token:s.rt}).then(j=>{ s.at=j.access_token; s.rt=j.refresh_token; s.exp=Date.now()+j.expires_in*1000; this.salva(); return s.at; }).finally(()=>{ this._tp=null; });
+    return this._tp; },
+  async api(path,o){ const t=await this.token(); o=o||{}; o.headers=Object.assign({apikey:this.KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},o.headers||{});
+    const r=await fetch(this.URL+'/rest/v1/'+path,o); if(!r.ok){ const e=new Error('http'); e.status=r.status; throw e; } return r.status===204?null:r.json(); },
+  /* chamado por Store.write(): marca como "não enviado" só se algo mudou de verdade */
+  agenda(){ if(!this.ativo()||this.aplicando) return; const j=JSON.stringify(Store.data); if(j===this.ult) return;
+    this.v++; this.s.sujo=true; this.salva(); clearTimeout(this._t); this._t=setTimeout(()=>this.sync(),4000); },
+  async sync(){ if(!this.ativo()||this.busy) return; Store.flush(); clearTimeout(this._t); this.busy=true; this.erro='';
+    try{ const uid=this.s.uid, rows=await this.api('estudo_estado?select=data,updated_at&user_id=eq.'+uid), rem=rows[0];
+      if(!rem) await this.envia(null);
+      else if(rem.updated_at===this.s.base){ if(this.s.sujo) await this.envia(rem.updated_at); else this.ok=Date.now(); }
+      else if(this.s.base&&!this.s.sujo) this.aplica(rem);
+      else this.conflito(rem);
+    }catch(e){ if(e.status===400||e.status===401){ this.s.rt=''; this.salva(); this.erro='Sua sessão expirou. Entre de novo.'; } else this.erro='Sem conexão com a nuvem. Tento de novo quando voltar.'; }
+    finally{ this.busy=false; if(this.s&&this.s.sujo&&!this.erro&&!this.rem) this._t=setTimeout(()=>this.sync(),4000); this.tela(); } },
+  async envia(base){ const uid=this.s.uid, v0=this.v, j=JSON.stringify(Store.data), corpo={data:JSON.parse(j),updated_at:new Date().toISOString()}, h={Prefer:'return=representation'}; let r;
+    if(base==null) r=await this.api('estudo_estado',{method:'POST',headers:h,body:JSON.stringify(Object.assign({user_id:uid},corpo))});
+    else r=await this.api('estudo_estado?user_id=eq.'+uid+'&updated_at=eq.'+encodeURIComponent(base),{method:'PATCH',headers:h,body:JSON.stringify(corpo)});
+    if(!r||!r.length){ const x=await this.api('estudo_estado?select=data,updated_at&user_id=eq.'+uid); if(x[0]) this.conflito(x[0]); return; }
+    this.s.base=r[0].updated_at; this.s.sujo=(this.v!==v0); if(!this.s.sujo) this.ult=j; this.salva(); this.ok=Date.now(); },
+  aplica(rem){ this.aplicando=true; clearTimeout(Store._t); Store._t=null; clearTimeout(this._t);
+    try{ localStorage.setItem(Store.KEY,JSON.stringify(Store.migrate(rem.data))); this.s.base=rem.updated_at; this.s.sujo=false; this.salva(); }catch(e){ this.aplicando=false; this.erro='Não consegui salvar os dados da nuvem neste aparelho.'; return; }
+    location.reload(); },
+  conflito(rem){ this.rem=rem; if(document.querySelector('#layer .sheet')) return; const d=new Date(rem.updated_at);
+    UI.sheet({title:'Os dados são diferentes',body:'<p>Este aparelho e a nuvem têm dados diferentes. A nuvem foi atualizada em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.</p><p class="note">Quem você não escolher será substituído. Na dúvida, toque em “Decidir depois” e copie um backup em Biblioteca › Backup.</p><div class="row-btns">'+UI.btn({label:'Decidir depois',act:'sync',arg:'depois'})+UI.btn({label:'Manter os deste aparelho',act:'sync',arg:'local'})+UI.btn({label:'Usar os da nuvem',style:'danger solid',act:'sync',arg:'nuvem'})+'</div>'}); },
+  tela(){ if(S.tab==='biblioteca'&&S.sub.biblioteca==='backup'&&!document.querySelector('#layer .sheet')) App.render(true); },
+  card(){ const s=this.s, on=this.ativo(); let b;
+    if(on){ const hh=this.ok?new Date(this.ok).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+      b='<p>Conectado como <b>'+UI.esc(s.email||'')+'</b>.</p><p class="note">'+(this.erro?UI.esc(this.erro):s.sujo?'Há alterações ainda não enviadas.':hh?'Tudo enviado às '+hh+'.':'Aguardando a primeira sincronização.')+'</p><div class="row-btns">'+UI.btn({label:'Sincronizar agora',act:'sync',arg:'agora'})+UI.btn({label:'Sair',act:'sync',arg:'sair'})+'</div>'; }
+    else b=(s&&s.email&&!s.rt?'<p class="note">'+UI.esc(this.erro||'Entre de novo para voltar a sincronizar.')+'</p>':'<p>Entre para guardar seu progresso na nuvem e continuar de onde parou em qualquer aparelho.</p>')+UI.field('E-mail','<input type="email" id="sy-e" autocomplete="username" autocapitalize="off" value="'+UI.esc((s&&s.email)||'')+'">')+UI.field('Senha','<input type="password" id="sy-p" autocomplete="current-password">')+UI.btn({label:'Entrar',act:'sync',arg:'entrar'});
+    return UI.card({id:'bk-sync',title:'Sincronizar entre aparelhos',body:b}); },
+  async act(a){
+    if(a==='entrar'){ const e=document.getElementById('sy-e').value.trim(), p=document.getElementById('sy-p').value; if(!e||!p) return UI.toast('Digite e-mail e senha');
+      UI.toast('Entrando…');
+      try{ const j=await this.auth('password',{email:e,password:p}); this.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id,email:j.user.email,base:null,sujo:false}; this.ult=null; this.salva(); this.erro=''; await this.sync(); App.render(true); }
+      catch(x){ UI.toast(x.status===400||x.status===401?'E-mail ou senha incorretos':'Sem conexão. Tente de novo.'); } }
+    else if(a==='agora'){ await this.sync(); UI.toast(this.erro||'Sincronizado'); }
+    else if(a==='sair'){ if(!confirm('Sair desta conta? Os dados continuam neste aparelho.')) return; try{ localStorage.removeItem(this.LS); }catch(e){} this.s=null; this.ult=null; App.render(true); }
+    else if(a==='depois'){ UI.close(); }
+    else if(a==='local'){ UI.close(); if(this.rem){ this.s.base=this.rem.updated_at; this.s.sujo=true; this.salva(); this.rem=null; this.ult=null; await this.sync(); UI.toast(this.erro||'Dados deste aparelho enviados'); } }
+    else if(a==='nuvem'){ UI.close(); if(this.rem){ const r=this.rem; this.rem=null; this.aplica(r); } } },
+  start(){ this.load(); this.ult=this.s&&!this.s.sujo?JSON.stringify(Store.data):null;
+    document.addEventListener('visibilitychange',()=>{ if(!this.ativo()) return; if(document.hidden){ Store.flush(); if(this.s.sujo) this.sync(); } else this.sync(); });
+    window.addEventListener('online',()=>this.sync()); if(this.ativo()) this.sync(); }
+};
+Screens.biblioteca.backup=(function(old){ return function(){ const r=old(); r.body=Sync.card()+r.body; return r; }; })(Screens.biblioteca.backup);
+App.init(); A11y.liga(); Sync.start();
 </script>
 </body>
 </html>
