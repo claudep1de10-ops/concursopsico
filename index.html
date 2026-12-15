@@ -213,6 +213,7 @@ a.lnk{color:var(--pri);font-weight:600;word-break:break-all}
 
 /* mestre/detalhe */
 .md{display:block}
+.md.md-full{display:block!important}.md.md-full .md-list{display:none}
 .md-ph{display:none}
 @media (min-width:900px){
   :root{--head-h:104px}
@@ -2847,7 +2848,7 @@ const App = {
       '<div class="subtabs" role="tablist" aria-label="Sub-abas">'+tabsHTML+'</div></header>';
     let content;
     if(r.md){ let det=r.md.detail; if(wide&&hasD&&r.md.dseg){ det='<div class="subtabs" role="tablist" aria-label="Sub-abas do assunto" style="padding:0;margin:0 0 12px">'+r.md.dseg.map(([id,l])=>'<button role="tab" type="button" data-act="dsub" data-arg="'+id+'" aria-selected="'+((S.dsub[S.tab]||'visao')===id)+'">'+l+'</button>').join('')+'</div>'+det; }
-      content=wide?'<div class="md"><aside class="md-list">'+r.md.list+'</aside><section class="md-detail">'+det+'</section></div>':(hasD?det:r.md.list); }
+      content=wide?'<div class="md'+(r.md.full?' md-full':'')+'"><aside class="md-list">'+r.md.list+'</aside><section class="md-detail">'+det+'</section></div>':(hasD?det:r.md.list); }
     else content=r.body;
     if(!im) content=(r.first||'')+Guia.topo(r)+content+(S.tab==='biblioteca'?Meus.card():'');
     document.getElementById('main').innerHTML=head+'<div class="lay"><div class="page'+(keep?'':' enter')+'">'+content+'</div>'+App.rail()+'</div>';
@@ -3917,7 +3918,7 @@ try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(
 /* ===== Espaço do dia: registro, ficha, caderno, erros e revisão ligados a uma data do Roteiro ===== */
 const DiaD={
   ABAS:[['visao','Registro'],['ficha','Ficha'],['caderno','Caderno'],['questoes','Questões'],['revisar','Revisar'],['fechar','Fechar o dia']],
-  CAMPOS:['meta','estudei','entendi','duvidas','tres','pend','min'],
+  CAMPOS:['estudei','entendi','duvidas','tres','pend','min'],
   parse(id){ const m=/^dia-(\d+)-(\d)$/.exec(id||''); if(!m) return null; const n=+m[1], i=+m[2]; if(n<1||n>10) return null; return {n,i,t:D.diaSem(n,i),iso:D.iso(D.diaSem(n,i))}; },
   reg(iso){ return Dia.get(iso); },
   tem(iso){ const r=DiaD.reg(iso); return Dia.tem(r)||DiaD.CAMPOS.some(k=>String(r[k]||'').trim())||(r.ass&&r.ass.length>0); },
@@ -3943,7 +3944,6 @@ const DiaD={
       const outros=ass.filter(a=>sug.indexOf(a)<0);
       body=head+UI.card({id:'dia-ass-'+iso,title:'O que vou estudar neste dia',body:'<p class="sub">Toque nos assuntos do edital que você estudou. Eles abrem a ficha, o caderno e as revisões deste dia.</p>'+(sug.length?chips:'<p class="note">Nenhum assunto sugerido para esta semana. Escolha pelo Edital.</p>')+(outros.length?'<p class="note">Também marcados: '+outros.map(a=>UI.esc(findAssunto(a).a[1])).join(' · ')+'</p>':'')})+
         UI.card({id:'dia-reg-'+iso,title:'Registro do dia',body:
-          DiaD.campo(iso,'meta','Meta do dia (antes de começar)','O que quero sair sabendo hoje?')+
           DiaD.campo(iso,'estudei','O que estudei','Fonte, capítulo, páginas, o que li ou resolvi')+
           DiaD.campo(iso,'entendi','O que entendi, com minhas palavras','Explique como se fosse para outra pessoa')+
           DiaD.campo(iso,'duvidas','Dúvidas e o que ficou confuso','Anote para voltar depois')+
@@ -3966,7 +3966,7 @@ const DiaD={
 };
 (function(){ const base=Screens.roteiro.semanas;
   Screens.roteiro.semanas=function(){ const r=base.apply(this,arguments), x=DiaD.tela(S.detail.roteiro,r); if(!x) return r;
-    r.md.detail=x.detail; r.md.has=true; r.md.title=x.title; r.md.dseg=DiaD.ABAS; r.primary=null; r.fab=null; return r; }; })();
+    r.md.detail=x.detail; r.md.has=true; r.md.title=x.title; r.md.dseg=DiaD.ABAS; r.md.full=true; r.primary=null; r.fab=null; return r; }; })();
 
 BANCO_PRONTO.then(()=>{ App.init(); A11y.liga(); Sync.start(); });
 </script>
