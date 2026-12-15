@@ -1687,7 +1687,7 @@ const Err = {
       (z.alt||[]).map((t,i)=>{ const l=Qz.L[i]; return '<div class="dom-row qz-r'+(l===gab?' cor':l===resp?' min':'')+'"><p><b>'+l+')</b> '+UI.esc(t)+(l===gab?' '+UI.tag('ok','gabarito'):'')+(l===resp&&l!==gab?' '+UI.tag('warn','sua resposta'):'')+(l===resp&&l===gab?' '+UI.tag('warn','sua resposta (acerto com dúvida)'):'')+'</p></div>'; }).join('')+
       (!resp?'<p class="note">Você deixou esta questão em branco.</p>':'')+(sj?'':J?'<p class="sub"><b>Justificativa:</b> '+UI.esc(J)+'</p>':'<p class="note">Sem justificativa ainda.</p>'); },
   ver(id){ const e=Store.getp(['erros',id]); if(!e) return; const z=Err.snapDe(e);
-    UI.sheet({title:z&&z.cod?'Questão '+z.cod:'Questão do erro',body:'<p class="sub">'+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':'Simulado')+' ':'')+(Err.cl(e)?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+Data.erros[e.tipo][0]):UI.tag('warn','A classificar'))+' '+Rev.dm(e.data)+(Err.orig(e)?' · '+UI.esc(Err.orig(e)):'')+'</p>'+Err.qhtml(e)+
+    UI.sheet({title:z&&z.cod?'Questão '+z.cod:'Questão do erro',body:'<p class="sub">'+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':e.fonte==='jogo'?'Jogo':'Simulado')+' ':'')+(Err.cl(e)?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+Data.erros[e.tipo][0]):UI.tag('warn','A classificar'))+' '+Rev.dm(e.data)+(Err.orig(e)?' · '+UI.esc(Err.orig(e)):'')+'</p>'+Err.qhtml(e)+
       '<div class="row-btns">'+UI.btn({label:'Fechar',act:'close'})+UI.btn({label:'Transformar em…',act:'erro-vira',arg:'menu:'+id})+(Err.qb(e)?UI.btn({label:Err.qb(e).j?'Editar justificativa':'Escrever justificativa',act:'erro-just',arg:id}):'')+UI.btn({label:Err.cl(e)||!e.fonte?'Editar':'Classificar',style:'primary',act:'erro-form',arg:id})+'</div>'}); },
   just(id){ const e=Store.getp(['erros',id]), q=e&&Err.qb(e); if(!q) return UI.toast('Esta questão não está mais no banco.');
     UI.sheet({title:'Justificativa'+(Qz.cod(q)?' · '+Qz.cod(q):''),body:Err.qhtml(e,1)+UI.field('Sua justificativa (por que o gabarito está certo e o que a alternativa errada escondia)','<textarea id="er-j" rows="5">'+UI.esc(q.j||'')+'</textarea>')+'<div class="row-btns">'+UI.btn({label:'Voltar',act:'erro-ver',arg:id})+UI.btn({label:'Salvar justificativa',style:'primary',act:'erro-just-ok',arg:id})+'</div>'}); },
@@ -1713,7 +1713,7 @@ const Err = {
   orig(e){ const q=e.qid&&(Store.data.questoes||{})[e.qid], c=q?Qz.cod(q):'', o=e.origem||''; return c&&o.indexOf(c)<0?c+' · '+o:o; },
   item(e){ const f=findAssunto(e.a), cl=Err.cl(e), t=cl?Data.erros[e.tipo]:['','',''], dt=Rev.dm(e.data), ex=f?f.eixo:(e.eixo&&Data.eixos[e.eixo]?e.eixo:'');
     return '<li class="erro"><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">'+UI.esc(f?f.a[1]:(e.fonte?'Assunto a definir':'Assunto removido'))+'</div>'+
-      '<div class="s">'+(ex?UI.eixoTag(ex)+' ':'')+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':'Simulado')+' ':'')+(cl?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+t[0]):UI.tag('warn','A classificar'))+' '+dt+(Err.orig(e)?' · '+UI.esc(Err.orig(e)):'')+'</div>'+(Err.marcas?'<div class="s" style="margin-top:6px">'+Err.marcas(e)+'</div>':'')+
+      '<div class="s">'+(ex?UI.eixoTag(ex)+' ':'')+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':e.fonte==='jogo'?'Jogo':'Simulado')+' ':'')+(cl?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+t[0]):UI.tag('warn','A classificar'))+' '+dt+(Err.orig(e)?' · '+UI.esc(Err.orig(e)):'')+'</div>'+(Err.marcas?'<div class="s" style="margin-top:6px">'+Err.marcas(e)+'</div>':'')+
       (Err.resp(e)?'<p class="note" style="margin:6px 0 0">'+UI.esc(Err.resp(e))+'</p>':'')+
       (e.corrigir?'<p style="margin:8px 0 0"><b>O que corrigir:</b> '+UI.esc(e.corrigir)+'</p>':'')+
       (cl?'<p class="note" style="margin:6px 0 0"><b>Corretivo sugerido pelo guia:</b> '+UI.esc(t[2]||'')+'</p>':'')+
@@ -3105,11 +3105,8 @@ const Jg = {
       {id:'m-abord',nome:'Autor e abordagem',desc:'Quem está ligado a qual abordagem do edital.',nota:'Fonte: guia, seção 15 (autores sugeridos por abordagem).',pares:[
         ['Rogers','Centrada na pessoa'],['Freud','Psicanalítica'],['Beck','Cognitivo-comportamental'],['May e Frankl','Existencialista'],['Jung','Analítica'],
         ['Perls','Gestáltica'],['Moreno','Psicodramática'],['Reich e Lowen','Corporal'],['Mello Filho','Psicossomática']]},
-      {id:'m-obra',nome:'Autor e obra',desc:'Cada autor com a obra sugerida no guia.',nota:'As obras são sugestões de estudo do guia, não bibliografia oficial da banca.',pares:[
-        ['Spitz','O primeiro ano de vida'],['Vygotsky','A formação social da mente'],['Wallon','A evolução psicológica da criança'],['Gesell','A criança dos 0 aos 5 anos'],
-        ['Rogers','Tornar-se pessoa'],['Freud','Cinco lições de psicanálise'],['Jung','O homem e seus símbolos'],['Reich','Análise do caráter'],
-        ['Dalgalarrondo','Psicopatologia e semiologia dos transtornos mentais'],['Amarante','Saúde mental e atenção psicossocial'],['Paim','O que é o SUS'],
-        ['Aberastury','Psicanálise da criança'],['Axline','Ludoterapia'],['Cozby','Métodos de pesquisa em ciências do comportamento'],['Cunha (org.)','Psicodiagnóstico-V']]},
+      {id:'m-psico',nome:'Termo e definição em psicopatologia',desc:'Alterações das funções psíquicas.',nota:'Definições clássicas de psicopatologia. Confira em Dalgalarrondo.',pares:[['Alucinação','Percepção sem objeto real presente'],['Ilusão','Percepção deformada de um objeto real'],['Delírio','Alteração do juízo: convicção falsa e irremovível'],['Obnubilação','Rebaixamento leve a moderado da consciência'],['Anterógrada','Amnésia para fatos posteriores ao evento'],['Retrógrada','Amnésia para fatos anteriores ao evento'],['Anedonia','Perda da capacidade de sentir prazer'],['Ecolalia','Repetição das palavras ou frases do outro'],['Abulia','Ausência ou grande redução da vontade']]},
+      {id:'m-etica',nome:'Situação e regra ética',desc:'Código de Ética (Resolução CFP 010/2005).',nota:'Resumo do Código de Ética: confira o texto vigente.',pares:[['Sigilo','Proteger a intimidade de pessoas e grupos atendidos'],['Quebra de sigilo','Só em conflito ético, buscando o menor prejuízo'],['Depoimento em juízo','Prestar apenas as informações necessárias'],['Atendimento de criança','Comunicar aos responsáveis só o essencial'],['Equipe multiprofissional','Compartilhar só o relevante para qualificar o serviço']]},
       {id:'m-norma',nome:'Norma e o que regula',desc:'Cada norma citada no edital com o seu assunto.',nota:'Confira o texto vigente de cada norma em Ferramentas › Normas.',pares:[
         ['Constituição Federal, arts. 196 a 200','Saúde como direito de todos e dever do Estado'],['Lei 8.080/1990','Lei Orgânica da Saúde'],
         ['Lei 8.142/1990','Participação da comunidade e transferências entre os entes'],['Decreto 7.508/2011','Regulamenta a Lei 8.080: regiões de saúde e articulação interfederativa'],
@@ -3119,19 +3116,15 @@ const Jg = {
         ['Lei 8.069/1990','Estatuto da Criança e do Adolescente (ECA)'],['Resolução CFP 010/2005','Código de Ética Profissional do Psicólogo']]}
     ],
     tri:[
-      {id:'t-eixo',nome:'Assunto e eixo',desc:'Em que eixo do edital cada assunto está.',nota:'Fonte: lista de assuntos por eixo da plataforma.',
-        bins:()=>['esp','pol','por'].map(k=>({id:k,t:Data.eixos[k].curto})),
-        itens:()=>['esp','pol','por'].reduce((a,k)=>a.concat(Data.eixos[k].assuntos.map(x=>({t:x[1],b:k}))),[])},
-      {id:'t-norma',nome:'Norma e eixo',desc:'Política de Saúde ou Específicos: onde cada norma se encaixa.',nota:'Fonte: normas citadas no edital, como classificadas na plataforma.',
-        bins:()=>['pol','esp'].map(k=>({id:k,t:Data.eixos[k].curto})),
-        itens:()=>Data.normas.map(n=>({t:n[0],b:n[1]}))},
-      {id:'t-obra',nome:'Obra e área',desc:'A que área do estudo pertence cada obra sugerida.',nota:'As obras são sugestões de estudo do guia, não bibliografia oficial da banca.',
-        bins:()=>[{id:'dev',t:'Desenvolvimento'},{id:'abo',t:'Abordagens e personalidade'},{id:'psi',t:'Psicopatologia e saúde mental'},{id:'pol',t:'Política de Saúde'}],
-        itens:()=>[['Spitz: O primeiro ano de vida','dev'],['Vygotsky: A formação social da mente','dev'],['Wallon: A evolução psicológica da criança','dev'],['Gesell: A criança dos 0 aos 5 anos','dev'],
-          ['Rogers: Tornar-se pessoa','abo'],['Freud: Cinco lições de psicanálise','abo'],['Beck: Terapia cognitivo-comportamental','abo'],['Jung: O homem e seus símbolos','abo'],
-          ['Perls: Gestalt-terapia','abo'],['Moreno: Psicodrama','abo'],['Reich: Análise do caráter','abo'],
-          ['Dalgalarrondo: Psicopatologia e semiologia dos transtornos mentais','psi'],['Amarante: Saúde mental e atenção psicossocial','psi'],
-          ['Paim: O que é o SUS','pol'],['Giovanella: Políticas e sistema de saúde no Brasil','pol'],['Campos: Tratado de saúde coletiva','pol']].map(x=>({t:x[0],b:x[1]}))}
+      {id:'t-raps',nome:'Componentes da RAPS',desc:'Em que componente fica cada ponto de atenção.',nota:'Fonte: Portaria 3.088/2011, hoje na Consolidação GM/MS 3/2017.',
+        bins:()=>[{id:'ab',t:'Atenção básica'},{id:'es',t:'Especializada'},{id:'rt',t:'Residencial transitório'},{id:'de',t:'Desinstitucionalização'}],
+        itens:()=>[['Unidade Básica de Saúde','ab'],['Consultório na Rua','ab'],['Centro de Convivência','ab'],['CAPS I','es'],['CAPS III','es'],['CAPS AD','es'],['CAPS infantojuvenil','es'],['Unidade de Acolhimento adulto','rt'],['Unidade de Acolhimento infantojuvenil','rt'],['Comunidade terapêutica','rt'],['Serviço Residencial Terapêutico','de'],['Programa de Volta para Casa','de']].map(x=>({t:x[0],b:x[1]}))},
+      {id:'t-interna',nome:'Tipos de internação',desc:'Voluntária, involuntária ou compulsória.',nota:'Fonte: Lei 10.216/2001, arts. 6º a 9º.',
+        bins:()=>[{id:'v',t:'Voluntária'},{id:'i',t:'Involuntária'},{id:'c',t:'Compulsória'}],
+        itens:()=>[['Com o consentimento do usuário','v'],['Paciente assina que optou pelo tratamento','v'],['Alta a pedido escrito do próprio paciente','v'],['Sem consentimento, a pedido de terceiro','i'],['Comunicação ao Ministério Público em 72 horas','i'],['Término por pedido escrito do familiar ou responsável','i'],['Determinada pela Justiça','c'],['Juiz considera a segurança do estabelecimento','c']].map(x=>({t:x[0],b:x[1]}))},
+      {id:'t-eca',nome:'Medidas do ECA',desc:'Protetiva ou socioeducativa.',nota:'Fonte: ECA, arts. 101 e 112.',
+        bins:()=>[{id:'p',t:'Protetiva (art. 101)'},{id:'s',t:'Socioeducativa (art. 112)'}],
+        itens:()=>[['Encaminhamento aos pais com termo de responsabilidade','p'],['Orientação e apoio temporários','p'],['Matrícula e frequência obrigatórias','p'],['Acolhimento institucional','p'],['Colocação em família substituta','p'],['Advertência','s'],['Obrigação de reparar o dano','s'],['Prestação de serviços à comunidade','s'],['Liberdade assistida','s'],['Semiliberdade','s'],['Internação','s']].map(x=>({t:x[0],b:x[1]}))}
     ]
   },
   g:null, prev:null, _to:null, _iv:null, _iv2:null, ac:null,
@@ -3217,7 +3210,7 @@ const Jg = {
     let v=0; const el=document.getElementById('jg-xn'); clearInterval(Jg._iv2); Jg._iv2=setInterval(()=>{ v=Math.min(o.xp,v+Math.max(1,Math.round(o.xp/22))); if(el) el.textContent=v; if(v>=o.xp) clearInterval(Jg._iv2); },35);
     const es=document.querySelector('.jg-est'); if(es) Jg.burst(es,18); },
   /* ---------- MEMÓRIA ---------- */
-  memIni(s){ const pares=Jg.shuffle(s.pares.slice()).slice(0,6), cartas=[];
+  memIni(s){ const pares=Jg.rod(s.id,s.pares,6,p=>p[0]), cartas=[];
     pares.forEach((p,i)=>{ cartas.push({k:i,t:p[0],def:false}); cartas.push({k:i,t:p[1],def:true}); }); Jg.shuffle(cartas);
     Jg.g={tipo:'mem',s:s,pares:pares,cartas:cartas,aberta:[],feitas:0,tent:0,trava:false,t0:Date.now(),cb:0,mcb:0,antes:Jg.nivel()};
     Jg.tela('<div class="jg-hud"><div class="jg-pp" id="jg-pp" aria-hidden="true">'+pares.map(()=>'<i></i>').join('')+'</div><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-t">0 tentativas</span><span class="jg-chip" id="jg-tm">0:00</span></div>'+
@@ -3245,7 +3238,7 @@ const Jg = {
       rever:g.pares.map((p,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(p[0])+'</b><span>'+UI.esc(p[1])+'</span></li>').join('')}); },
 
   /* ---------- TRIAGEM ---------- */
-  triIni(s){ const bins=s.bins(), itens=Jg.shuffle(s.itens().slice()).slice(0,20), cols=bins.length>3?(window.innerWidth>=600?bins.length:2):bins.length;
+  triIni(s){ const bins=s.bins(), itens=Jg.rod(s.id,s.itens(),20,x=>x.t), cols=bins.length>3?(window.innerWidth>=600?bins.length:2):bins.length;
     Jg.g={tipo:'tri',s:s,bins:bins,fila:itens,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],dur:11000,p:0,pausa:true,last:null,raf:0,antes:Jg.nivel()};
     Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span></div>'+
       '<p class="jg-dica" id="jg-m" role="status" aria-live="polite">Toque na caixa certa'+(bins.length>1?' ou use as teclas 1 a '+bins.length:'')+'.</p>'+
@@ -3279,10 +3272,14 @@ const Jg = {
 /* ===== ORDEM CERTA: toque em dois itens para trocá-los; o que está no lugar fica travado ===== */
 Jg.NOME={mem:'Memória',tri:'Triagem',ord:'Ordem certa',ter:'Termo certo',qua:'Quebra-cabeça',for:'Forca do edital',cac:'Caça-palavras',duelo:'Duelo'};
 Jg.lista=function(t){ return t==='duelo'?Jg.dueSets():t==='cac'?Jg.cacSets():t==='ord'?Jg.ordSets():t==='ter'?Jg.terSets():t==='qua'?Jg.quaSets():t==='for'?Jg.forSets():Jg.SETS[t]; };
+/* rodízio: sorteia primeiro o que apareceu menos vezes, para o conteúdo não se repetir antes da hora */
+Jg.rod=function(id,itens,n,chave){ const j=Jg.est(); j.vis=j.vis||{}; const V=j.vis[id]=j.vis[id]||{};
+  const L=Jg.shuffle(itens.slice()).sort((a,b)=>(V[chave(a)]||0)-(V[chave(b)]||0)).slice(0,n);
+  L.forEach(x=>{ V[chave(x)]=(V[chave(x)]||0)+1; }); Store.save(); return Jg.shuffle(L); };
 Jg.INI=function(t,s){ return ({mem:Jg.memIni,tri:Jg.triIni,ord:Jg.ordIni,ter:Jg.terIni,qua:Jg.quaIni,for:Jg.forIni,cac:Jg.cacIni,duelo:Jg.dueIni})[t](s); };
 Jg.ORD=[
-  {id:'o-etapas',nome:'As seis etapas do estudo',desc:'A sequência do método do guia, da fonte à revisão.',nota:'Fonte: guia, seção 2 (as seis etapas).',a:'',itens:()=>Data.etapas.map(e=>({t:e[0],d:e[1]}))},
-  {id:'o-niveis',nome:'Níveis de domínio',desc:'Do mais simples ao mais exigente.',nota:'Fonte: guia, seção 9 (quatro níveis de domínio).',a:'',itens:()=>Data.niveis.map(e=>({t:e[0],d:e[1]}))},
+  {id:'o-socio',nome:'Medidas socioeducativas',desc:'Na ordem em que aparecem no art. 112 do ECA, da advertência à internação.',nota:'Fonte: ECA, art. 112, I a VI.',a:'esp-eca',itens:()=>['Advertência','Obrigação de reparar o dano','Prestação de serviços à comunidade','Liberdade assistida','Semiliberdade','Internação'].map((t,i)=>({t:t,d:'Inciso '+['I','II','III','IV','V','VI'][i]}))},
+  {id:'o-piaget',nome:'Estágios de Piaget',desc:'Do nascimento à adolescência.',nota:'Idades aproximadas.',a:'esp-desenvolvimento',itens:()=>[['Sensório-motor','0 a 2 anos'],['Pré-operatório','2 a 7 anos'],['Operatório concreto','7 a 11 anos'],['Operatório formal','a partir dos 11 ou 12 anos']].map(e=>({t:e[0],d:e[1]}))},
   {id:'o-marcos',nome:'Marcos legais, em ordem cronológica',desc:'Da Constituição à consolidação das normas de rede.',nota:'As datas de publicação não vêm do guia: confira cada uma no texto vigente, em Ferramentas › Normas.',a:'pol-marcos',
     itens:()=>[['Constituição Federal','05/10/1988'],['Lei 8.080/1990','19/09/1990'],['Lei 8.142/1990','28/12/1990'],['Lei 10.216/2001','06/04/2001'],['Portaria 336/2002','19/02/2002'],['Decreto 7.508/2011','28/06/2011'],['Portaria 3.088/2011','23/12/2011'],['Portaria de Consolidação GM/MS 3/2017','28/09/2017']].map(x=>({t:x[0],d:'',rev:x[1]}))}
 ];
@@ -3317,7 +3314,7 @@ Jg.ordNota=function(){ const s=Jg.ult, b=document.getElementById('jg-nota'); if(
   if(!Object.values(A).some(n=>n&&n.t===t)) Store.setp(['anotacoes','n'+Date.now().toString(36)],{t:t,a:s.a||'',tipo:'nota',d:D.iso(D.today())},true);
   b.disabled=true; b.textContent='Guardada em Ferramentas › Notas'; };
 /* ===== TERMO CERTO: uma definição, dois termos parecidos, 9 segundos ===== */
-Jg.TERA={'m-abord':'esp-abordagens','m-obra':'','m-norma':'pol-marcos'};
+Jg.TERA={'m-abord':'esp-abordagens','m-psico':'esp-psicopatologia','m-etica':'esp-etica','m-norma':'pol-marcos'};
 Jg.terSets=function(){ const L=Jg.SETS.mem.map(s=>({id:'q-'+s.id,nome:s.nome,desc:'Dois termos parecidos para cada definição. Base: '+s.nome.toLowerCase()+'.',nota:s.nota,a:Jg.TERA[s.id]||'',itens:()=>s.pares.map((p,k)=>({q:p[1],c:p[0],k:k,pool:s.pares.map(x=>x[0])}))}));
   try{ const F=Fc.todos().filter(c=>c.f&&c.v&&c.f.length<=140&&c.v.length<=70);
     if(F.length>=4) L.push({id:'q-fc',nome:'Meus flashcards',desc:'A frente do cartão, com o verso certo e um parecido. Os erros voltam para Revisar.',nota:'',a:'',fc:true,itens:()=>F.map((c,k)=>({q:c.f,c:c.v,k:k,fid:c.id,pool:F.filter(x=>x.id!==c.id).sort((a,b)=>(b.a===c.a)-(a.a===c.a)).map(x=>x.v)}))}); }catch(e){}
@@ -3326,7 +3323,7 @@ Jg.terSets=function(){ const L=Jg.SETS.mem.map(s=>({id:'q-'+s.id,nome:s.nome,des
 Jg.tileTer=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><rect x="70" y="14" width="180" height="40" rx="14" fill="#fff" opacity=".95"/><rect x="88" y="30" width="110" height="8" rx="4" fill="#140D3F" opacity=".7"/><g transform="rotate(-4 100 100)"><rect x="34" y="78" width="120" height="44" rx="14" fill="#D4F25A"/><path d="M52 100l8 8 14-16" fill="none" stroke="#140D3F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(4 220 100)"><rect x="166" y="78" width="120" height="44" rx="14" fill="#8C7BFF"/><rect x="184" y="96" width="70" height="8" rx="4" fill="#fff" opacity=".8"/></g></svg>';
   return '<section class="jt jt-ter"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Termo certo</h3><p>Uma definição aparece e você escolhe entre dois termos parecidos, com tempo curto. Seus flashcards curtos entram aqui, e há questões de provas anteriores por assunto.</p><ul>'+
     Jg.terSets().filter(s=>!s.banco).map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'+Jg.terBanco()+'</div></section>'; };
-Jg.terIni=function(s){ const fila=Jg.shuffle(s.itens().slice()).slice(0,10); Jg.g={tipo:'ter',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),rest:0,lock:false}; Jg.terPerg(); };
+Jg.terIni=function(s){ const fila=Jg.rod(s.id,s.itens(),10,x=>x.k||x.q); Jg.g={tipo:'ter',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),rest:0,lock:false}; Jg.terPerg(); };
 Jg.terPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; if(g.i>=g.fila.length) return Jg.terFim(); const it=g.fila[g.i], cand=it.pool.filter(x=>x!==it.c);
   if(!cand.length){ g.i++; return Jg.terPerg(); }
   const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.tot=g.rest=(g.s.banco?Math.min(60,Math.max(9,8+Math.ceil((it.q.length+it.c.length+d.length)/20))):9)*1000;
@@ -3363,11 +3360,11 @@ Jg.terBanco=function(){ const L=Jg.terSets().filter(s=>s.banco); if(!L.length) r
   return '<details class="jd-bq"><summary>Questões do banco, por assunto ('+L.length+' temas)</summary>'+Object.keys(g).map(k=>'<h4>'+UI.esc(Data.eixos[k].curto)+'</h4><ul>'+g[k].map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>').join('')+'</details>'; };
 /* ===== TRILHA: fases em sequência; concluir uma (qualquer nota) libera a próxima ===== */
 Jg.IC.lock='<rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>';
-Jg.fases=function(){ const ids=[['ord','o-etapas'],['ord','o-niveis'],['mem','m-abord'],['ter','q-m-abord'],['for','f-m-abord'],['tri','t-eixo'],['mem','m-obra'],['ter','q-m-obra'],['for','f-m-obra'],['tri','t-obra'],['mem','m-norma'],['ter','q-m-norma'],['for','f-m-norma'],['tri','t-norma'],['ord','o-marcos']], usado={}, out=[];
+Jg.fases=function(){ const ids=[['ord','o-socio'],['ord','o-piaget'],['mem','m-abord'],['ter','q-m-abord'],['for','f-m-abord'],['tri','t-raps'],['mem','m-psico'],['mem','m-etica'],['ter','q-m-psico'],['for','f-m-psico'],['tri','t-eca'],['mem','m-norma'],['ter','q-m-norma'],['for','f-m-norma'],['tri','t-interna'],['ord','o-marcos']], usado={}, out=[];
   ids.forEach(x=>{ const s=Jg.achar(x[0],x[1]); if(s){ usado[x[1]]=1; out.push({t:x[0],s:s}); } });
-  ['mem','tri'].forEach(t=>Jg.SETS[t].forEach(s=>{ if(!usado[s.id]&&/^[mt]-(abord|obra|norma|eixo)$/.test(s.id)) out.push({t:t,s:s}); }));
+  ['mem','tri'].forEach(t=>Jg.SETS[t].forEach(s=>{ if(!usado[s.id]&&/^[mt]-(abord|psico|etica|norma|raps|interna|eca)$/.test(s.id)) out.push({t:t,s:s}); }));
   const dk=Jg.achar('cac','c-m-abord'); if(dk) out.push({t:'cac',s:dk});
-  const dt=Jg.achar('tri','t-eixo'); if(dt) out.push({t:'duelo',s:Jg.dueSet('tri',dt,true)});
+  const dt=Jg.achar('tri','t-raps'); if(dt) out.push({t:'duelo',s:Jg.dueSet('tri',dt,true)});
   return out; };
 Jg.bonus=function(){ return Jg.ordSets().filter(s=>s.user).map(s=>({t:'ord',s:s})).concat(Jg.terSets().filter(s=>s.fc).map(s=>({t:'ter',s:s}))).concat(Jg.quaSets().map(s=>({t:'qua',s:s}))).concat(Jg.forSets().filter(s=>s.fc).map(s=>({t:'for',s:s}))).concat(Jg.cacSets().filter(s=>s.fc).map(s=>({t:'cac',s:s}))).concat(Jg.dueSets().filter(s=>s.user&&!s.fixo).map(s=>({t:'duelo',s:s}))); };
 Jg.trilhaTela=function(){ const E=Jg.est().est||{}, F=Jg.fases(), B=Jg.bonus(), feitas=F.filter(f=>E[f.s.id]).length, prox=F.findIndex(f=>!E[f.s.id]);
@@ -3386,7 +3383,7 @@ Jg.tileQua=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio
   return '<section class="jt jt-qua"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Quebra-cabeça de quadro</h3><p>Trechos tirados dos seus quadros comparativos voltam para a célula certa: toque no trecho e depois na lacuna.</p>'+
     (L.length?'<ul>'+L.map(s=>'<li><button type="button" class="jp" data-jg="abrir:qua:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('qua',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>':
       '<ul><li><button type="button" class="jp" data-jg="irq"><span class="jp-t"><b>Preencha um quadro primeiro</b><small>Com pelo menos 4 células escritas em Ferramentas › Quadros, ele aparece aqui.</small></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li></ul>')+'</div></section>'; };
-Jg.quaIni=function(s){ const vis={}, pool=Jg.shuffle(s.itens().slice()).filter(c=>vis[c.t]?false:(vis[c.t]=1)).slice(0,6);
+Jg.quaIni=function(s){ const vis={}, pool=Jg.rod(s.id,s.itens().filter(c=>vis[c.t]?false:(vis[c.t]=1)),6,c=>c.key);
   Jg.g={tipo:'qua',s:s,slots:pool.map(c=>({lab:c.lab,t:c.t,key:c.key,put:-1,ok:false,mal:false,errou:false})),bank:Jg.shuffle(pool.map(c=>({t:c.t,used:false}))),sel:-1,erros:0,antes:Jg.nivel()};
   Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-t">0 erros</span></div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Toque num trecho e depois na lacuna onde ele vai.</p><ol class="jg-ord" id="jg-ord"></ol><h3 class="jg-st">Trechos para colocar</h3><ul class="jg-ord" id="jg-bank"></ul><div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="qc">Conferir</button></div>');
   Jg.quaPinta(); };
@@ -3419,7 +3416,7 @@ Jg.forSets=function(){ const L=Jg.SETS.mem.map(s=>{ const it=[]; s.pares.forEach
 Jg.tileFor=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M40 120h38M59 120V30h60v16" opacity=".9"/></g><circle cx="119" cy="58" r="11" fill="none" stroke="#FF9BD2" stroke-width="5"/><g><rect x="160" y="100" width="26" height="6" rx="3" fill="#fff"/><rect x="194" y="100" width="26" height="6" rx="3" fill="#fff"/><rect x="228" y="100" width="26" height="6" rx="3" fill="#fff"/><rect x="262" y="100" width="26" height="6" rx="3" fill="#fff"/><text x="207" y="92" font-size="28" font-weight="800" text-anchor="middle" fill="#D4F25A" font-family="Inter,sans-serif">E</text></g></svg>', L=Jg.forSets();
   return '<section class="jt jt-for"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Forca do edital</h3><p>Uma dica aparece e você descobre o termo escolhendo letras. Seis erros encerram a palavra. Seus flashcards curtos também entram.</p><ul>'+
     L.map(s=>'<li><button type="button" class="jp" data-jg="abrir:for:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('for',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul></div></section>'; };
-Jg.forIni=function(s){ const fila=Jg.shuffle(s.itens().slice()).slice(0,5); Jg.g={tipo:'for',s:s,fila:fila,i:0,ac:0,xp:0,et:0,err:[],antes:Jg.nivel(),w:null}; Jg.forPerg(); };
+Jg.forIni=function(s){ const fila=Jg.rod(s.id,s.itens(),5,x=>x.k||x.t); Jg.g={tipo:'for',s:s,fila:fila,i:0,ac:0,xp:0,et:0,err:[],antes:Jg.nivel(),w:null}; Jg.forPerg(); };
 Jg.forPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='for') return; if(g.i>=g.fila.length) return Jg.forFim(); const it=g.fila[g.i]; g.w={it:it,ns:Jg.forNorm(it.t),u:{},erros:0,fim:false};
   const tec='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>'<button type="button" class="jg-k" id="jg-k'+l+'" data-jg="l:'+l+'">'+l+'</button>').join('');
   Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">Palavra '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-e">Erros 0 de 6</span></div><div class="jg-q"><small>Dica</small>'+UI.esc(it.h)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Escolha uma letra.</p><div class="jg-pal" id="jg-pal" role="img"></div><div class="jg-kb">'+tec+'</div>');
@@ -3516,7 +3513,7 @@ Jg.dueVt=function(men,v){ return men?D.plural(v,'erro','erros'):D.plural(v,'acer
 Jg.dueTempo=function(s){ s=Math.round(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
 Jg.dueSet=function(t,b,fixo){ return {id:'du-'+t+'-'+b.id,nome:b.nome,desc:'Enfrente o seu recorde em '+Jg.NOME[t]+'.',nota:b.nota||'',t:t,base:b,user:!!(b.user||b.fc||b.qid),fixo:!!fixo}; };
 Jg.dueSets=function(){ const j=Jg.est(), rit=j.rit||{}, L=[];
-  Jg.DUE_TIPOS.forEach(t=>{ (Jg.lista(t)||[]).forEach(b=>{ const fx=t==='tri'&&b.id==='t-eixo'; if(j.rec[b.id]||fx) L.push(Jg.dueSet(t,b,fx)); }); });
+  Jg.DUE_TIPOS.forEach(t=>{ (Jg.lista(t)||[]).forEach(b=>{ const fx=t==='tri'&&b.id==='t-raps'; if(j.rec[b.id]||fx) L.push(Jg.dueSet(t,b,fx)); }); });
   return L.sort((a,b)=>((rit[b.base.id]||{}).em||0)-((rit[a.base.id]||{}).em||0)); };
 Jg.dueTxt=function(id){ const j=Jg.est(), r=j.rec[id.slice(7)], p=((j.duelo||{}).por||{})[id], U={ven:'vitória',emp:'empate',der:'derrota',ini:'primeiro recorde'};
   return (r?'Recorde a vencer: '+Jg.dueVt(r.menor,r.v):'Sem recorde: esta partida será o primeiro')+(p&&U[p.u]?' · último duelo: '+U[p.u]:''); };
@@ -3645,11 +3642,8 @@ Jg._lista1=Jg.lista; Jg.lista=function(t){ return t==='qso'?Jg.qsoSets():Jg._lis
 Jg._INI1=Jg.INI; Jg.INI=function(t,s){ return t==='qso'?Jg.qsoIni(s):Jg._INI1(t,s); };
 Jg.QSO_ORD=[6,2,3,4,1,0,5]; /* campos do quadro, do mais difícil (limites e críticas) ao mais fácil (conceitos-chave) */
 Jg.qsoComPool=function(L){ const nomes=L.map(x=>x.r); return L.map(x=>({r:x.r,cl:x.cl,pool:nomes.filter(n=>n!==x.r)})); };
-Jg.qsoAut=function(){ const M=Jg.SETS.mem, ab=M.find(s=>s.id==='m-abord'), ob=M.find(s=>s.id==='m-obra'); if(!ab||!ob) return [];
-  const fam=(a,b)=>a===b||a.indexOf(b)>=0||b.indexOf(a)>=0, mp=[];
-  ob.pares.forEach(p=>mp.push({a:p[0],o:p[1]}));
-  ab.pares.forEach(p=>{ const x=mp.find(y=>fam(y.a,p[0])); if(x) x.b=p[1]; else mp.push({a:p[0],b:p[1]}); });
-  return Jg.qsoComPool(mp.map(x=>{ const cl=[]; if(x.o) cl.push('Obra sugerida no guia: "'+x.o+'".'); if(x.b) cl.push('Abordagem ligada a mim: '+x.b+'.'); cl.push('Meu nome começa com "'+x.a[0]+'".'); return {r:x.a,cl:cl}; })).filter(x=>x.cl.length>=2); };
+Jg.qsoAut=function(){ const m=Jg.SETS.mem.find(x=>x.id==='m-psico'); if(!m) return [];
+  return Jg.qsoComPool(m.pares.map(p=>({r:p[0],cl:['Sou um termo da psicopatologia.','Minha definição: '+p[1]+'.','Começo com "'+p[0][0]+'".']}))); };
 Jg.qsoNor=function(){ const n=Jg.SETS.mem.find(s=>s.id==='m-norma'); if(!n) return [];
   return Jg.qsoComPool(n.pares.map(p=>{ const t=p[0], tp=t.split(/[ ,]/)[0], an=(t.match(/(?:19|20)\d\d/g)||[]).pop(), nu=tp==='Constituição'?'':(t.match(/\d[\d.]*(?:\/\d{4})?/)||[''])[0];
     return {r:t,cl:['Eu regulo: '+p[1]+'.','Sou do tipo "'+tp+'"'+(an?', de '+an:'')+'.',nu?'Meu número é '+nu+'.':'Meu nome começa com "'+t[0]+'".']}; })); };
@@ -3660,10 +3654,10 @@ Jg.qsoQuad=function(){ const out=[]; try{ Object.entries(Store.data.quadros||{})
     if(it.length>=4) out.push({id:'qs-'+qid,nome:q.nome||'Meu quadro',desc:D.plural(it.length,'abordagem','abordagens')+' com pistas tiradas do seu quadro.',nota:'Vem do seu quadro. Para mudar o conteúdo, edite em Ferramentas › Quadros.',itens:()=>Jg.qsoComPool(it)}); }); }catch(e){}
   return out; };
 Jg.qsoSets=function(){ const A=Jg.qsoAut(), N=Jg.qsoNor(), L=[];
-  if(A.length>=4) L.push({id:'qs-aut',nome:'Autores',desc:'Obra e abordagem: adivinhe o autor.',nota:'Fonte: guia, seção 15. As obras são sugestões de estudo, não bibliografia oficial da banca.',itens:()=>A});
+  if(A.length>=4) L.push({id:'qs-aut',nome:'Psicopatologia',desc:'Pistas sobre uma alteração: adivinhe o termo.',nota:'Confira as definições em Dalgalarrondo.',itens:()=>A});
   if(N.length>=4) L.push({id:'qs-nor',nome:'Normas',desc:'O que a norma regula, tipo e ano: adivinhe qual é.',nota:'Confira o texto vigente de cada norma em Ferramentas › Normas.',itens:()=>N});
   Jg.qsoQuad().forEach(x=>L.push(x));
-  if(L.length>1) L.unshift({id:'qs-mix',nome:'Mistura',desc:'Autores, normas e abordagens dos seus quadros, em rodízio.',nota:'',mix:true,itens:()=>[]});
+  if(L.length>1) L.unshift({id:'qs-mix',nome:'Mistura',desc:'Psicopatologia, normas e abordagens dos seus quadros, em rodízio.',nota:'',mix:true,itens:()=>[]});
   return L; };
 Jg.tileQso=function(){ const L=Jg.qsoSets(); if(!L.length) return ''; const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><circle cx="160" cy="62" r="30" fill="#fff" opacity=".95"/><path d="M100 128c4-30 26-44 60-44s56 14 60 44z" fill="#fff" opacity=".95"/><text x="160" y="76" text-anchor="middle" font-size="40" font-weight="900" fill="#140D3F">?</text><rect x="40" y="36" width="52" height="10" rx="5" fill="#D4F25A"/><rect x="40" y="56" width="38" height="10" rx="5" fill="#fff" opacity=".6"/><rect x="40" y="76" width="24" height="10" rx="5" fill="#fff" opacity=".35"/></svg>';
   return '<section class="jt jt-qso"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Quem sou eu</h3><p>As pistas aparecem uma a uma, da mais difícil para a mais fácil. Acerte o autor, a norma ou a abordagem antes de todas aparecerem: quanto antes, mais XP.</p><ul>'+
@@ -3753,6 +3747,17 @@ Jg.catalogo=function(){ const f=Jg.est().fav||{}, H={mem:()=>Jg.tile('mem'),tri:
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-jg]'); if(el) Jg.act(el.dataset.jg); });
 document.addEventListener('keydown',e=>{ if(!document.getElementById('jogo')) return; if(e.key==='Escape'){ Jg.fecha(); return; }
   if(Jg.g&&Jg.g.tipo==='tri'&&/^[1-9]$/.test(e.key)) Jg.triEscolhe(+e.key-1); });
+/* ===== ERROS DOS JOGOS entram na revisão: questão do banco vai ao caderno de erros; o resto vira flashcard ===== */
+Jg.cartaoErro=function(id,f,v,a){ const fl=Store.data.flashcards=Store.data.flashcards||{}, c=fl[id]; if(c){ c.feita=''; Fc.responder(c,'errei'); } else Fc.cria(id,f,v,a||''); };
+Jg.revisaErros=function(g){ let ne=0, nc=0; const hoje=D.iso(D.today()), Q=Store.data.questoes||{};
+  g.err.forEach(x=>{ const q=x.k&&Q[x.k];
+    if(q){ if(Err.auto({id:'jg_'+x.k+'_'+hoje,fonte:'jogo',origem:Qz.origem(q)||'Questão autoral',a:q.a,eixo:Qz.eixo(q),gab:q.g,qid:x.k,snap:Qz.snap(q)})) ne++; return; }
+    if(g.tipo==='qso'){ Jg.cartaoErro('jq_qso_'+x.r,x.cl.join(' '),x.r,''); nc++; }
+    else if(g.tipo==='tri'){ const b=g.bins.find(z=>z.id===x.b); if(b){ Jg.cartaoErro('jg_'+g.s.id+'_'+x.t,'Onde se encaixa: '+x.t+'?',b.t,''); nc++; } } });
+  Store.save(); const t=[]; if(ne) t.push(D.plural(ne,'erro novo no caderno','erros novos no caderno')); if(nc) t.push(D.plural(nc,'flashcard para revisar','flashcards para revisar'));
+  const el=document.querySelector('.jg-fim'); if(el&&t.length) el.insertAdjacentHTML('afterbegin','<p class="jg-nota">Salvo na sua revisão: '+t.join(' e ')+'.</p>'); };
+['desFim','terFim','qsoFim','triFim'].forEach(n=>{ const F=Jg[n]; Jg[n]=function(){ const g=Jg.g; F.apply(Jg,arguments);
+  if(g&&!Jg.g&&g.err&&g.err.length&&!(g.tipo==='ter'&&g.s.fc)){ try{ Jg.revisaErros(g); }catch(e){ console.error(e); } } }; });
 Screens.jogos={
   inicio(){ return {body:Jg.hero()+Jg.painel()+'<h3 class="jg-sec">Todos os jogos</h3><div class="jt-grade">'+Jg.catalogo()+'</div>'}; },
   trilha(){ return Jg.trilhaTela(); },
