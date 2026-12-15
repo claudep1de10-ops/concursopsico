@@ -2365,7 +2365,7 @@ const Auto={ SK:'estudo:v1:snap',
     Store.save(); },
   fc(id){ const e=Store.data.erros&&Store.data.erros[id]; if(!e||!e.corrigir||!e.a||!findAssunto(e.a)||(e.noauto&&e.noauto.fc)) return;
     const fid='fe_'+id, q=e.qid&&(Store.data.questoes||{})[e.qid], nome=findAssunto(e.a).a[1], fl=Store.data.flashcards=Store.data.flashcards||{}, old=fl[fid];
-    const f='Erro em “'+nome+'”'+(q?': '+(q.e.length>280?q.e.slice(0,280).trim()+'…':q.e):' ('+(e.origem||'sem origem')+'). Como evitar?'), v=(q&&q.g?'Gabarito: '+q.g+'. ':'')+e.corrigir;
+    const T=Err.fcTexto(e), f=T.f, v=T.v;
     if(old){ if(old.v!==e.fcv||(old.f===f&&old.v===v)) return; Auto.log({k:'fc:'+fid,tipo:'fc',txt:'Flashcard do seu erro em “'+nome+'” criado',und:{eid:id,fid:fid,antes:{f:old.f,v:old.v}}}); }
     else Auto.log({k:'fc:'+fid,tipo:'fc',txt:'Flashcard criado a partir do seu erro em “'+nome+'”',und:{eid:id,fid:fid,novo:true}});
     Fc.cria(fid,f,v,e.a); e.fcv=v; Store.save(); },
@@ -2496,6 +2496,14 @@ Object.assign(Err,{
     const fix=e.corrigir||(cl?cl[2]:'');
     return {nome:nome,enun:enun,gab:gab,J:J,fix:fix,orig:Err.orig(e),tipo:cl?cl[0]:''}; },
   fcDe(id){ return (Store.data.flashcards||{})['fe_'+id]; },
+  /* flashcard pronto: frente com a questão completa (texto-base, enunciado e alternativas); verso com o gabarito escrito por extenso, o porquê e o que corrigir */
+  fcTexto(e){ const b=Err.base(e), z=Err.snapDe(e), nome=b.nome||'sem assunto';
+    if(!(z&&z.e)){ return {f:'Erro em “'+nome+'”'+(b.orig?' ('+b.orig+')':'')+'. Como evitar?', v:((b.gab?'Gabarito: '+b.gab+'. ':'')+(b.fix?b.fix+' ':'')+(b.J?'Por quê: '+b.J:'')).trim()}; }
+    let t=null; try{ const B=window.BANCO_QUESTOES; t=z.tb&&B&&B.textos&&B.textos[z.tb]; }catch(x){}
+    const alt=(z.alt||[]).map((a,i)=>Qz.L[i]+') '+a).join('\n'), i=Qz.L.indexOf(b.gab), certa=z.alt&&i>=0?z.alt[i]:'';
+    const f='Erro em “'+nome+'”'+(z.cod?' ('+z.cod+')':'')+'\n\n'+(t?'Texto-base'+(t.titulo?' · '+t.titulo:'')+'\n'+(t.txt||'(a figura está na questão, em Revisar › Erros)')+'\n\n':'')+z.e+(alt?'\n\n'+alt:'');
+    const v=(b.gab?'Gabarito: '+b.gab+')'+(certa?' '+certa:''):'')+(b.J?'\n\nPor quê: '+b.J:'')+(b.fix?'\n\nPara não errar de novo: '+b.fix:'');
+    return {f:f,v:v.trim()}; },
   notasDe(id){ return Object.entries(Store.data.anotacoes||{}).filter(([k,n])=>n&&n.eid===id).map(([k,n])=>Object.assign({id:k},n)); },
   marcas(e){ let h=''; if(Err.fcDe(e.id)) h+=UI.tag('ok','Flashcard')+' '; const n=Err.notasDe(e.id); if(n.length) h+=UI.tag('ok',n.some(x=>x.tipo==='duvida')&&!n.some(x=>x.tipo!=='duvida')?'Dúvida':'Anotação')+' '; if(e.vd) h+=UI.tag('warn','Ver depois')+' '; return h; },
   vira(arg){ const p=String(arg).indexOf(':'), op=String(arg).slice(0,p), id=String(arg).slice(p+1), e=Store.getp(['erros',id]); if(!e) return UI.toast('Esse erro não existe mais.');
@@ -2510,8 +2518,8 @@ Object.assign(Err,{
         li('estudar','Estudar o assunto','Abre o assunto no Edital para reler e marcar como estudado.','')+
         li('ficha','Levar para a ficha do assunto','Acrescenta o erro e o corretivo em “Erros e motivo do erro”.','')+
         '</ul><div class="row-btns">'+UI.btn({label:'Fechar',act:'close'})+'</div>'}); }
-    if(op==='fc'){ const c=Err.fcDe(id), a=c?c.a:e.a, fr=c?c.f:(b.enun?'Erro em “'+(b.nome||'sem assunto')+'”: '+b.enun:'Erro em “'+(b.nome||'sem assunto')+'”'+(b.orig?' ('+b.orig+')':'')+'. Como evitar?'),
-        ve=c?c.v:((b.gab?'Gabarito: '+b.gab+'. ':'')+(b.fix?b.fix+' ':'')+(b.J?'Justificativa: '+b.J:'')).trim();
+    if(op==='fc'){ const c=Err.fcDe(id), a=c?c.a:e.a, T0=Err.fcTexto(e), fr=c?c.f:T0.f,
+        ve=c?c.v:T0.v;
       return UI.sheet({title:c?'Editar flashcard deste erro':'Flashcard a partir do erro',body:UI.field('Frente','<textarea id="ef-f">'+UI.esc(fr)+'</textarea>')+UI.field('Verso','<textarea id="ef-v" placeholder="O que você precisa lembrar para não errar de novo">'+UI.esc(ve)+'</textarea>')+UI.field('Assunto','<select id="ef-a">'+Err.opcoes(a)+'</select>')+
         '<div class="row-btns">'+UI.btn({label:'Voltar',act:'erro-vira',arg:'menu:'+id})+UI.btn({label:'Salvar flashcard',style:'primary',act:'erro-vira',arg:'fc-ok:'+id})+'</div>'}); }
     if(op==='fc-ok'){ const fr=document.getElementById('ef-f'), ve=document.getElementById('ef-v'), as=document.getElementById('ef-a'); if(!fr||!ve) return;
@@ -3453,7 +3461,7 @@ Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval
     rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.q)+'</b><span>'+UI.esc(x.c)+'</span></li>').join(''),
     extra:(!g.s.fc&&!g.s.txt&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-cartao" data-jg="cartao">Criar flashcards com o que errei</button>':''}); };
 Jg.terCartoes=function(){ const u=Jg.ultT, b=document.getElementById('jg-cartao'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
-  u.err.forEach(x=>Fc.cria('jg_'+u.s.id+'_'+x.k,x.q,x.c,u.s.a||'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
+  u.err.forEach(x=>{ const qb=x.k&&(Store.data.questoes||{})[x.k], i=qb?Qz.L.indexOf(qb.g):-1, J=qb&&qb.j; Fc.cria('jg_'+u.s.id+'_'+x.k,x.q,(qb&&i>=0?'Gabarito: '+qb.g+') ':'')+x.c+(J?'\n\nPor quê: '+J:''),u.s.a||''); }); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
 /* temas prontos do banco de questões: cada assunto vira um tema da Escolha certa (a pergunta e duas opções: a certa e uma errada da própria questão) */
 Jg.terBancoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array.isArray(B.questoes)||!Data.eixos) return out; const por={},
     dep=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i,
