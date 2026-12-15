@@ -337,6 +337,16 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pri);box-sh
 .bcard .bt{display:flex;gap:12px;align-items:center}
 .bcard .sub{margin:0;font-size:14px}
 .bcard .btn{align-self:flex-start;margin-top:auto}
+.tmw{position:fixed;right:12px;bottom:calc(var(--nav-h) + var(--sab) + 84px);z-index:45;width:168px;background:var(--ink);color:#fff;border-radius:20px;padding:6px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.28);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.tmw-h{display:flex;justify-content:center;padding:2px 0 6px}.tmw-h i{width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
+.tmw-l{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmw-t{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--acc)}
+.tmw-s{font-size:12px;opacity:.75;margin-bottom:8px}
+.tmw-b{display:flex;gap:6px}
+.tmw-k{flex:1;min-height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tmw-k svg{width:20px;height:20px}
+.tmw-x{flex:0 0 auto;min-width:40px;padding:0 10px;font-size:20px}
+.tmw.done .tmw-t{color:#9be7a8}
 .tmsheet .timer{font-size:72px}
 .tmsheet.done .timer{color:var(--ok);animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
@@ -1941,7 +1951,7 @@ semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
         if(i===5&&!tm.rot) txt+='<div class="note">Estudo de fonte dividido em 55 min de cada.</div>';
         const mot=pd&&pd.motivo?'<div class="note">Motivo: '+UI.esc(pd.motivo)+'</div>':'';
         const acao=pd?UI.btn({label:'Resolvi',act:'resolvi',arg:n+'|'+i,cls:'sm'}):UI.btn({label:'Perdi um dia',act:'perdi',arg:n+'|'+i,cls:'sm'});
-        return '<li'+(ehHoje?' class="dia-hoje"':'')+'><div class="li" style="align-items:flex-start">'+UI.cbx('d'+n+'-'+i,'Marcar '+nome,S.checks['d'+n+'-'+i])+'<div class="grow"><div class="t">'+nome+' · '+D.dm(t)+' '+tags+'</div>'+txt+mot+'</div>'+UI.btn({label:'Abrir o dia',act:'open-dia',arg:n+'|'+i,cls:'sm'})+acao+'</div></li>'; }).join('');
+        return '<li'+(ehHoje?' class="dia-hoje"':'')+'><div class="li" style="align-items:flex-start">'+UI.cbx('d'+n+'-'+i,'Marcar '+nome,S.checks['d'+n+'-'+i])+'<div class="grow"><div class="t">'+nome+' · '+D.dm(t)+' '+tags+'</div>'+txt+mot+'<div class="row-btns" style="margin-top:8px">'+UI.btn({label:'Abrir o dia',act:'open-dia',arg:n+'|'+i,cls:'sm'})+acao+'</div></div></div></li>'; }).join('');
       det=head+UI.card({id:'r-dias-'+n,title:'Os 6 dias',body:'<ul class="list">'+dias+'</ul>'})+
         UI.card({id:'r-ent-'+n,title:'Entrega da semana',body:'<p>'+UI.esc(w.entrega.join(' '))+'</p>'+UI.ck('ent'+n,'Entrega feita','Marque quando o quadro ou mapa estiver pronto.')+UI.field('Onde guardei a entrega (opcional)',UI.ta('','semanas.'+n+'.entregaObs'))})+
         UI.card({id:'r-intro-'+n,title:'Como ler o roteiro',collapsed:true,body:'<p class="note">'+UI.esc(Data.roteiro.intro)+'</p>'}); }
@@ -2877,14 +2887,28 @@ const App = {
   tmTick(){ const T=App.tm; if(!T) return; if(T.total&&!T.done&&App.tmEl()>=T.total) App.tmEnd(); const el=document.getElementById('tmv'); if(el) el.textContent=App.tmTxt(); },
   tmEnd(){ const T=App.tm; T.done=true; T.run=false; clearInterval(T.iv); App.beep(); if(T.kind==='bloco'){ S.checks['blk'+T.i]=true; UI.toast('Bloco concluído'); } App.tmDraw(false); App.render(true); },
   tmPause(){ const T=App.tm; if(!T||T.done) return; if(T.run){ T.acc+=(Date.now()-T.since)/1000; T.run=false; } else { T.since=Date.now(); T.run=true; } App.tmDraw(false); },
-  tmStop(){ const T=App.tm; if(T){ clearInterval(T.iv); try{ if(T.ac&&T.ac.close) T.ac.close(); }catch(e){} } App.tm=null; },
+  tmStop(){ const T=App.tm; if(T){ clearInterval(T.iv); try{ if(T.ac&&T.ac.close) T.ac.close(); }catch(e){} } App.tm=null; const W=document.getElementById('tmw'); if(W) W.remove(); },
   /* aviso sonoro curto e suave, só se os sons estiverem ligados */
   beep(){ if(Store.data.config.sons===false) return; try{ const T=App.tm, a=T&&T.ac; if(!a) return; [0,.3,.6].forEach(d=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; g.gain.value=.12; o.connect(g); g.connect(a.destination); o.start(a.currentTime+d); o.stop(a.currentTime+d+.16); }); }catch(e){} },
-  tmDraw(first){ const T=App.tm; if(!T){ UI.close(); return; } if(S.foco) return Foco.draw(T);
-    const msg=T.done?(T.kind==='bloco'?'Bloco concluído e somado às horas de hoje.':'Tempo esgotado.'):(T.run?'Em andamento.':'Em pausa.');
-    document.getElementById('layer').innerHTML='<div class="ov"><div class="sheet tmsheet'+(T.done?' done':'')+'" role="dialog" aria-modal="true" aria-label="Cronômetro"'+(first?'':' style="animation:none"')+'><div class="grab"></div><h2>'+UI.esc(T.label)+'</h2>'+
-      '<div class="timer" id="tmv">'+App.tmTxt()+'</div><p class="sub" style="text-align:center" role="status">'+msg+'</p><div class="row-btns">'+
-      (T.done?UI.btn({label:'Fechar cronômetro',style:'primary',act:'tm-close'}):UI.btn({label:T.run?'Pausar':'Continuar',icon:T.run?'pause':'play',style:'primary',act:'tm-pause'})+UI.btn({label:'Modo foco',icon:'target',act:'foco'})+UI.btn({label:'Encerrar',act:'tm-close'}))+'</div></div></div>'; },
+  tmDraw(first){ const T=App.tm, W=document.getElementById('tmw'); if(!T){ if(W) W.remove(); return; }
+    if(S.foco){ if(W) W.remove(); return Foco.draw(T); }
+    const L=document.getElementById('layer'); if(L&&L.querySelector('.foco')) UI.close();
+    const msg=T.done?(T.kind==='bloco'?'Bloco concluído':'Tempo esgotado'):(T.run?'Em andamento':'Em pausa');
+    const w=W||App.tmMk();
+    w.className='tmw'+(T.done?' done':'');
+    w.innerHTML='<div class="tmw-h" aria-hidden="true"><i></i></div><div class="tmw-l">'+UI.esc(T.label)+'</div><div class="tmw-t" id="tmv">'+App.tmTxt()+'</div><div class="tmw-s" role="status">'+msg+'</div><div class="tmw-b">'+
+      (T.done?'':'<button type="button" class="tmw-k" data-act="tm-pause" aria-label="'+(T.run?'Pausar':'Continuar')+'">'+UI.ic(T.run?'pause':'play')+'</button><button type="button" class="tmw-k" data-act="foco" aria-label="Modo foco">'+UI.ic('target')+'</button>')+
+      '<button type="button" class="tmw-k tmw-x" data-act="tm-close" aria-label="'+(T.done?'Fechar cronômetro':'Encerrar cronômetro')+'">'+(T.done?'Fechar':'×')+'</button></div>'; },
+  /* cria o cronômetro flutuante: pode ser arrastado pela tela */
+  tmMk(){ const w=document.createElement('div'); w.id='tmw'; w.setAttribute('role','region'); w.setAttribute('aria-label','Cronômetro');
+    let pos=null; try{ pos=JSON.parse(localStorage.getItem('estudo:tmpos')); }catch(e){}
+    if(pos&&typeof pos.x==='number'&&typeof pos.y==='number'){ w.style.left=Math.max(0,Math.min(pos.x,innerWidth-150))+'px'; w.style.top=Math.max(0,Math.min(pos.y,innerHeight-110))+'px'; }
+    let d=null;
+    w.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; const r=w.getBoundingClientRect(); d={dx:e.clientX-r.left,dy:e.clientY-r.top}; try{ w.setPointerCapture(e.pointerId); }catch(x){} });
+    w.addEventListener('pointermove',e=>{ if(!d) return; const x=Math.max(0,Math.min(e.clientX-d.dx,innerWidth-w.offsetWidth)), y=Math.max(0,Math.min(e.clientY-d.dy,innerHeight-w.offsetHeight)); w.style.left=x+'px'; w.style.top=y+'px'; w.style.right='auto'; w.style.bottom='auto'; });
+    const fim=()=>{ if(!d) return; d=null; try{ const r=w.getBoundingClientRect(); localStorage.setItem('estudo:tmpos',JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)})); }catch(e){} };
+    w.addEventListener('pointerup',fim); w.addEventListener('pointercancel',fim);
+    document.body.appendChild(w); return w; },
   /* painel à direita (iPad deitado): resumo que acompanha todas as abas */
   rail(){ const t=D.today(), dias=D.diff(t,D.mk(D.parse(Store.data.config.dataProva)||[2027,2,21])), h=new Date().getHours(), nome=(Store.data.config.nome||'').trim();
     const sau=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite', dn=['Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -2920,7 +2944,7 @@ const App = {
       case 'retif': { const r=Store.data.retificacao; r.conferida=!r.conferida; if(r.conferida&&!r.data){ const n=new Date(); r.data=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); } Store.save(); App.render(true); UI.toast(r.conferida?'Retificação conferida':'Conferência desmarcada'); break; }
       case 'timer': { const [k,i]=arg.split('|'); App.tmStart(k,+i); break; }
       case 'tm-pause': App.tmPause(); break;
-      case 'tm-close': S.foco=false; Foco.solta(); App.tmStop(); UI.close(); break;
+      case 'tm-close': S.foco=false; Foco.solta(); App.tmStop(); if(document.querySelector('#layer .foco')) UI.close(); break;
       case 'concluir-ok': Store.setp(['dias',D.iso(D.today()),'concluido'],true); UI.close(); UI.toast('Dia concluído e salvo'); App.render(true); break;
       case 'datareal': Store.setp(['config','dataTeste'],'',true); UI.toast('Voltou à data real'); App.render(true); break;
       case 'estudei': { const r=Rev.marcar(arg); UI.toast(r.novos?'Marcado. '+D.plural(r.novos,'revisão criada','revisões criadas'):'Já marcado hoje'); App.render(true); break; }
