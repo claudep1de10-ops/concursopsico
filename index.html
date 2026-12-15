@@ -1474,7 +1474,7 @@ const Store = {
   KEY:'estudo:v1', VERSAO:1, ok:true, data:null, aviso:'', lastSave:0, _t:null,
   /* objeto base: todas as chaves do modelo de dados (seção 5 do pedido), vazias */
   blank(){ return {versao:1, config:{nome:'',dataProva:'2027-02-21',sons:true,tourVisto:false,dataTeste:''}, retificacao:{conferida:false,data:'',obs:''},
-    dias:{},semanas:{},dominio:{},etapas:{},revisoes:{},fichas:{},quadros:{},erros:{},flashcards:{},questoes:{},simulados:{},anotacoes:{},checklists:{},links:{},meus:{},backup:{ultimo:''},jogos:{xp:0,n:0,dias:{},rec:{}},auto:{log:[]}}; },
+    dias:{},semanas:{},dominio:{},etapas:{},revisoes:{},fichas:{},quadros:{},erros:{},flashcards:{},questoes:{},simulados:{},anotacoes:{},checklists:{},links:{},abertos:{},meus:{},backup:{ultimo:''},jogos:{xp:0,n:0,dias:{},rec:{}},auto:{log:[]}}; },
   /* migração: cada passo leva a versão N para N+1. Hoje só existe a versão 1. */
   MIG:{ 0:function(d){ return d; } },
   migrate(d){ const b=this.blank(); if(!d||typeof d!=='object'||Array.isArray(d)) return b;
@@ -2126,7 +2126,7 @@ const Cad={
     if(b.t==='titulo') return Cad.inp(p+'x',b.x,'Título');
     if(b.t==='texto') return UI.ta('Escreva aqui',p+'x');
     if(b.t==='destaque') return '<div>'+Cad.K.map((k,n)=>Cad.bt(k,'k:'+a+':'+n,b.k===n?'on':'')).join('')+'</div><div class="hl h'+b.k+'">'+UI.ta('Escreva aqui',p+'x')+'</div>';
-    if(b.t==='fonte') return Cad.inp(p+'x',b.x,'Título da fonte')+Cad.inp(p+'url',b.url,'Link (https://…)')+(/^https?:\/\//.test(b.url||'')?'<a class="lnk" target="_blank" rel="noopener" href="'+UI.esc(b.url)+'">Abrir link</a> '+UI.tag('warn','não testado'):'');
+    if(b.t==='fonte') return Cad.inp(p+'x',b.x,'Título da fonte')+Cad.inp(p+'url',b.url,'Link (https://…)')+(/^https?:\/\//.test(b.url||'')?'<a class="lnk" target="_blank" rel="noopener" href="'+UI.esc(b.url)+'">Abrir link</a> '+Bib.tagUrl(b.url):'');
     if(b.t==='lista') return b.itens.map((it,n)=>'<div class="lin">'+Cad.bt(it.ok?'✓':'','ok:'+a+':'+n,'chk'+(it.ok?' on':''))+Cad.inp(p+'itens.'+n+'.x',it.x,'Item')+Cad.bt('×','tira:'+a+':'+n)+'</div>').join('')+Cad.bt('+ Item','item:'+a);
     if(b.t==='quadro') return '<div class="tb"><table>'+b.cel.map((r,y)=>'<tr>'+r.map((v,x)=>'<td>'+Cad.inp(p+'cel.'+y+'.'+x,v,'Célula')+'</td>').join('')+'</tr>').join('')+'</table></div>'+[['+ Linha','l+'],['− Linha','l-'],['+ Coluna','c+'],['− Coluna','c-']].map(q=>Cad.bt(q[0],q[1]+':'+a)).join('');
     const e=Err.lista().filter(e=>e.a===id); return e.length?'<ul class="list">'+e.map(Err.item).join('')+'</ul>':'<p class="sub">Nenhum erro deste assunto.</p>'; },
@@ -2196,7 +2196,7 @@ Screens.ferramentas.normas=function(){ const f=S.sel.nm||'', E=UI.esc, val=i=>(S
   const feitas=Data.normas.filter((n,i)=>val(i)).length, tot=Data.normas.length;
   const filtro=Data.normas.map((n,i)=>({n,i})).filter(x=>!f||(f==='sem'?!val(x.i):x.n[1]===f));
   const li=filtro.map(({n,i})=>{ const num=(n[0].match(/\d+\.\d{3}/)||[])[0], l=Data.links.find(l=>num?l[0].includes(num):/^Constitui/.test(n[0])&&/^Constitui/.test(l[0]));
-    return '<li class="nm"><div class="nm-h"><div class="t">'+E(n[0])+'</div>'+UI.eixoTag(n[1])+'</div><p>'+E(n[2])+'</p><div class="nm-c">'+(l?'<span class="nm-l"><a class="lnk" target="_blank" rel="noopener" href="'+l[1]+'">Abrir texto</a> '+UI.tag(l[2]?'ok':'warn',l[2]?'confirmado em 13/12/2026':'não testado')+'</span>':'<span class="sub">Sem link direto no guia.</span>')+'<label class="nm-d"><span>Li o texto vigente em</span><input type="date" data-store="normas.n'+i+'" value="'+E(val(i))+'" aria-label="Li o texto vigente em: '+E(n[0])+'"></label></div></li>'; }).join('');
+    return '<li class="nm"><div class="nm-h"><div class="t">'+E(n[0])+'</div>'+UI.eixoTag(n[1])+'</div><p>'+E(n[2])+'</p><div class="nm-c">'+(l?'<span class="nm-l"><a class="lnk" target="_blank" rel="noopener" href="'+l[1]+'">Abrir texto</a> '+(l[2]?UI.tag('ok','confirmado em 13/12/2026'):Bib.tagUrl(l[1]))+'</span>':'<span class="sub">Sem link direto no guia.</span>')+'<label class="nm-d"><span>Li o texto vigente em</span><input type="date" data-store="normas.n'+i+'" value="'+E(val(i))+'" aria-label="Li o texto vigente em: '+E(n[0])+'"></label></div></li>'; }).join('');
   const vazio='<div class="empty"><div class="em" aria-hidden="true">'+UI.ic('notes')+'</div><p>Nenhuma norma neste filtro.</p><button type="button" class="btn btn-secondary" data-act="chip" data-g="nm" data-v="">Mostrar todas as normas</button></div>';
   return {body:UI.card({id:'n-lista',title:'Normas do concurso',body:'<div class="aviso info"><div><b><span id="nm-cont" aria-live="polite">'+feitas+' de '+tot+'</span> normas lidas</b>Anote a data em que você leu o texto vigente de cada norma.</div></div>'+UI.chips('nm',[['','Todas'],['sem','Sem data de leitura'],['pol','Política de Saúde'],['esp','Específicos']],f)+(filtro.length?'<ul class="list nm-ul">'+li+'</ul>':vazio)})}; };
 document.addEventListener('change',function(e){ const t=e.target, c=document.getElementById('nm-cont'); if(c&&t.matches&&t.matches('[data-store^="normas."]')) c.textContent=Data.normas.filter((n,i)=>(Store.data.normas||{})['n'+i]).length+' de '+Data.normas.length; });
@@ -2744,7 +2744,7 @@ Bib.cards14T=function(){ const a=Data.guia[14], p=a.findIndex(x=>typeof x==='str
 
 /* --- Fontes --- */
 Bib.GR=[['Concurso',[0,1]],['Normas',[2,3,4,5,6,7,8,9]],['Psicologia',[10,11]],['Estudo gratuito',[12,13,14,15]]];
-Bib.dt=function(i){ return (Store.data.links||{})['l'+i]||''; };
+Bib.dt=function(i){ return (Store.data.links||{})['l'+i]||((Store.data.abertos||{})[(Data.links[i]||[])[1]])||''; };
 Bib.ef=function(i){ return !!Data.links[i][2]||!!Bib.dt(i); };
 Bib.tag=function(i){ const d=Bib.dt(i); return Data.links[i][2]?UI.tag('ok','confirmado em 13/12/2026'):d?UI.tag('ok','testado em '+(/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):UI.esc(d))):UI.tag('warn','não testado'); };
 Bib.fSum=function(){ const t=Data.links.length, c=Data.links.filter(l=>l[2]).length, u=Data.links.filter((l,i)=>!l[2]&&Bib.dt(i)).length;
@@ -2881,13 +2881,19 @@ const App = {
   tmStart(kind,i){ App.tmStop(); const b=kind==='bloco'?Data.blocos[i]:null;
     const T={kind,i,label:b?b[0]:(kind==='questao'?'Questão · 3 min 36 s':'Cronômetro livre'),total:kind==='bloco'?b[1]*60:kind==='questao'?216:0,acc:0,since:Date.now(),run:true,done:false};
     try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ T.ac=new AC(); if(T.ac.resume) T.ac.resume(); } }catch(e){}
-    T.iv=setInterval(App.tmTick,500); App.tm=T; App.tmDraw(true); },
+    T.iv=setInterval(App.tmTick,500); App.tm=T; App.tmSave(); App.tmDraw(true); },
   tmEl(){ const T=App.tm; return T.acc+(T.run?(Date.now()-T.since)/1000:0); },
   tmTxt(){ const T=App.tm, e=App.tmEl(), s=Math.max(0,Math.round(T.total?T.total-e:e)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },
   tmTick(){ const T=App.tm; if(!T) return; if(T.total&&!T.done&&App.tmEl()>=T.total) App.tmEnd(); const el=document.getElementById('tmv'); if(el) el.textContent=App.tmTxt(); },
-  tmEnd(){ const T=App.tm; T.done=true; T.run=false; clearInterval(T.iv); App.beep(); if(T.kind==='bloco'){ S.checks['blk'+T.i]=true; UI.toast('Bloco concluído'); } App.tmDraw(false); App.render(true); },
-  tmPause(){ const T=App.tm; if(!T||T.done) return; if(T.run){ T.acc+=(Date.now()-T.since)/1000; T.run=false; } else { T.since=Date.now(); T.run=true; } App.tmDraw(false); },
-  tmStop(){ const T=App.tm; if(T){ clearInterval(T.iv); try{ if(T.ac&&T.ac.close) T.ac.close(); }catch(e){} } App.tm=null; const W=document.getElementById('tmw'); if(W) W.remove(); },
+  tmEnd(){ const T=App.tm; T.done=true; T.run=false; clearInterval(T.iv); App.tmSave(); App.beep(); if(T.kind==='bloco'){ S.checks['blk'+T.i]=true; UI.toast('Bloco concluído'); } App.tmDraw(false); App.render(true); },
+  tmPause(){ const T=App.tm; if(!T||T.done) return; if(T.run){ T.acc+=(Date.now()-T.since)/1000; T.run=false; } else { T.since=Date.now(); T.run=true; } App.tmSave(); App.tmDraw(false); },
+  tmStop(){ const T=App.tm; if(T){ clearInterval(T.iv); try{ if(T.ac&&T.ac.close) T.ac.close(); }catch(e){} } App.tm=null; try{ localStorage.removeItem('estudo:tm'); }catch(e){} const W=document.getElementById('tmw'); if(W) W.remove(); },
+  tmSave(){ const T=App.tm; if(!T) return; try{ localStorage.setItem('estudo:tm',JSON.stringify({kind:T.kind,i:T.i,label:T.label,total:T.total,acc:T.acc,since:T.since,run:T.run,done:T.done})); }catch(e){} },
+  /* retoma o cronômetro se a página for recarregada no meio de um bloco */
+  tmRestore(){ let o=null; try{ o=JSON.parse(localStorage.getItem('estudo:tm')); }catch(e){} if(!o||typeof o!=='object'||App.tm) return;
+    if(!['bloco','livre','questao'].includes(o.kind)||typeof o.acc!=='number'||typeof o.since!=='number'||(o.run&&Date.now()-o.since>864e5)){ try{ localStorage.removeItem('estudo:tm'); }catch(e){} return; }
+    const T={kind:o.kind,i:o.i,label:String(o.label||'Cronômetro'),total:+o.total||0,acc:o.acc,since:o.since,run:!!o.run,done:!!o.done};
+    T.iv=setInterval(App.tmTick,500); App.tm=T; App.tmDraw(true); if(!T.done&&T.total&&App.tmEl()>=T.total) App.tmEnd(); },
   /* aviso sonoro curto e suave, só se os sons estiverem ligados */
   beep(){ if(Store.data.config.sons===false) return; try{ const T=App.tm, a=T&&T.ac; if(!a) return; [0,.3,.6].forEach(d=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; g.gain.value=.12; o.connect(g); g.connect(a.destination); o.start(a.currentTime+d); o.stop(a.currentTime+d+.16); }); }catch(e){} },
   tmDraw(first){ const T=App.tm, W=document.getElementById('tmw'); if(!T){ if(W) W.remove(); return; }
@@ -3992,7 +3998,15 @@ const DiaD={
   Screens.roteiro.semanas=function(){ const r=base.apply(this,arguments), x=DiaD.tela(S.detail.roteiro,r); if(!x) return r;
     r.md.detail=x.detail; r.md.has=true; r.md.title=x.title; r.md.dseg=DiaD.ABAS; r.md.full=true; r.primary=null; r.fab=null; return r; }; })();
 
-BANCO_PRONTO.then(()=>{ App.init(); A11y.liga(); Sync.start(); });
+/* ===== Atalho em Hoje: abrir o espaço do dia de hoje ===== */
+Screens.hoje.plano=(function(old){ return function(){ const r=old.apply(this,arguments), nd=DiaD.ondeE(D.iso(D.today()));
+  if(nd&&typeof r.body==='string') r.body=UI.card({id:'h-dia',title:'Registro de hoje',action:DiaD.tem(D.iso(D.today()))?UI.tag('ok','Com registro'):'',body:'<p class="sub">Anote o que estudou, use a ficha, o caderno, os erros e as revisões deste dia.</p>'+UI.btn({label:'Abrir o dia de hoje',act:'open-dia',arg:nd})})+r.body;
+  return r; }; })(Screens.hoje.plano);
+/* ===== Link aberto conta como testado (vale para todo link do app) ===== */
+Bib.tagUrl=function(u){ const d=(Store.data.abertos||{})[u]; return d?UI.tag('ok','testado em '+(/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):UI.esc(d))):UI.tag('warn','não testado'); };
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a.lnk'); if(!a) return; const u=a.getAttribute('href')||''; if(!/^https?:\/\//.test(u)||!Store.data) return;
+  const hoje=D.iso(D.today()); if((Store.data.abertos||{})[u]===hoje) return; Store.setp(['abertos',u],hoje,true); Store.save(); setTimeout(()=>{ try{ App.render(true); }catch(x){} },400); });
+BANCO_PRONTO.then(()=>{ App.init(); App.tmRestore(); A11y.liga(); Sync.start(); });
 </script>
 </body>
 </html>
