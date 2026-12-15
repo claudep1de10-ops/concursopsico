@@ -900,7 +900,7 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 .jtf .jp{flex:1;min-width:0}
 .jtf-s{display:flex;gap:2px;margin-top:2px;font-style:normal}.jtf-s .jg-i{width:16px;height:16px}
 .jt-ter .jt-art{background:radial-gradient(90% 120% at 0% 100%,#5BE3F0,rgba(91,227,240,0) 55%),linear-gradient(135deg,#140D3F,#3A24B8)}
-.jg-q{padding:20px 18px;border-radius:22px;background:rgba(255,255,255,.12);font-size:20px;font-weight:700;line-height:1.35}.jg-q small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-bottom:6px}
+.jg-q{padding:20px 18px;border-radius:22px;background:rgba(255,255,255,.12);font-size:20px;font-weight:700;line-height:1.35}.jg-tx{margin:0 0 12px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.93);color:#140D3F;font-size:15px;font-weight:400;line-height:1.5;max-height:34vh;overflow:auto;white-space:pre-line}.jg-tx b{display:block;margin-bottom:6px}.jg-q small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-bottom:6px}
 .jd-bq{margin-top:14px}
 .jd-bq summary{min-height:48px;display:flex;align-items:center;padding:0 20px;border-radius:99px;background:#4A35D0;color:#fff;font-weight:800;font-size:15px;cursor:pointer;list-style:none}
 .jd-bq summary::-webkit-details-marker{display:none}
@@ -3270,7 +3270,7 @@ const Jg = {
       rever:g.err.map(it=>{ const bi=bins.findIndex(b=>b.id===it.b); return '<li style="--c:'+Jg.COR[bi%4]+'"><b>'+UI.esc(it.t)+'</b><span>'+UI.esc(bins[bi].t)+'</span></li>'; }).join('')}); }
 };
 /* ===== ORDEM CERTA: toque em dois itens para trocá-los; o que está no lugar fica travado ===== */
-Jg.NOME={mem:'Memória',tri:'Triagem',ord:'Ordem certa',ter:'Termo certo',qua:'Quebra-cabeça',for:'Forca do edital',cac:'Caça-palavras',duelo:'Duelo'};
+Jg.NOME={mem:'Memória',tri:'Triagem',ord:'Ordem certa',ter:'Escolha certa',qua:'Quebra-cabeça',for:'Forca do edital',cac:'Caça-palavras',duelo:'Duelo'};
 Jg.lista=function(t){ return t==='duelo'?Jg.dueSets():t==='cac'?Jg.cacSets():t==='ord'?Jg.ordSets():t==='ter'?Jg.terSets():t==='qua'?Jg.quaSets():t==='for'?Jg.forSets():Jg.SETS[t]; };
 /* rodízio: sorteia primeiro o que apareceu menos vezes, para o conteúdo não se repetir antes da hora */
 Jg.rod=function(id,itens,n,chave){ const j=Jg.est(); j.vis=j.vis||{}; const V=j.vis[id]=j.vis[id]||{};
@@ -3318,17 +3318,19 @@ Jg.TERA={'m-abord':'esp-abordagens','m-psico':'esp-psicopatologia','m-etica':'es
 Jg.terSets=function(){ const L=Jg.SETS.mem.map(s=>({id:'q-'+s.id,nome:s.nome,desc:'Dois termos parecidos para cada definição. Base: '+s.nome.toLowerCase()+'.',nota:s.nota,a:Jg.TERA[s.id]||'',itens:()=>s.pares.map((p,k)=>({q:p[1],c:p[0],k:k,pool:s.pares.map(x=>x[0])}))}));
   try{ const F=Fc.todos().filter(c=>c.f&&c.v&&c.f.length<=140&&c.v.length<=70);
     if(F.length>=4) L.push({id:'q-fc',nome:'Meus flashcards',desc:'A frente do cartão, com o verso certo e um parecido. Os erros voltam para Revisar.',nota:'',a:'',fc:true,itens:()=>F.map((c,k)=>({q:c.f,c:c.v,k:k,fid:c.id,pool:F.filter(x=>x.id!==c.id).sort((a,b)=>(b.a===c.a)-(a.a===c.a)).map(x=>x.v)}))}); }catch(e){}
+  try{ ((window.CONTEUDO_EXTRA||{}).termos||[]).forEach(s=>{ if(!s||!s.id||!Array.isArray(s.itens)) return; L.push({id:s.id,nome:s.nome,desc:s.desc,nota:s.nota||'',a:s.a||'',seg:s.seg||9,itens:()=>s.itens.map((p,k)=>({q:p[0],c:p[1],k:s.id+':'+k,pool:p[2]}))}); }); }catch(e){}
   try{ Jg.terBancoSets().forEach(x=>L.push(x)); }catch(e){}
+  try{ Jg.terTextoSets().forEach(x=>L.push(x)); }catch(e){}
   return L; };
 Jg.tileTer=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><rect x="70" y="14" width="180" height="40" rx="14" fill="#fff" opacity=".95"/><rect x="88" y="30" width="110" height="8" rx="4" fill="#140D3F" opacity=".7"/><g transform="rotate(-4 100 100)"><rect x="34" y="78" width="120" height="44" rx="14" fill="#D4F25A"/><path d="M52 100l8 8 14-16" fill="none" stroke="#140D3F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(4 220 100)"><rect x="166" y="78" width="120" height="44" rx="14" fill="#8C7BFF"/><rect x="184" y="96" width="70" height="8" rx="4" fill="#fff" opacity=".8"/></g></svg>';
-  return '<section class="jt jt-ter"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Termo certo</h3><p>Uma definição aparece e você escolhe entre dois termos parecidos, com tempo curto. Seus flashcards curtos entram aqui, e há questões de provas anteriores por assunto.</p><ul>'+
+  return '<section class="jt jt-ter"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Escolha certa</h3><p>Uma pergunta, definição ou frase aparece e você escolhe entre duas opções, com tempo curto. Seus flashcards curtos entram aqui, e há questões de provas anteriores por assunto.</p><ul>'+
     Jg.terSets().filter(s=>!s.banco).map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'+Jg.terBanco()+'</div></section>'; };
 Jg.terIni=function(s){ const fila=Jg.comErros(s.itens(),Jg.rod(s.id,s.itens(),10,x=>x.k||x.q)); Jg.g={tipo:'ter',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),rest:0,lock:false}; Jg.terPerg(); };
 Jg.terPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; if(g.i>=g.fila.length) return Jg.terFim(); const it=g.fila[g.i], cand=it.pool.filter(x=>x!==it.c);
   if(!cand.length){ g.i++; return Jg.terPerg(); }
-  const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.tot=g.rest=(g.s.banco?Math.min(60,Math.max(9,8+Math.ceil((it.q.length+it.c.length+d.length)/20))):9)*1000;
+  const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.tot=g.rest=(it.t?Math.min(180,25+Math.ceil((it.t.length+it.q.length+it.c.length+d.length)/14)):g.s.banco?Math.min(60,Math.max(9,8+Math.ceil((it.q.length+it.c.length+d.length)/20))):(g.s.seg||9))*1000;
   Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">Pergunta '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div><div class="jg-tb" aria-hidden="true"><i id="jg-tb"></i></div>'+
-    '<div class="jg-q"><small>Escolha a opção certa</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Você tem '+Math.round(g.rest/1000)+' segundos.</p>'+
+    (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-q"><small>Escolha a opção certa</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Você tem '+Math.round(g.rest/1000)+' segundos.</p>'+
     '<ul class="jg-ord">'+op.map((t,k)=>'<li><button type="button" class="jg-oi" id="jg-op'+k+'" data-jg="t:'+k+'"><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>');
   clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const q=Jg.g; if(!q||q.tipo!=='ter'||q.lock) return; q.rest-=100; const b=document.getElementById('jg-tb'); if(b) b.style.width=Math.max(0,q.rest/(q.tot/100))+'%'; if(q.rest<=0) Jg.terResp(-1); },100); };
 Jg.terResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='ter'||g.lock) return; g.lock=true; clearInterval(Jg._iv); const c=g.cur, ok=k===c.ok, m=document.getElementById('jg-m');
@@ -3336,16 +3338,16 @@ Jg.terResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='ter'||g.lock) return; g.l
   if(ok){ g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo.</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-op'+k),10); document.getElementById('jg-a').textContent=D.plural(g.ac,'acerto','acertos'); }
   else{ g.err.push(c.it); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Não é essa. ')+'O certo é: '+c.it.c; Jg.som('no');
     if(g.s.fc){ const cd=(Store.data.flashcards||{})[c.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
-  clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.terPerg(); },ok?900:(g.s.banco?Math.min(6000,2500+c.it.c.length*30):1800)); };
+  clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.terPerg(); },ok?900:(g.s.banco?Math.min(6000,2500+c.it.c.length*30):(g.s.seg?Math.min(8000,3000+c.it.c.length*30):1800))); };
 Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval(Jg._iv); const n=g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultT={s:g.s,err:g.err}; Jg.g=null;
   const nota=g.s.fc?(g.err.length?'Os cartões que você errou voltaram para a fila de Revisar.':'Você acertou todos: a fila de Revisar não mudou.'):g.s.nota;
   Jg.fimTela({titulo:est===3?'Termo na ponta da língua':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'ter:'+g.s.id,nota:nota,reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length]],
     rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.q)+'</b><span>'+UI.esc(x.c)+'</span></li>').join(''),
-    extra:(!g.s.fc&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-cartao" data-jg="cartao">Criar flashcards com o que errei</button>':''}); };
+    extra:(!g.s.fc&&!g.s.txt&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-cartao" data-jg="cartao">Criar flashcards com o que errei</button>':''}); };
 Jg.terCartoes=function(){ const u=Jg.ultT, b=document.getElementById('jg-cartao'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
   u.err.forEach(x=>Fc.cria('jg_'+u.s.id+'_'+x.k,x.q,x.c,u.s.a||'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
-/* temas prontos do banco de questões: cada assunto vira um tema do Termo certo (a pergunta e duas opções: a certa e uma errada da própria questão) */
+/* temas prontos do banco de questões: cada assunto vira um tema da Escolha certa (a pergunta e duas opções: a certa e uma errada da própria questão) */
 Jg.terBancoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array.isArray(B.questoes)||!Data.eixos) return out; const por={},
     dep=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i,
     ref=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
@@ -3355,6 +3357,18 @@ Jg.terBancoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array
     (por[x.a]=por[x.a]||[]).push({q:x.e,c:c,k:x.id,pool:pool}); });
   ['esp','pol','por'].forEach(e=>{ if(!Data.eixos[e]) return; Data.eixos[e].assuntos.forEach(a=>{ const it=por[a[0]]; if(it&&it.length>=4)
     out.push({id:'q-b-'+a[0],nome:a[1],desc:D.plural(it.length,'questão','questões')+' de provas anteriores. Escolha entre a resposta certa e uma errada.',nota:'Vem do banco de questões da plataforma. O gabarito é o do banco: em caso de dúvida, confira na prova original.',a:a[0],banco:true,eixo:e,itens:()=>it,n:it.length}); }); });
+  return out; };
+/* jogos de leitura: questões de interpretação e semântica com o texto-base na tela */
+Jg.terTextoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array.isArray(B.questoes)||!B.textos) return out; const g={},
+    dep=/\b(sublinhad[oa]s?|destacad[oa]s?|colchetes|figura|par[aá]grafos?|linhas?|lacunas?|numerad[oa]s?)\b|\(\d\)/i,
+    ref=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
+  B.questoes.forEach(x=>{ if(!x||!x.tb||!/^por-(interpretacao|semantica)$/.test(x.a||'')||!Array.isArray(x.alt)||typeof x.e!=='string'||x.e.length>700||dep.test(x.e)||Jg.DES_NEG.test(x.e)) return;
+    const t=B.textos[x.tb]; if(!t||t.img||typeof t.txt!=='string'||t.txt.length>2800) return;
+    const gi='ABCDE'.indexOf(x.g), c=x.alt[gi]; if(gi<0||typeof c!=='string'||!c||c.length>400||ref.test(c)) return;
+    const pool=x.alt.filter((a,i)=>i!==gi&&typeof a==='string'&&a&&a.length<=400&&a!==c&&!ref.test(a)); if(!pool.length) return;
+    (g[x.a]=g[x.a]||[]).push({q:x.e,tt:t.titulo||'',t:t.txt,c:c,k:x.id,pool:pool}); });
+  [['por-interpretacao','q-pt-texto-int','Leitura: interpretação com texto'],['por-semantica','q-pt-texto-sem','Leitura: sentido e semântica no texto']].forEach(d=>{ const it=g[d[0]]; if(it&&it.length>=4)
+    out.push({id:d[1],nome:d[2],desc:D.plural(it.length,'questão','questões')+' de provas anteriores, com o texto na tela. Escolha entre a resposta certa e uma errada.',nota:'Vem do banco de questões da plataforma. O gabarito é o do banco: em caso de dúvida, confira na prova original.',a:d[0],seg:9,txt:true,itens:()=>it,n:it.length}); });
   return out; };
 Jg.terBanco=function(){ const L=Jg.terSets().filter(s=>s.banco); if(!L.length) return ''; const g={}; L.forEach(s=>{ (g[s.eixo]=g[s.eixo]||[]).push(s); });
   return '<details class="jd-bq"><summary>Questões do banco, por assunto ('+L.length+' temas)</summary>'+Object.keys(g).map(k=>'<h4>'+UI.esc(Data.eixos[k].curto)+'</h4><ul>'+g[k].map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>').join('')+'</details>'; };
