@@ -1006,9 +1006,10 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 
 <script>
 /* banco fixo: o navegador confere se o arquivo mudou (304 se igual), então não precisa mais trocar ?v= à mão */
-window.BANCO_PRONTO=Promise.race([
-  fetch('banco-questoes.js',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const s=document.createElement('script'); s.textContent=t; document.head.appendChild(s); })
-    .catch(()=>new Promise(ok=>{ const s=document.createElement('script'); s.src='banco-questoes.js'; s.onload=s.onerror=ok; document.head.appendChild(s); })),
+const carrega=f=>fetch(f,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const s=document.createElement('script'); s.textContent=t; document.head.appendChild(s); })
+  .catch(()=>new Promise(ok=>{ const s=document.createElement('script'); s.src=f; s.onload=s.onerror=ok; document.head.appendChild(s); }));
+/* conteudo-extra.js (justificativas e apoio) é opcional: se faltar, o app segue normal */
+window.BANCO_PRONTO=Promise.race([Promise.all([carrega('banco-questoes.js'),carrega('conteudo-extra.js')]),
   new Promise(ok=>setTimeout(ok,6000))]);
 </script>
 <script>
@@ -2219,7 +2220,7 @@ const Qz={ L:['A','B','C','D','E'],
   banco(){ if(S.qed) return {body:Qz.form()}; const all=Qz.todas(), qf=S.sel.qf||'todas', nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), bq=nz(S.sel.qb).trim(),
       t=all.filter(q=>(qf==='todas'||(qf==='oficial')===!!q.of)&&(!S.sel.qp||Qz.cod(q).slice(1,3)===S.sel.qp)&&(!S.sel.qa||q.a===S.sel.qa)&&(!bq||nz(Qz.cod(q)+' '+q.e+' '+(q.alt||[]).join(' ')).indexOf(bq)>=0));
     const aviso='<div class="strip info">'+UI.ic('help')+'<div class="strip-b">Questão <b>autoral</b> não prova que a banca cobra o tema. Cada questão leva a etiqueta “oficial” ou “autoral”.</div></div>';
-    const item=q=>'<li class="qb-li"><div class="t">'+(Qz.cod(q)?'<b>'+Qz.cod(q)+'</b> · ':'')+UI.esc(q.e.length>120?q.e.slice(0,120).trim()+'…':q.e)+'</div><div class="s">'+UI.esc(findAssunto(q.a).a[1])+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</div><div class="qb-a">'+UI.tag(q.of?'ok':'warn',q.of?'oficial':'autoral')+(q.fixa?'':Qz.bt('Editar','editar:'+q.id)+Qz.bt('Apagar','apagar:'+q.id,'danger'))+'</div></li>';
+    const item=q=>'<li class="qb-li"><div class="t">'+(Qz.cod(q)?'<b>'+Qz.cod(q)+'</b> · ':'')+UI.esc(q.e.length>120?q.e.slice(0,120).trim()+'…':q.e)+'</div><div class="s">'+UI.esc(findAssunto(q.a).a[1])+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</div><div class="qb-a">'+UI.tag(q.of?'ok':'warn',q.of?'oficial':'autoral')+(q.fixa?Qz.bt(q.j?'Editar justificativa':'Escrever justificativa','just:'+q.id):Qz.bt('Editar','editar:'+q.id)+Qz.bt('Apagar','apagar:'+q.id,'danger'))+'</div></li>';
     const corpo=!all.length?UI.empty({em:'notes',text:'Nenhuma questão ainda. Adicione as suas, com origem (ano, banca, cargo, número).',label:'Nova questão',act:'qz',arg:'editar:nova'}):
       '<label class="field"><span class="sr">Buscar questão</span><input type="search" data-sel="qb" placeholder="Buscar no enunciado ou nas alternativas" value="'+UI.esc(S.sel.qb||'')+'"></label>'+UI.field('Prova','<select data-sel="qp"><option value="">Todas as provas</option>'+Sim.provas().map(v=>'<option value="'+v.p+'"'+(S.sel.qp===v.p?' selected':'')+'>Prova '+v.p+'</option>').join('')+'</select>')+UI.field('Assunto','<select data-sel="qa">'+Err.opcoes(S.sel.qa).replace('Escolha o assunto','Todos os assuntos')+'</select>')+UI.chips('qf',[['todas','Todas ('+all.length+')'],['oficial','Oficiais'],['autoral','Autorais']],'todas')+'<p class="sub">'+t.length+' de '+all.length+' questões.</p>'+(t.length?'<ul class="list">'+t.slice().reverse().map(item).join('')+'</ul>':UI.empty({em:'search',text:'Nenhuma questão com esses filtros.',label:'Mostrar todas',act:'qz',arg:'filtro:todas'}));
     return {body:aviso+UI.card({id:'qz-banco',title:'Meu banco ('+all.length+')',body:corpo}),fab:pri('Nova questão','plus','qz','editar:nova')}; },
@@ -2236,10 +2237,18 @@ const Qz={ L:['A','B','C','D','E'],
       '<button type="button" class="qz-alt'+(tr.resp===l?' on':'')+'" data-act="qz" data-arg="resp:'+l+'" aria-pressed="'+(tr.resp===l)+'"><b>'+l+')</b> '+UI.esc(q.alt[i])+'</button>').join('');
     return {body:UI.card({id:'qz-q',title:'Questão '+(tr.i+1)+' de '+tr.ids.length,body:'<div class="qz-prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+tr.ids.length+'" aria-valuenow="'+(tr.i+1)+'"><i style="width:'+Math.round((tr.i+(tr.fase?1:0))*100/tr.ids.length)+'%"></i></div><p class="sub">'+(q.of?'Oficial':'Autoral')+(Qz.origem(q)?' · '+UI.esc(Qz.origem(q)):'')+'</p>'+Qz.tb(q)+'<div class="qz-en">'+UI.esc(q.e)+'</div>'+
       (tr.fase?'<div class="aviso '+(h.ok?'info':'erro')+'" role="status"><div><b>'+(h.ok?'Você acertou':'Você errou')+'</b>em '+Sim.hms(h.seg)+'. Gabarito: '+UI.esc(q.g)+'.</div></div>'+(h.just?'<p class="sub"><b>Sua justificativa:</b> '+UI.esc(h.just)+'</p>':'')+'<p class="sub"><b>Justificativa da questão:</b> '+UI.esc(q.j||'não informada.')+'</p>':'')+'<div class="qz-alts">'+alts+'</div>'+
-      (tr.fase?'<div class="row-btns">'+Qz.bt(h.chute?'✓ Acertei por chute':'Acertei por chute','chute')+(Store.getp(['erros',eid])?Qz.bt('Abrir no caderno de erros','erro'):'')+'</div><p class="note">'+(h.chute?'Registrado no caderno como T5 (acerto por chute).':h.ok?'Acertou sem segurança? Toque em “Acertei por chute” e ele entra no caderno como erro.':'Este erro já entrou no caderno (Revisar › Erros). Classifique o tipo quando puder.')+'</p>':UI.field('Sua justificativa curta (opcional)','<textarea id="qz-just">'+UI.esc(tr.just)+'</textarea>'))+'<div class="row-btns">'+Qz.bt('Encerrar treino','sair')+'</div>'}),
+      (tr.fase?'<div class="row-btns">'+Qz.bt(h.chute?'✓ Acertei por chute':'Acertei por chute','chute')+Qz.bt('Editar justificativa','just:'+tr.ids[tr.i])+(Store.getp(['erros',eid])?Qz.bt('Abrir no caderno de erros','erro'):'')+'</div><p class="note">'+(h.chute?'Registrado no caderno como T5 (acerto por chute).':h.ok?'Acertou sem segurança? Toque em “Acertei por chute” e ele entra no caderno como erro.':'Este erro já entrou no caderno (Revisar › Erros). Classifique o tipo quando puder.')+'</p>':UI.field('Sua justificativa curta (opcional)','<textarea id="qz-just">'+UI.esc(tr.just)+'</textarea>'))+'<div class="row-btns">'+Qz.bt('Encerrar treino','sair')+'</div>'}),
       primary:tr.fase?pri('Próxima questão','go','qz','prox'):pri('Ver gabarito','check','qz','ver')}; },
   act(arg){ const [op,v]=arg.split(':'), tr=S.tr, j=document.getElementById('qz-just'); if(tr&&j) tr.just=j.value;
     const q=tr&&(Store.data.questoes||{})[tr.ids[tr.i]];
+    if(op==='just'){ const z=(Store.data.questoes||{})[v]; if(!z) return UI.toast('Questão não encontrada');
+      return UI.sheet({title:'Justificativa'+(Qz.cod(z)?' · '+Qz.cod(z):''),body:'<p class="sub">'+UI.esc(z.e.length>160?z.e.slice(0,160).trim()+'…':z.e)+'</p><p class="sub"><b>Gabarito:</b> '+UI.esc(z.g||'')+'</p>'+
+        UI.field('Justificativa (por que o gabarito está certo e o que cada alternativa errada escondia)','<textarea id="qz-jx" rows="8">'+UI.esc(z.j||'')+'</textarea>')+
+        (z.jx&&z.j!==z.jx?'<p class="note">Você já alterou o texto original. Para voltar a ele, use o botão abaixo.</p>':'')+
+        '<div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+(z.jx&&z.j!==z.jx?Qz.bt('Voltar ao original','just-orig:'+v):'')+Qz.bt('Salvar justificativa','just-ok:'+v,'primary')+'</div>'}); }
+    if(op==='just-ok'||op==='just-orig'){ const z=(Store.data.questoes||{})[v], t=document.getElementById('qz-jx'); if(!z) return;
+      let val=op==='just-orig'?(z.jx||''):(t?t.value.trim():z.j||''); if(!val&&z.jx) val=z.jx; z.j=val; Store.save(); UI.close();
+      UI.toast(op==='just-orig'?'Voltou ao texto original':(val?'Justificativa salva':'Justificativa removida')); return App.render(true); }
     if(op==='editar'){ if((Store.data.questoes[v]||{}).fixa) return UI.toast('Questão fixa: altere na planilha'); S.qed=v; }
     else if(op==='cancelar') S.qed='';
     else if(op==='filtro'){ S.sel.qf=v; S.sel.qb=S.sel.qp=S.sel.qa=''; }
@@ -2272,6 +2281,7 @@ Qz.tb=function(q){ try{ const B=window.BANCO_QUESTOES, t=q&&q.tb&&B&&B.textos&&B
 /* questões fixas: vêm do arquivo banco-questoes.js e entram em todos os aparelhos; histórico e comentários de cada questão ficam salvos neste aparelho */
 Qz.carregaFixas=function(){ try{ const B=window.BANCO_QUESTOES; if(!B||!Array.isArray(B.questoes)) return; const q=Store.data.questoes=Store.data.questoes||{}; let mudou=false;
   B.questoes.forEach(b=>{ const o=q[b.id], n=Object.assign({},o||{},b,{fixa:true,hist:(o&&o.hist)||[]}); delete n.id; if(o&&o.j&&!b.j) n.j=o.j;
+    { const X=window.CONTEUDO_EXTRA&&window.CONTEUDO_EXTRA.just&&window.CONTEUDO_EXTRA.just[b.id]; if(X&&!b.j){ const meu=o&&o.j&&o.j!==o.jx; if(!meu) n.j=X; n.jx=X; } }
     if(JSON.stringify(o)!==JSON.stringify(n)){ q[b.id]=n; mudou=true; } });
   if(mudou) Store.write(); }catch(e){} };
 Screens.treinar.questoes=Qz.banco;
