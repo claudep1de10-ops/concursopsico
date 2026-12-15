@@ -1,5 +1,15 @@
 /* Banco fixo de questões. Gerado da planilha. Não edite à mão: envie a planilha atualizada. */
-window.BANCO_QUESTOES={versao:"2026-12-15c",textos:{
+window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
+ "p01-t01": {
+  "titulo": "Comunicado do controlador de voo",
+  "fonte": "FGV, NAV Brasil, 2026",
+  "txt": "Ontem à noite, às 20h30, a pista estava desocupada; um avião particular desceu em operação de emergência, aterrissou no início da pista e chocou-se com a parede lateral. Os bombeiros foram acionados, mas não houve feridos. A pista foi limpa e, em poucos minutos, estava totalmente desimpedida."
+ },
+ "p01-t02": {
+  "titulo": "Navegação aérea (sítio da Internet)",
+  "fonte": "FGV, NAV Brasil, 2026",
+  "txt": "A Navegação Aérea é o conjunto de técnicas, estudos e procedimentos que permitem conduzir uma aeronave de um ponto a outro com segurança e eficiência. Esse processo envolve a leitura de mapas, o uso de instrumentos de voo, a análise de condições meteorológicas e diversos outros fatores que garantem que a trajetória seja cumprida da melhor forma. Por ser fundamental para a aviação, a navegação aérea é um dos assuntos que são centrais em cursos de formação de pilotos e comissários, bem como em exames e simulados que se voltam para a ANAC."
+ },
  "p11-t01": {
   "titulo": "Charge — Nas estradas",
   "fonte": "FGV, Prefeitura de Canaã dos Carajás, Psicólogo Clínico, 2025",
@@ -7327,5 +7337,1409 @@ window.BANCO_QUESTOES={versao:"2026-12-15c",textos:{
   "cargo": "Psicólogo Clínico",
   "num": "60",
   "link": "prova psicólogo 11.pdf"
+ },
+ {
+  "id": "p01-01",
+  "e": "No edital deste concurso, há uma indicação das atribuições de cada cargo indicado. O texto a seguir fala das incumbências do advogado.\n“Emitir opiniões legais, redigir pareceres técnico-jurídicos, elaborar e revisar contratos, representar legalmente a organização, proteger seus interesses em processos judiciais ou administrativos, mediar conflitos, participar de negociações, bem como promover a segurança jurídica das atividades e operações da empresa”.\nSobre a organização ou significação dos segmentos desse pequeno texto, assinale a afirmação correta.",
+  "alt": [
+   "O termo “bem como”, ao final do texto, possui o valor semântico de comparação.",
+   "O texto mostra o uso do paralelismo, pois todas as atribuições indicadas são iniciadas por infinitivo.",
+   "O texto exemplifica o modo discursivo da narração, pois organiza ações em sequência cronológica.",
+   "O pronome possessivo “seus” mostra ambiguidade, referindo-se tanto à organização quanto ao advogado.",
+   "Os termos “legais”, “conflitos”, “negociações”, “organização” e “empresa” mostram vocábulos do campo semântico do Direito."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "1",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-02",
+  "e": "No Edital deste concurso, nas atribuições do pedagogo, o edital informa o seguinte:\n“Avaliar necessidades de aprendizagem, criar materiais didáticos, conduzir atividades educativas que promovam o crescimento profissional, desenvolver e implementar programas educacionais e de treinamento, focado na capacitação e desenvolvimento contínuo dos colaboradores.”\nSobre a organização ou significação dos segmentos desse pequeno texto, avalie as afirmativas a seguir e assinale (V) para a verdadeira e (F) para a falsa.\n( ) Rigorosamente falando, os segmentos textuais mostram preocupação com o paralelismo sintático.\n( ) O primeiro segmento do texto funciona como introdução, resumindo todas as demais atribuições.\n( ) Os adjetivos “didáticos” e “educativas” mostram valor subjetivo, expressando a opinião do autor do texto.\nAs afirmativas são, respectivamente,",
+  "alt": [
+   "V – V – V.",
+   "F – V – F.",
+   "V – V – F.",
+   "F – F – V.",
+   "F – F – F."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "2",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-03",
+  "e": "No texto a seguir, referente às atribuições do pedagogo, há uma série de infinitivos que poderiam ser substituídos por substantivos, sem modificação no sentido da frase.\nAvaliar necessidades de aprendizagem, criar materiais didáticos, conduzir atividades educativas que promovam o crescimento profissional, desenvolver e implementar programas educacionais e de treinamento, focado na capacitação e desenvolvimento contínuo dos colaboradores.\nAssinale a substituição que seria inadequada.",
+  "alt": [
+   "“Avaliar necessidades de aprendizagem” / avaliação de necessidades de aprendizagem.",
+   "“criar materiais didáticos” / criatividade de materiais didáticos.",
+   "“conduzir atividades educativas” / condução de atividades educativas.",
+   "“desenvolver programas educacionais” / desenvolvimento de programas educacionais.",
+   "“implementar programas educacionais” / implementação de programas educacionais."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "3",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-04",
+  "e": "Esse texto mostra o seguinte modo de organização discursiva:",
+  "alt": [
+   "narração + descrição.",
+   "narração + dissertação expositiva.",
+   "dissertação expositiva + dissertação argumentativa.",
+   "exclusivamente descrição.",
+   "exclusivamente narração."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "4",
+  "link": "prova psicólogo 01.pdf",
+  "tb": "p01-t01"
+ },
+ {
+  "id": "p01-05",
+  "e": "O texto apresenta um erro de escritura, que é:",
+  "alt": [
+   "a crase indevida em “à noite”.",
+   "a forma da abreviação de “horas”.",
+   "um erro de pontuação após “desocupada”.",
+   "um erro de ortografia em “aterrissou”.",
+   "a troca indevida de “contra” por “com”."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "5",
+  "link": "prova psicólogo 01.pdf",
+  "tb": "p01-t01"
+ },
+ {
+  "id": "p01-06",
+  "e": "Assinale a opção cujo termo sublinhado tem uma função sintática diferente da dos demais.",
+  "alt": [
+   "“conjunto de t̲é̲c̲n̲i̲c̲a̲s̲,̲ ̲e̲s̲t̲u̲d̲o̲s̲ ̲e̲ ̲p̲r̲o̲c̲e̲d̲i̲m̲e̲n̲t̲o̲s̲”.",
+   "“leitura d̲e̲ ̲m̲a̲p̲a̲s̲”.",
+   "“uso d̲e̲ ̲i̲n̲s̲t̲r̲u̲m̲e̲n̲t̲o̲s̲”.",
+   "“análise d̲e̲ ̲c̲o̲n̲d̲i̲ç̲õ̲e̲s̲ ̲m̲e̲t̲e̲o̲r̲o̲l̲ó̲g̲i̲c̲a̲s̲”.",
+   "“formação d̲e̲ ̲p̲i̲l̲o̲t̲o̲s̲ ̲e̲ ̲c̲o̲m̲i̲s̲s̲á̲r̲i̲o̲s̲”."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "6",
+  "link": "prova psicólogo 01.pdf",
+  "tb": "p01-t02"
+ },
+ {
+  "id": "p01-07",
+  "e": "Assinale a oração a seguir que recebe uma classificação diferente das demais.",
+  "alt": [
+   "“que permitem conduzir uma aeronave de um ponto a outro com segurança e eficiência”.",
+   "“que garantem”.",
+   "“que a trajetória seja cumprida da melhor forma”.",
+   "“que são centrais em cursos de formação de pilotos e comissários”.",
+   "“que se voltam para a ANAC”."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "7",
+  "link": "prova psicólogo 01.pdf",
+  "tb": "p01-t02"
+ },
+ {
+  "id": "p01-08",
+  "e": "Manter a segurança de milhares de passageiros nos céus do Brasil é a principal missão do controlador de tráfego aéreo. Este profissional é responsável por orientar, coordenar e monitorar as aeronaves para prevenir colisões e garantir um fluxo ordenado e eficiente. Com o recente lançamento do edital do concurso da NAV Brasil (publicado em 24 de abril de 2026), o interesse pela carreira cresceu significativamente. A NAV Brasil é a empresa pública responsável pela navegação aérea no país, criada em 2021 a partir de uma cisão da Infraero.\nEsse é um pequeno texto publicado pelo jornal Estado de Minas no mês de maio de 2026.\nAssinale a afirmativa correta quanto à sua significação ou estruturação.",
+  "alt": [
+   "O primeiro período do texto resume antecipadamente todos os demais períodos.",
+   "O texto pode ser caracterizado como publicitário, já que valoriza uma empresa nacional.",
+   "O texto cita todas as missões dos controladores de tráfego aéreo.",
+   "O texto destaca a segurança dos aviões e dos passageiros como a missão mais importante do controlador de voo.",
+   "O texto incentiva a procura pela carreira de controlador de voo, mostrando vantagens da profissão."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "8",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-09",
+  "e": "Observe o pequeno texto a seguir:\n“Navegação aérea é o conjunto de técnicas e procedimentos que permitem conduzir uma aeronave de um ponto a outro com segurança e precisão.”\nSobre esse fragmento textual, assinale a afirmação correta.",
+  "alt": [
+   "Trata-se de uma definição do termo “navegação aérea”.",
+   "Mostra uma explicação sobre a atividade do controlador de voo.",
+   "Apresenta um esclarecimento sobre a finalidade da navegação aérea.",
+   "Indica uma qualidade da navegação aérea que destaca o seu lado científico.",
+   "Exemplifica um texto argumentativo que defende um ponto de vista positivo sobre a navegação aérea."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "9",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-10",
+  "e": "Navegação aérea é o conjunto de técnicas e procedimentos que permitem conduzir uma aeronave de um ponto a outro com segurança e precisão.\nSobre os termos desse texto, é correto afirmar que",
+  "alt": [
+   "“técnicas e procedimentos” são sinônimos e, por isso, mostram uma redundância.",
+   "o pronome relativo “que” tem por antecedente o termo “navegação aérea”.",
+   "a forma verbal “permitem” mostra um erro de concordância, devendo ser substituída por “permite”.",
+   "os dois termos da expressão “de um ponto a outro” indicam, respectivamente, o destino e a origem do voo.",
+   "“com segurança e precisão” poderia ser substituído por “segura e precisamente”."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "10",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-11",
+  "e": "Assinale a frase a seguir que é construída a partir de outro texto amplamente conhecido.",
+  "alt": [
+   "A moda é uma tirana a quem os sábios ridicularizam e obedecem.",
+   "Um homem belo é um homem insignificante.",
+   "Quem vê cara não vê que horas são.",
+   "Beleza sem expressão cansa.",
+   "Para o sábio basta apenas uma palavra."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "11",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-12",
+  "e": "Assinale a frase em que há uma substituição adequada de uma locução por um adjetivo.",
+  "alt": [
+   "A beleza de um animal alegra o olhar dos humanos sensíveis. / A beleza animalesca alegra o olhar dos humanos sensíveis.",
+   "A chave de todas as ciências é, indiscutivelmente, o signo da interrogação. / A chave de todas as ciências é, indiscutivelmente, o signo interrogatório.",
+   "O silêncio é a melhor escala do mundo. / O silêncio é a melhor escala mundana.",
+   "Uma vez fixadas nas palavras, as imagens de memória se apagam. / Uma vez fixadas nas palavras, as imagens comemorativas se apagam.",
+   "Nada é tão inútil como uma máxima de ordem geral. / Nada é tão inútil como uma máxima generalista."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "12",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-13",
+  "e": "Assinale a frase em que uma oração foi adequadamente substituída por um só termo.",
+  "alt": [
+   "Uma ideia que não é perigosa não é de todo uma ideia. / Uma ideia inofensiva não é de todo uma ideia.",
+   "Odeio os movimentos que ultrapassam as linhas. / Odeio os movimentos lineares.",
+   "Livros de frases são ótimos para pessoas que não possuem instrução. / Livros de frases são ótimos para pessoas instruídas.",
+   "Cem máximas que resumissem a sabedoria universal tornariam dispensáveis os livros. / Cem máximas conscientes tornariam dispensáveis os livros.",
+   "Um livro que nada ensina não é um livro, é um brinquedo. / Um livro ignorante não é um livro, é um brinquedo."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "13",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-14",
+  "e": "Assinale a frase em que o conector sublinhado foi substituído de forma adequada.",
+  "alt": [
+   "Alguns livros se leem na cozinha e̲n̲q̲u̲a̲n̲t̲o̲ outros se leem na sala. / embora.",
+   "Nada é tão inútil c̲o̲m̲o̲ uma frase de ordem geral. / do mesmo modo que.",
+   "O sinal certo de um bom livro é que ele nos agrada cada vez mais à̲ ̲m̲e̲d̲i̲d̲a̲ ̲q̲u̲e̲ envelhecemos. / à proporção que.",
+   "De que serve falar q̲u̲a̲n̲d̲o̲ se há de viver tão pouco. / pois.",
+   "A resposta dele não foi clara, p̲o̲i̲s̲ ele usou uma língua estrangeira. / logo."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "14",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-15",
+  "e": "Assinale a frase em que o verbo fazer tem a função de substituir toda uma oração anterior.",
+  "alt": [
+   "Um livro pode constituir uma obra, vinte podem não fazê-lo.",
+   "Perdoai-os, Senhor: eles não sabem o que fazem.",
+   "Todos fazemos o que está a nosso alcance: essa é a lei da solidariedade humana.",
+   "Todos os professores procuram ensinar enquanto outros fazem brinquedos.",
+   "Procurei fazer o bem sem olhar a quem."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-semantica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "15",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-16",
+  "e": "Assinale a frase em que ocorre uma falha de construção, por não obedecer às próprias promessas do texto.",
+  "alt": [
+   "Todos os livros podem ser divididos em duas classes: os do momento e os de todos os tempos.",
+   "Vi três pessoas pela janela: de longe, meu pai e, além dele, os meus vizinhos.",
+   "Aqui estão minhas quatro medalhas: a da verdade, a da amizade e, além delas, a da solidariedade.",
+   "Aqui está minha idade: 89 anos bem vividos.",
+   "Aqui digo uma frase de gênio: Para saber falar é preciso saber escutar."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "16",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-17",
+  "e": "Assinale a frase em que o termo sublinhado não estabelece relação de coesão com nenhum termo anterior.",
+  "alt": [
+   "Um livro é um espelho: quando um macaco se olha n̲e̲l̲e̲, não pode ver refletido nenhum apóstolo.",
+   "O selo é um ser pegajoso c̲u̲j̲o̲ destino é viajar.",
+   "Pela palavra, o homem é superior ao animal; pelo silêncio, é superior a e̲l̲e̲ ̲m̲e̲s̲m̲o̲.",
+   "Sempre digo que o pior da bofetada é o̲ ̲s̲o̲m̲.",
+   "As mulheres preferem tabloides porque s̲e̲u̲s̲ braços são mais curtos."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "por-interpretacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "17",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-18",
+  "e": "Assinale a frase em que está correta a grafia da palavra sublinhada.",
+  "alt": [
+   "Não pregues p̲o̲r̲ ̲q̲u̲e̲ tens que dizer alguma coisa, mas por teres alguma coisa para dizer.",
+   "Felizes os povos sem correio p̲o̲r̲q̲u̲e̲ neles não há o enfado de responder cartas.",
+   "P̲o̲r̲q̲u̲e̲ nenhum imperador está acima da gramática?",
+   "O p̲o̲r̲ ̲q̲u̲ê̲ da criação das línguas é para que as pessoas não pudessem se entender.",
+   "A condição soberana da sabedoria é o silêncio, p̲o̲r̲q̲u̲ê̲?"
+  ],
+  "g": "B",
+  "j": "",
+  "a": "por-pontuacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "18",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-19",
+  "e": "Assinale a frase que não apresenta nenhum termo em elipse ou zeugma.",
+  "alt": [
+   "Citação é a ação de repetir de maneira errada as palavras do outro.",
+   "Para meias palavras, o dobro do cuidado.",
+   "Você pode provar qualquer coisa com estatísticas, exceto a verdade.",
+   "Que o Universo se cale e me escute falar.",
+   "Quando necessito ler um livro, eu mesmo escrevo."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "por-concordancia",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "19",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-20",
+  "e": "Assinale a frase que mostra uma falha de pontuação.",
+  "alt": [
+   "Quando o fluido de uma ideia poderosa impregna o ambiente, é indiferente a personalidade do orador.",
+   "Tudo o que você diz fala de você, principalmente quando fala do outro.",
+   "Eu nunca conheci um matemático, capaz de argumentação.",
+   "É bom falar e melhor calar-se, mas os dois são maus, quando em excesso.",
+   "O silêncio é a maior persecução; os santos nunca se calaram."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "por-pontuacao",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (NAV Brasil)",
+  "num": "20",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-31",
+  "e": "Alberto, 80 anos, professor aposentado, está apresentando sintomas da doença de Parkinson e decidiu fazer um testamento vital, declarando que não quer ser submetido a intervenções médicas invasivas para prolongamento de sua vida caso não seja mais capaz de se comunicar. Alberto justificou que teve uma vida plena e produtiva e quer poder morrer em paz e com dignidade.\nConsiderando a teoria do psicólogo Erik Erikson sobre o desenvolvimento psicossocial, é correto afirmar que",
+  "alt": [
+   "a opção pelos cuidados paliativos revela a sublimação dos instintos autoagressivos do idoso.",
+   "Alberto não aceita a perda da autonomia decorrente de sua doença do neurodesenvolvimento.",
+   "Alberto demonstra ter resolvido com sucesso o conflito entre integridade do ego e desespero.",
+   "a doença de Parkinson acelera o declínio cognitivo característico dessa fase do desenvolvimento humano.",
+   "Alberto evidencia traços depressivos ao optar pelo suicídio assistido em suas diretivas antecipadas de vontade."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "31",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-32",
+  "e": "A institucionalização prolongada de crianças em tenra idade traz repercussões emocionais que impactam o desenvolvimento global ao longo da vida. O psicanalista René Spitz descreveu um quadro caracterizado por graves alterações físicas e psíquicas em bebês, decorrentes da privação afetiva total, podendo levar à morte da criança.\nA esse quadro extremo, Spitz deu o nome de",
+  "alt": [
+   "hospitalismo.",
+   "depressão anaclítica.",
+   "transtorno de desapego.",
+   "posição maníaco-depressiva.",
+   "síndrome de privação materna."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "32",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-33",
+  "e": "Em 2026, o Brasil realizará eleições para cargos dos Poderes Executivo e Legislativo, em âmbito nacional e estadual. Adriana, 19 anos, possui diagnóstico de deficiência intelectual e cursou até o primeiro segmento do ensino fundamental.\nConsiderando essa situação, é correto afirmar que",
+  "alt": [
+   "a legislação brasileira veda a participação de pessoas com doença mental nas eleições.",
+   "Adriana precisará de adaptações razoáveis nas urnas para exercer o capacitismo de votar.",
+   "as barreiras atitudinais fomentam a inclusão de pessoas com deficiência nos espaços comunitários.",
+   "os direitos civis de Adriana, como votar e se casar, não são afetados por sua deficiência intelectual.",
+   "Adriana conseguirá votar se for disponibilizada tecnologia assistiva para sua mobilidade."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "33",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-34",
+  "e": "O testemunho de dezenas de moradores de prédios vizinhos sobre o ataque e a morte da jovem Kitty Genovese, nos anos 1960, tornou-se um caso paradigmático para a Psicologia Social, especialmente pelo fato de que nenhuma intervenção ocorreu durante o episódio.\nSobre o caso apresentado, avalie as afirmativas a seguir.\nI. A probabilidade de uma vítima receber ajuda diminui à medida que aumenta o número de espectadores, pois cada indivíduo tende a supor que outro intervirá.\nII. A inação não decorre necessariamente de falta de empatia, mas de um fenômeno social complexo em que a presença de outros influencia o comportamento, podendo levar à difusão de responsabilidade.\nIII. O medo de errar ou passar vergonha – medo da avaliação do grupo – faz com que as pessoas hesitem em agir.\nEstá correto o que se afirma em",
+  "alt": [
+   "I, apenas.",
+   "II, apenas.",
+   "III, apenas.",
+   "I e II, apenas.",
+   "I, II e III."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "34",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-35",
+  "e": "Paula é professora de classe do Ensino Fundamental 1 e percebeu empiricamente que seus alunos conseguem aprender mais rápido novas competências quando são colocados para fazerem os trabalhos em duplas, pois a interação social com pares mais aptos permite a troca de experiências e o aprendizado.\nAo desenvolver essa estratégia, a professora está colocando em prática o conceito de Lev Vygotsky sobre a",
+  "alt": [
+   "Zona de Desenvolvimento Real.",
+   "Zona de Desenvolvimento Proximal.",
+   "Zona de Competência Capaz.",
+   "Zona de Desenvolvimento Mediada.",
+   "Zona de Competência Possível."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "35",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-36",
+  "e": "Enzo tem três anos e apresenta características típicas do egocentrismo infantil na interpretação do mundo a partir de sua própria vivência, atribuindo responsabilidade ao mundo inanimado por coisas que lhe acontecem. Como exemplo, recentemente chamou a rua de boba por ter tropeçado e caído nela.\nOs comportamentos de Enzo são descritos por Piaget como parte do estágio",
+  "alt": [
+   "sensório-motor.",
+   "pré-operacional ou simbólico.",
+   "operatório-concreto.",
+   "operatório-formal.",
+   "da Iniciativa versus Culpa."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "36",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-37",
+  "e": "Em um dos estudos pioneiros sobre estigma, Erving Goffman sustentou que",
+  "alt": [
+   "o estigma é um atributo intrínseco, derivado da falha em atingir a um desejo interno.",
+   "o estigma surge da competição real entre grupos por recursos escassos (emprego, poder, território).",
+   "as prisões e os hospitais psiquiátricos funcionam como instituições totais que moldam a identidade dos internos.",
+   "a exclusão social não tem relação com o estigma e o preconceito, mas deriva de mérito pessoal.",
+   "a seletividade penal opera como um mecanismo de diminuição das desigualdades sociais."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "37",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-38",
+  "e": "Tomando por referência a perspectiva sócio-histórica de Silvia Lane, assinale a afirmativa que apresenta corretamente a noção de grupo.",
+  "alt": [
+   "O grupo coeso ou estruturado é ideal, pois os processos de interação tornam-se circulares.",
+   "Todo grupo exerce a função de manter as relações sociais desenvolvidas em decorrência das relações de produção.",
+   "A função do grupo é definir papéis e garantir a produtividade social, disseminando valores de bem-estar e harmonia coletiva.",
+   "O grupo é uma condição necessária para conhecermos as determinações sociais que agem sobre o indivíduo e sua ação como sujeito histórico.",
+   "A dicotomia real entre Indivíduo e Grupo possibilita compreender que toda ação transformadora da sociedade só pode ocorrer quando indivíduos se agrupam."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-psicoterapia",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "38",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-39",
+  "e": "Jacques Lacan, em Os Complexos Familiares, destaca a relação entre a formação do indivíduo e a organização cultural, propondo três etapas fundamentais do desenvolvimento psíquico.\nEssas etapas, que se iniciam com a imago materna, passam pela relação imaginária com o outro e culminam na triangulação familiar, são denominadas",
+  "alt": [
+   "fase oral, anal e fálica.",
+   "complexo de desmame, de intrusão e de Édipo.",
+   "fase oral, castração e complexo de Édipo.",
+   "complexo de desmame, de Édipo e latência.",
+   "fase narcísica, fálica e castração."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "39",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-40",
+  "e": "A fim de discutir os processos de exclusão, a autora Bader Sawaia adota a noção de dialética exclusão/inclusão e busca superar a moralização do indivíduo em razão de sua situação social.\nCom base na perspectiva da autora, assinale a afirmativa correta.",
+  "alt": [
+   "É no sujeito que se manifestam as várias formas de exclusão, sendo este capaz de, por si mesmo, superá-las.",
+   "A exclusão é um processo complexo, configurando um estado no qual o preconceito de raça prevalece sobre o de classe, idade e gênero.",
+   "A preocupação central das pessoas excluídas é a sobrevivência, em detrimento dos aspectos emocionais e afetivos.",
+   "O sofrimento da exclusão tem gênese causal no indivíduo, sendo secundárias as intersubjetividades delineadas socialmente.",
+   "É preciso associar duas estratégias no enfrentamento da exclusão, uma de ordem material e jurídica, e outra de ordem afetiva e intersubjetiva."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "40",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-41",
+  "e": "A psicopatologia estuda as alterações dos processos psicológicos básicos, cujas disfunções constituem critérios.\nDe acordo com o DSM-5, os transtornos psicóticos apresentam como características diagnósticas centrais alterações de",
+  "alt": [
+   "humor e memória.",
+   "motivação e cognição.",
+   "atenção e aprendizagem.",
+   "percepção e pensamento.",
+   "personalidade e comportamento."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-psicopatologia",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "41",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-42",
+  "e": "Claudia, advogada, apresenta crises de ansiedade em ambientes fechados e evita utilizar elevadores. Ao ser contratada para trabalhar em um escritório localizado no 20º andar de um edifício comercial, procurou uma psicóloga que utiliza a Terapia Cognitivo-Comportamental (TCC).\nConsiderando a técnica da dessensibilização sistemática empregada no tratamento de fobias, assinale a afirmativa correta.",
+  "alt": [
+   "Claudia será estimulada a rememorar a situação original traumática de ter ficado presa no elevador em sua infância.",
+   "A psicoterapeuta ajudará Claudia a questionar os pensamentos catastróficos que a invadem cada vez que entra em um elevador.",
+   "Claudia se forçará a entrar no elevador e a subir e descer várias vezes até se acostumar e superar a sensação de pânico.",
+   "Claudia aprenderá estratégias de mindfulness para não deixar seu pensamento e sentimentos se afastarem da experiência objetiva presente.",
+   "Claudia será acompanhada na aproximação progressiva da situação temida, enquanto se promove a redução de seu nível de ansiedade ao longo do processo."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-psicoterapia",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "42",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-43",
+  "e": "No processo de avaliação psicológica, as entrevistas desempenham um papel fundamental em todas as suas etapas.\nMarcelo, de 10 anos, está sendo submetido a uma avaliação psicológica conduzida pela psicóloga Erika, a pedido da escola, em razão de dificuldades de concentração e aprendizagem.\nAcerca da entrevista devolutiva nesse contexto, analise as afirmativas a seguir.\nI. Para a entrega do laudo psicológico, é dever da psicóloga realizar ao menos uma entrevista devolutiva aos responsáveis legais da criança.\nII. Na entrevista devolutiva, serão indicadas as possibilidades de encaminhamento ou de continuidade dos serviços psicológicos, além de outras orientações.\nIII. Erika será responsável pelo uso do laudo pelos pais de Marcelo e pela escola após a entrega do documento psicológico.\nEstá correto o que se afirma em",
+  "alt": [
+   "I, apenas.",
+   "I e II, apenas.",
+   "I e III, apenas.",
+   "II e III, apenas.",
+   "I, II e III."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "43",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-44",
+  "e": "Renato encontra-se em situação de rua em consequência do uso de crack. Sobre essa substância psicoativa e seus efeitos, avalie os as afirmativas a seguir e assinale (V) para a verdadeiro e (F) para a falso.\n( ) O crack é uma substância depressora do Sistema Nervoso Central.\n( ) A intoxicação aguda pelo crack causa agitação psicomotora e paranoia.\n( ) A tolerância ao crack induz o usuário a aumentar o consumo da substância.\n( ) A fissura pela droga é um dos sintomas da síndrome de abstinência.\nAs afirmativas são, respectivamente, segundo a ordem apresentada, é",
+  "alt": [
+   "V – V – V – V.",
+   "F – V – V – V.",
+   "F – F – V – F.",
+   "V – F – F – F.",
+   "V – F – F – V."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-psicopatologia",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "44",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-45",
+  "e": "A avaliação psicológica é uma etapa obrigatória e eliminatória em alguns concursos públicos, destinada à identificação de candidatos cujos perfis sejam compatíveis com as exigências de cargos específicos.\nSobre a avaliação psicológica, nesse contexto, é correto afirmar que",
+  "alt": [
+   "os testes psicológicos projetivos constituem o instrumento por excelência para a aferição das competências técnicas dos candidatos.",
+   "a testagem psicológica constitui método exclusivo de avaliação, por evitar a subjetividade inerente às entrevistas.",
+   "a avaliação psicológica tem, também, a finalidade de realizar psicodiagnóstico com o objetivo de identificar psicopatologias.",
+   "a banca examinadora responsável pela avaliação psicológica deverá encaminhar para tratamento psicoterápico os candidatos considerados inaptos para o cargo.",
+   "o candidato considerado inapto, em razão de características psicológicas restritivas ou impeditivas para o exercício do cargo, tem direito à entrevista devolutiva, na qual lhe serão esclarecidos os motivos da inaptidão."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "45",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-46",
+  "e": "Assinale a afirmativa correta a respeito da Psicologia Humanista.",
+  "alt": [
+   "Faz uso de técnicas que objetivam mudar comportamentos ou pensamentos disfuncionais.",
+   "Valoriza a experiência presente e a percepção consciente do indivíduo.",
+   "Defende o papel do ambiente e das experiências sociais na modelagem da subjetividade.",
+   "Considera o impacto de traumas infantis inconscientes no comportamento.",
+   "Procura, nas experiências passadas, as origens do sofrimento psíquico atual."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "46",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-47",
+  "e": "Marília deu à luz ao seu filho, Thiago, há quatro meses e, por cerca de duas semanas depois do parto, sentiu-se sobrecarregada, ansiosa e com dificuldades para dormir, chorando constantemente. Atualmente o quadro já foi superado.\nApesar da delicadeza e complexidade do processo psicodiagnóstico, é correto afirmar que os comportamentos de Marília são indicativos de",
+  "alt": [
+   "baby blues.",
+   "depressão pós-parto.",
+   "depressão puerperal.",
+   "psicose puerperal.",
+   "puerpério tardio."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "47",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-48",
+  "e": "Maurício é psicólogo escolar e, diante de dificuldades de interação entre algumas crianças, passou a sentar-se próximo a elas durante o recreio para observar seus comportamentos sociais. Sem interagir com as crianças, ele registra e analisa suas observações, com o objetivo de posteriormente planejar intervenções no ambiente escolar.\nNessa situação, a atuação do psicólogo caracteriza-se como",
+  "alt": [
+   "observação controlada.",
+   "observação de campo.",
+   "observação participante.",
+   "observação laboratorial.",
+   "observação ativa."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "48",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-49",
+  "e": "Júlia irá se aposentar como psicóloga do DETRAN após anos de trabalho na instituição.\nCom relação às avaliações desenvolvidas pela psicóloga, podemos afirmar corretamente que",
+  "alt": [
+   "todas poderão ser descartadas no momento de sua aposentadoria.",
+   "deverão ser guardadas pelo prazo mínimo de cinco anos desde sua produção.",
+   "todas deverão ser descartadas quando ela se aposentar do trabalho.",
+   "precisarão ser conservadas pelo prazo máximo de um ano desde sua confecção.",
+   "os documentos psicológicos do DETRAN não precisam ser guardados."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "49",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-50",
+  "e": "No exercício profissional, o psicólogo pode ser solicitado a emitir diferentes modalidades de documentos escritos, como declaração, atestado, relatório, laudo e parecer psicológico, cada qual com finalidade específica.\nNesse contexto, assinale a afirmativa correta acerca do atestado psicológico.",
+  "alt": [
+   "Consiste em um documento escrito que tem por finalidade registrar, de forma objetiva e sucinta, informações sobre o tempo de acompanhamento, dias e horários da pessoa atendida.",
+   "Consiste em um documento que, mediante exposição escrita, descritiva e circunstanciada, considera os condicionantes históricos e sociais da pessoa, grupo ou instituição atendida.",
+   "Visa a comunicar a atuação profissional em diferentes processos de trabalho já desenvolvidos ou em desenvolvimento, podendo gerar orientações, recomendações, encaminhamentos e intervenções.",
+   "Deve apresentar os procedimentos e as conclusões gerados pelo processo de avaliação psicológica, limitando-se a fornecer as informações necessárias e relacionadas à demanda e relatar, dentre outros aspectos, o diagnóstico e o prognóstico.",
+   "Presta-se a comunicar o diagnóstico de condições mentais que justifiquem se a pessoa atendida está apta ou não para atividades específicas, como assumir cargo público, após realização de um processo de avaliação psicológica."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "50",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-51",
+  "e": "A Resolução CFP nº 31, de 15 de dezembro de 2022, estabelece diretrizes para a realização de Avaliação Psicológica no exercício profissional da psicóloga e do psicólogo, e regulamenta o Sistema de Avaliação de Testes Psicológicos - SATEPSI.\nDe acordo com a resolução, assinale a afirmativa correta.",
+  "alt": [
+   "Inventários e questionários são instrumentos abarcados pelos testes psicológicos.",
+   "A manutenção dos registros de atendimentos, no processo de avaliação psicológica, é facultativa.",
+   "Os relatórios de equipes multiprofissionais são fontes fundamentais de informação na avaliação psicológica.",
+   "Os registros de observação de comportamentos, obtidos por meio de técnicas de grupo, são fontes complementares de informação na avaliação psicológica.",
+   "Na realização de pesquisas para a produção de desenvolvimento de tecnologias, o psicólogo considerará a sexualidade e a orientação sexual como pertencentes à natureza inata da pessoa humana."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "51",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-52",
+  "e": "Segundo Sándor Ferenczi, para que um trauma seja patogênico, é necessário haver dois momentos. O primeiro corresponde à confusão entre a “linguagem da ternura” da criança e a “linguagem da paixão” do adulto, produzindo um estado de comoção psíquica pela impossibilidade de compreensão da experiência de choque.\nContudo, é o segundo momento que determina o caráter propriamente traumático, podendo levar à clivagem do Eu na criança.\nFerenczi denomina esse segundo momento de",
+  "alt": [
+   "inibição.",
+   "recalque.",
+   "castração.",
+   "forclusão.",
+   "desmentido."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "52",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-53",
+  "e": "Freud articula, no campo da técnica psicanalítica, um tipo de inferência do analista que se organiza em forma de narrativa sobre aspectos da história infantil do analisante, apoiando-se em interpretações parciais previamente construídas. Essa construção visa suprir as lacunas da rememoração e constitui um trabalho preliminar do analista em relação ao processo do analisante.\nO enunciado descreve o trabalho de",
+  "alt": [
+   "catarse.",
+   "construção.",
+   "técnica ativa.",
+   "associação livre.",
+   "abstinência do analista."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "53",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-54",
+  "e": "No campo da entrevista clínica de orientação psicanalítica, considera-se um processo constitutivo do tratamento em que os desejos inconscientes do analisando, relacionados a objetos externos, tendem a se repetir na figura do analista, que passa a ocupar a posição desses diversos objetos.\nTrata-se do fenômeno de",
+  "alt": [
+   "devaneio.",
+   "transferência.",
+   "perlaboração.",
+   "rememoração.",
+   "passagem ao ato."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-abordagens",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "54",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-55",
+  "e": "A interface entre a Psicologia e o campo jurídico tem proporcionado importantes avanços para ambas as áreas, ao favorecer uma compreensão mais ampla e interdisciplinar das demandas relacionadas ao conflito com a lei, contemplando a análise integral dos aspectos subjetivos, sociais e institucionais envolvidos.\nQuanto à atuação do psicólogo, assinale a afirmativa que descreve corretamente uma de suas atribuições nesse campo de atuação.",
+  "alt": [
+   "Elaborar documentos psicológicos para o Sistema de Justiça, sempre voltados à garantia do Direito Penal e à preservação do cumprimento da pena de forma integral, respeitados o sigilo, a autonomia profissional e a técnica.",
+   "Realizar procedimentos técnicos de acolhimento, orientação, avaliação e encaminhamento de todos os indivíduos ligados ao fenômeno da violência, inclusive com objetivos preventivos.",
+   "Oferecer atendimento psicológico às vítimas de pessoas privadas de liberdade e submetidas à medida de segurança, se apresentar indicação da psicopatologia de referência e do tempo estimado de tratamento, bem como prestar atendimento às respectivas famílias.",
+   "Promover intervenções para a solução de conflitos por meios autocompositivos, como negociação, mediação, contratação particular, intermediação arbitrária, conciliação, práticas restaurativas e convenções processuais prévias.",
+   "Analisar a violência em uma dimensão restritiva ao caso concreto, excluindo a desigualdade estrutural por meio de atuação interseccional e em interlocução com espaços de formulação, gestão e execução das políticas, além de contribuir na formulação, análise, problematização, revisão e interpretação das leis."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "55",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-56",
+  "e": "A escuta qualificada e o acolhimento de crianças e adolescentes vítimas de violência devem ser realizados sob rigor ético e técnico, com base na proteção integral e no cuidado centrado na singularidade, dignidade e segurança do sujeito.\nSobre os pontos abordados, assinale a afirmativa correta.",
+  "alt": [
+   "O acolhimento depende de processos disciplinares prévios, embora se integre ao sistema de enfrentamento das violências, que inclui medidas de prevenção, detecção, proteção e responsabilização.",
+   "O entrevistador deve assegurar a narrativa livre e espontânea da criança ou adolescente, podendo interromper o relato e priorizar perguntas previamente elaboradas pelo magistrado, além de realizar outras sugestionáveis, em linguagem adequada à faixa etária e ao desenvolvimento, visando à verdade.",
+   "A escuta especializada é realizada na rede de proteção, pública e privada, em caráter protetivo e punitivo, visando ao cuidado e acolhimento da criança ou adolescente, respeitando o tempo subjetivo e culminando no cumprimento da pena.",
+   "Para a análise do caso concreto, não considera o contexto familiar e social e somente após o trânsito em julgado orienta intervenções no SUAS e na rede intersetorial, sendo essencial ao aumento da notificação e à definição do caminho a seguir diante de situações de violência.",
+   "O depoimento especial possui caráter investigativo e finalidade probatória, destinado à apuração de situações de violência, visando à produção de prova em ambiente adequado, por profissional capacitado, para minimizar a revitimização e preservar a integridade psíquica e emocional."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "56",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-57",
+  "e": "Frente às ações de guarda e regulamentação de convivência familiar, a avaliação psicológica judicial constitui importante meio de prova, cuja materialização se dá por laudo psicológico pericial, documento técnico destinado a subsidiar o convencimento do magistrado.\nConsiderando a legislação aplicável, assinale a afirmativa correta.",
+  "alt": [
+   "O laudo psicológico pericial deve limitar-se à descrição subjetiva das narrativas dos genitores, sendo restrita a utilização de técnicas psicométricas, testes projetivos, relatórios escolares ou contato com outros profissionais à autorização judicial, em razão do princípio do contraditório.",
+   "A autonomia técnica do psicólogo autoriza a livre escolha dos métodos avaliativos, dispensando a explicitação, no laudo, dos procedimentos técnicos utilizados, bem como podendo inovar em métodos e aplicações, desde que a conclusão esteja em consonância com o melhor interesse da criança.",
+   "A escuta da criança ou do adolescente, em processos de guarda, possui finalidade eminentemente probatória, impondo-se ao psicólogo obter narrativa objetiva sobre os fatos litigiosos, ainda que isso a exponha ao conflito de lealdade entre pais e filhos.",
+   "A perícia psicológica em ações de guarda deve observar rigor técnico, explicitação metodológica e fundamentação científica, podendo envolver entrevistas individuais, observação lúdica, análise documental, contato com a rede de cuidado e instrumentos psicológicos validados, sem reduzir a criança ao papel de produtora de prova judicial.",
+   "A presença de silêncio, ambivalência afetiva ou oscilação de vínculo da criança entre os genitores constitui elemento sem relevância pericial, por não representar manifestação verbal inequívoca, demandando repetir sessões até que se proceda avaliação validada."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-psicodiagnostico",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "57",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-58",
+  "e": "A psicóloga escolar identificou, a partir de mudança comportamental significativa, indícios de que J., 6 anos, possa ter sido vítima de abuso sexual supostamente praticado por seu avô materno, com quem reside.\nConsiderando a legislação aplicável à escuta protegida de crianças e adolescentes, avalie as afirmativas a seguir e assinale (V) para a verdadeira e (F) para a falsa.\n( ) A oitiva de J. deverá ocorrer por meio de escuta especializada no âmbito da rede de proteção, limitada ao relato estritamente necessário ao cumprimento de sua finalidade.\n( ) No caso de J., o depoimento especial seguirá o rito cautelar de produção antecipada de prova, podendo ser realizado por autoridade judiciária ou policial, quando necessário à proteção da vítima.\n( ) O profissional poderá adaptar as perguntas à compreensão de J. e lhe esclarecer o conteúdo da denúncia, inclusive mediante leitura de peças processuais durante a oitiva, sempre que necessário.\nAs afirmativas são, respectivamente,",
+  "alt": [
+   "F – V – V.",
+   "V – V – F.",
+   "V – F – V.",
+   "V – F – F.",
+   "V – V – V."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "58",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-59",
+  "e": "Natália, 48 anos, foi diagnosticada com transtorno bipolar e apresenta limitações funcionais que comprometem sua capacidade laboral, pleiteando o Benefício de Prestação Continuada (BPC).\nÀ luz da legislação vigente, assinale a afirmativa correta.",
+  "alt": [
+   "A concessão do BPC exige a interdição civil do beneficiário, independentemente de sua capacidade de discernimento para os atos da vida civil.",
+   "A garantia de um salário mínimo mensal independe da comprovação de incapacidade de prover a própria manutenção ou de tê-la provida por sua família.",
+   "O acesso ao BPC depende de contribuição prévia mínima à Previdência Social de, ao menos, dez prestações.",
+   "O benefício é devido apenas quando houver incapacidade para a vida independente, sendo suspenso automaticamente em caso de internação, e tornando-se definitivo após dois anos.",
+   "Caberá ao Ministério Público realizar diligências e apurar eventuais irregularidades na gestão do benefício, podendo exigir prestação de contas quando administrado por curador, a fim de garantir sua utilização em favor do beneficiário."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "59",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-60",
+  "e": "À luz da Lei nº 15.240/2025, que alterou o Estatuto da Criança e do Adolescente (ECA), analise as afirmativas a seguir.\nI. O dever parental inclui convivência e assistência afetiva como dimensões essenciais do cuidado, integrando aspectos materiais e afetivos no desenvolvimento da criança e do adolescente.\nII. O abandono afetivo configura ilícito penal e pode gerar reparação civil, com função pedagógica e preventiva, por envolver a proteção da formação psicológica do menor.\nIII. A escola atua como agente de proteção, devendo identificar violações de direitos que ultrapassem o ambiente escolar e se relacionem à realidade familiar do aluno, ressalvados os maus-tratos de natureza afetiva.\nEstá em conformidade com as alterações legais do ECA o que se afirma em",
+  "alt": [
+   "I, apenas.",
+   "II, apenas.",
+   "I e II, apenas.",
+   "I e III, apenas.",
+   "I, II e III."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "60",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-61",
+  "e": "A proteção da pessoa idosa configura-se como resultado de uma significativa mudança de paradigma jurídico e social, especialmente diante do envelhecimento populacional, que demanda respostas institucionais e psicossociais cada vez mais abrangentes.\nA respeito da proteção jurídica da pessoa idosa e da atuação da psicologia jurídica, assinale a afirmativa correta.",
+  "alt": [
+   "A idade avançada implica automaticamente em incapacidade civil, frente à necessidade de retirar a condição de sujeito ativo do idoso pela perda natural e gradual da autonomia decisória.",
+   "A proteção ao idoso tem caráter exclusivamente assistencial, cuja necessidade de proteção e intervenção acontece mediante a existência de risco atual ou iminente e vulnerabilidade.",
+   "A pessoa idosa deixa de ser compreendida apenas sob a perspectiva da dependência e da assistência, passando a ser reconhecida como sujeito de direitos, com promoção da inserção social, fortalecendo o sentimento de pertencimento e a segurança psicológica, a partir da avaliação de sua capacidade no caso concreto.",
+   "A família não possui dever legal em relação ao idoso, quando a avaliação contextual, focar no melhor interesse da pessoa idosa, indicar que o afastamento é benéfico.",
+   "A proteção jurídica não possui impacto psicológico relevante, fundamentado na incapacidade de autoproteção, podendo ocorrer também em situações de vulnerabilidade ou violência, quando se responsabiliza o agressor com base em violência doméstica que prioriza a integridade física e patrimonial da pessoa idosa."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "61",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-62",
+  "e": "O psicólogo deve atuar com base em atualização teórica contínua, escuta empática e rigor ético, compreendendo a violência de gênero como fenômeno complexo e estrutural, a fim de evitar revitimização e promover autonomia, segurança e proteção integral da vítima.\nNesse contexto, é correto afirmar que",
+  "alt": [
+   "a mesma pena será aplicada para violência psicológica praticada com uso de tecnologias digitais, incluindo inteligência artificial, como nos casos de deepfake utilizados para humilhar ou ameaçar a vítima.",
+   "nos crimes sexuais, poderá haver redução de pena em razão da idade do agressor ou da ocorrência de prazos prescricionais, quando presentes circunstâncias legais que autorizem a diminuição da reprimenda penal.",
+   "o feminicídio acresce a pena na condição de qualificadora, conferindo maior visibilidade jurídica e reforço simbólico e penal.",
+   "existe a garantia de prioridade de atendimento no SUS, inclusive quanto à cirurgia reparadora para mulheres vítimas de violência, bem como a ampliação da rede de proteção, com funcionamento ininterrupto das delegacias da mulher e a concessão de auxílio-aluguel para mulheres em situação de risco.",
+   "nos casos de violência vicária, em que a conduta do agressor recai sobre filho menor com a finalidade de atingir a mulher, há incidência da Lei Maria da Penha e do ECA, excluindo outros dependentes ou pessoas sob sua responsabilidade."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "62",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-63",
+  "e": "M. é uma mulher trans e foi agredida por seu companheiro, R., que lhe desferiu golpes de faca, razão pela qual ela acabou saindo da residência em que ambos moravam.\nDiante dessa situação, à luz das normas de proteção às mulheres em situação de violência e da atuação profissional da Psicologia na rede de proteção, analise as assertivas a seguir.\nI. Na atuação em rede de proteção, o psicólogo poderá contribuir para a requisição de medidas protetivas de urgência, inclusive o afastamento de R. do lar e a proibição de aproximação de M.\nII. Para M. não caberá encaminhamento a abrigo para mulheres, sendo vedada essa medida em razão de sua condição trans, não se inserindo a Psicologia na articulação desse tipo de acolhimento.\nIII. No acompanhamento psicossocial, o psicólogo pode atuar na articulação da rede de proteção, incluindo o monitoramento eletrônico do agressor, com tornozeleira de delimitação de perímetro e sistema de alerta à vítima em caso de aproximação, como medida de proteção e prevenção.\nEstá correto o que se afirma em",
+  "alt": [
+   "I, apenas.",
+   "II, apenas.",
+   "I e II, apenas.",
+   "I e III, apenas.",
+   "I, II e III."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "63",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-64",
+  "e": "A atuação judicial e psicossocial em situação de risco envolvendo criança ou adolescente que manifesta o desejo de permanecer com o pai em contexto de abuso, mesmo após a fuga da mãe em razão de violência doméstica, deve observar parâmetros legais e técnico-profissionais.\nNesse contexto, é correto afirmar que",
+  "alt": [
+   "a manifestação de vontade da criança ou adolescente, ainda que em contexto de risco, possui caráter absoluto, impedindo a adoção de medidas coercitivas como a inversão de guarda, pois o princípio do melhor interesse da criança para o caso não permite relativizar sua autonomia e adiar a possibilidade da intervenção estatal.",
+   "a inversão de guarda somente pode ser determinada após o trânsito em julgado da ação principal, sendo vedadas medidas urgentes com base em cognição sumária, tendo o psicólogo a responsabilidade de impedir o impacto emocional de uma interrupção abrupta de vínculo.",
+   "a atuação do psicólogo judicial limita-se à descrição dos vínculos familiares, tendo capacidade técnica para sugestionar dinâmica de vínculo patológico e o risco psíquico e físico, traduzindo comportamentos em indicadores técnicos.",
+   "em situação de risco grave à integridade física ou psicológica, a autoridade judiciária pode determinar medidas imediatas, como a inversão de guarda e retirada compulsória, com base em prova técnica psicossocial e no melhor interesse da criança.",
+   "a existência de vínculo afetivo entre a criança e o genitor afasta, por si só, a possibilidade de caracterização de situação de risco, sob a fundamentação de a assistência afetiva fazer parte da proteção integral."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "64",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-65",
+  "e": "Considerando o sistema de garantia de direitos da criança e do adolescente vítima ou testemunha de violência, analise as afirmativas a seguir acerca da escuta especializada e do depoimento especial.\nI. A escuta especializada consiste em procedimento de entrevista realizado perante órgão da rede de proteção, limitado ao relato estritamente necessário ao cumprimento de sua finalidade.\nII. O depoimento especial corresponde à oitiva de criança ou adolescente vítima ou testemunha de violência, perante autoridade policial ou judiciária, devendo, sempre que possível, ser realizado uma única vez.\nIII. Em caso de violência sexual, o depoimento especial seguirá o rito cautelar de produção antecipada de prova.\nIV. A escuta especializada possui natureza probatória judicial e substitui integralmente o depoimento especial sempre que realizada por psicólogo do Poder Judiciário.\nEstá correto o que se afirma em",
+  "alt": [
+   "I, II e III, apenas.",
+   "I e IV, apenas.",
+   "II, III e IV, apenas.",
+   "I, II, III e IV.",
+   "III e IV, apenas."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "65",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-66",
+  "e": "Salvador, 84 anos, viúvo, aposentado, apresenta diagnóstico de comprometimento cognitivo grave, com prejuízo de memória e autonomia, sem interdição judicial formalizada. Seu filho único, Marcelo, administra seu patrimônio por procuração particular, passou a realizar empréstimos consignados sucessivos, reter o cartão do benefício previdenciário do pai e omitir informações sobre saldo bancário. Em determinada ocasião, Marcelo dirigiu-se à instituição bancária para contratar novo empréstimo ao idoso, o qual foi negado pela funcionária Lúcia, que alegou superendividamento ponto. Diante da gravidade da situação, a funcionária fez uma denúncia anônima às autoridades competentes. Em ação penal, o magistrado nomeou o psicólogo do TJSC, João, como perito, para avaliar a vulnerabilidade cognitiva e a autonomia da vítima ao tempo dos fatos. João e Marcelo possuem vínculo social pretérito, mantendo contato atual.\nÀ luz do Estatuto da Pessoa Idosa, do Código Penal, do Código de Processo Penal e da técnica pericial psicológica, assinale a afirmativa correta.",
+  "alt": [
+   "A ausência de interdição impede o reconhecimento dos crimes do Estatuto da Pessoa Idosa, devendo o caso ser analisado apenas pelo Código Penal; apenas Lúcia responde por discriminação. João pode atuar como perito, pois vínculo social remoto não gera suspeição.",
+   "A perícia psicológica depende de curatela ou decisão apoiada, e o vínculo social entre perito e investigado não interfere na atuação. A negativa de crédito por superendividamento não constitui crime.",
+   "A conduta de Marcelo não se enquadra no Estatuto da Pessoa Idosa, apenas em agravante no Código Penal. João deve declarar suspeição e se afastar da perícia por vínculo pessoal.",
+   "A ausência de interdição não impede a configuração dos crimes. A conduta de Marcelo configura crime previsto no Estatuto da Pessoa Idosa. A denúncia anônima pode iniciar investigação. A perícia psicológica deve se restringir à avaliação atual da vítima, sendo vedada a reconstrução retrospectiva do estado cognitivo ao tempo dos fatos.",
+   "A ausência de interdição não impede crimes, e Lúcia está protegida pelo Estatuto em razão do superendividamento. A denúncia anônima pode iniciar investigação. João deve se afastar, pois declaração de imparcialidade não afasta suspeição objetiva."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "66",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-67",
+  "e": "À luz do Estatuto da Pessoa Idosa (Lei nº 10.741/2003), considerando a organização jurisdicional voltada à tutela de seus direitos e as competências típicas de uma Vara Especializada da Pessoa Idosa, assinale a opção que descreve incorretamente situação abrangida por sua atuação jurisdicional.",
+  "alt": [
+   "Antunes, 73 anos, é investigado pela prática de crime de natureza sexual contra terceiro, sendo instaurado procedimento criminal para apuração dos fatos.",
+   "Benedito, 69 anos, pretende formalizar contrato de união estável com seu companheiro, enfrentando resistência familiar quanto à administração de seus bens.",
+   "Cassiana, 67 anos, artesã catarinense, teve enorme prejuízo pois sua entrega foi extraviada por empresa prestadora de serviço público, tendo ela executado a empresa pela responsabilidade de seu prejuízo.",
+   "Deni, 82 anos, residente em instituição de longa permanência, apresenta quadro de isolamento social, ausência de visitas familiares e indícios de negligência afetiva, sendo comunicada a situação ao Ministério Público.",
+   "Emerildo, 72 anos, tem o patrimônio administrado pelo filho mas há suspeita de apropriação indevida e necessidade de pedido de prestação de contas, bloqueio de bens e proteção patrimonial."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "67",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-68",
+  "e": "Considerando o Sistema Único de Assistência Social (SUAS), analise as afirmativas a seguir sobre a concessão do benefício eventual na modalidade indicada, e assinale a opção de quem não terá direito à concessão do benefício provisório.",
+  "alt": [
+   "Elza, residente em área rural, teve sua moradia preservada após fortes chuvas que devastaram a comunidade, pleiteando auxílio por calamidade pública em razão do aumento do trajeto ao trabalho e da perda de documentos durante o deslocamento.",
+   "Após o falecimento de Enrico, único provedor da família, sua companheira Edyr, cuidadora de filho com TEA nível 3, poderá requerer auxílio funeral para despesas de velório e sepultamento.",
+   "Edna, em vulnerabilidade socioeconômica, deu à luz feto natimorto e necessita de apoio material e psicossocial no pós-parto, podendo requerer auxílio natalidade mesmo sem contribuição previdenciária.",
+   "Elma, viúva, mãe solo de criança de 2 anos, desempregada e sem rede de apoio, em risco de perda da moradia, requer benefício eventual por vulnerabilidade temporária.",
+   "Eny, empregada formal, perdeu residência e bens essenciais em desabamento causado por incêndio próximo à sua casa, requerendo auxílio por situação de calamidade pública."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "68",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-69",
+  "e": "Considerando a Resolução CFP nº 008/2010, analise as afirmativas a seguir sobre a atuação do psicólogo perito e do assistente técnico no âmbito do Poder Judiciário.\nI. O trabalho pericial pode incluir entrevistas, observações, visitas domiciliares e institucionais, testes psicológicos e outros instrumentos reconhecidos, devendo tais procedimentos respeitar a dignidade do periciando e dialogar com o princípio da integralidade, ao considerar o sujeito em sua multidimensionalidade.\nII. O psicólogo assistente técnico, por ser profissional de confiança da parte, pode acompanhar presencialmente os procedimentos realizados pelo perito, desde que não interfira na condução técnica, garantindo o contraditório e a ampla defesa.\nIII. O assistente técnico exerce função de assessoramento à parte, podendo elaborar quesitos e pareceres críticos, não estando sujeito a impedimento ou suspeição, diferentemente do perito, o que se articula com a lógica de equidade ao assegurar equilíbrio técnico entre as partes.\nEstá correto o que se afirma em",
+  "alt": [
+   "I, apenas.",
+   "II, apenas.",
+   "I e II, apenas.",
+   "I e III, apenas.",
+   "I, II e III."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-etica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "69",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-70",
+  "e": "Analise as afirmativas a seguir sobre a Política Nacional de Assistência Social (PNAS) no contexto do Sistema Único de Assistência Social (SUAS) e o papel do psicólogo no sistema, e assinale (V) para a verdadeira e (F) para a falsa.\n( ) A PNAS adota a matricialidade sociofamiliar como eixo estruturante, tendo a família como núcleo central de intervenção, visando ao fortalecimento de vínculos afetivos, familiares e comunitários e à proteção integral dos sujeitos.\n( ) Em relação à efetivação dos direitos socioassistenciais e à proteção da pessoa com transtorno mental em conflito com a lei, o TJSC implementa a Política Antimanicomial do Poder Judiciário, articulando fluxos de atenção, desinstitucionalização e integração com a RAPS e o SUAS.\n( ) A atuação do psicólogo no SUAS deve promover o reconhecimento dos usuários como sujeitos de direitos, articulando fenômenos psicológicos à realidade social, histórica e territorial, sem fragmentação do sujeito, mas inserindo sua subjetividade no contexto social.\nAs afirmativas são, respectivamente,",
+  "alt": [
+   "V – F – V.",
+   "F – V – F.",
+   "V – V – F.",
+   "F – V – V.",
+   "V – V – V."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-equipe",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "70",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-71",
+  "e": "Silvio, 15 anos, procurou a coordenação pedagógica de sua escola para relatar que vem sofrendo bullying por parte de colegas, que zombam de seu sotaque nordestino.\nUma intervenção de mediação escolar nessa situação terá como característica",
+  "alt": [
+   "a incriminação dos alunos que manifestam preconceito cultural.",
+   "a designação de um professor para arbitrar o conflito entre os alunos.",
+   "a intimação dos alunos e dos responsáveis legais para os círculos de construção de paz.",
+   "a facilitação do diálogo entre os envolvidos visando a solução autocompositiva do conflito.",
+   "a realização de palestras educativas para promoção da tolerância e do respeito às diferenças."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "71",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-72",
+  "e": "O juiz aplicou a Antonio uma medida de segurança de internação em um hospital de custódia pelo cometimento de um crime quando ele se encontrava em surto psicótico. Antonio ficou internado por 7 anos e perdeu os vínculos com sua família.\nDiante do quadro apresentado e das diretrizes da Política Nacional de Saúde Mental, assinale a opção que apresenta a providência correta no interesse de Antonio.",
+  "alt": [
+   "Considerando a alta hospitalar, Antonio está pronto para retomar uma vida autônoma exercendo atividade laborativa.",
+   "Antonio poderá ser referenciado para um serviço residencial terapêutico e para o CAPS do território.",
+   "Com o final do cumprimento da pena, Antonio poderá ser transferido para um hospital psiquiátrico.",
+   "Antonio poderá se beneficiar da proteção de uma comunidade terapêutica, onde terá moradia e tratamento.",
+   "Como Antonio é incapacitado por doença mental, o juiz indicará um tutor para assumir os cuidados integrais necessários."
+  ],
+  "g": "B",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "72",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-73",
+  "e": "A dependência de telas e de jogos eletrônicos é hoje reconhecida como uma preocupante questão de saúde pública.\nDe acordo com as diretrizes de proteção à criança e ao adolescente no ambiente digital, constituem estratégias de prevenção:\nI. uma maior supervisão parental quanto à forma de uso das telas;\nII. a delimitação de tempo de uso de acordo com a faixa etária; e\nIII. o incentivo a atividades de lazer off-line.\nEstá correto o que se afirma em",
+  "alt": [
+   "I, apenas.",
+   "I e II, apenas.",
+   "I e III, apenas.",
+   "II e III, apenas.",
+   "I, II e III."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-eca",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "73",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-74",
+  "e": "Pedro, 9 anos, tem o diagnóstico de TDAH. A inclusão de alunos com TDAH em salas de aula regulares é uma tarefa desafiadora.\nDentre as estratégias recomendadas para o atendimento às necessidades de alunos como Pedro podemos apontar",
+  "alt": [
+   "o emprego de medidas disciplinares para a contenção da impulsividade.",
+   "a realização de tarefas escolares em espaço separado dos demais alunos.",
+   "a divisão das tarefas maiores em subtarefas para ajudar no foco e na realização.",
+   "a oferta de estímulos variados e constantes para evitar que o aluno se entedie.",
+   "a disponibilização de auxiliar para o acompanhamento nas atividades de higiene e alimentação."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-desenvolvimento",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "74",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-75",
+  "e": "A psicóloga Eliana integra a equipe técnica do Tribunal de Justiça de Santa Catarina (TJSC) e foi designada para atuar em procedimento que apura possível violação do direito à educação de duas crianças, de 8 e 10 anos, diante de informações de que ambas nunca frequentaram a escola. Durante entrevistas com Camila e José, pais das crianças, a profissional teve acesso a informações de natureza sigilosa sobre a família, sem relação com o objeto da avaliação e sem indícios de maus-tratos, negligência ou qualquer outra situação de risco.\nDiante desse caso hipotético, é correto afirmar que",
+  "alt": [
+   "Eliana deve consignar todas as informações que ouvir em seu relatório.",
+   "a psicóloga necessita informar verbalmente tudo ao promotor e ao magistrado.",
+   "a profissional deve reportar nos autos apenas o que se relaciona ao Procedimento Administrativo.",
+   "ela tem o dever funcional de relatar tudo que escuta ao seu chefe hierárquico na equipe de Psicologia.",
+   "Eliana está subordinada tecnicamente ao promotor e deve relatar tudo que ouve para ele."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-etica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "75",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-76",
+  "e": "Acerca do fracasso escolar, de seus fatores associados e de seus impactos sociais, analise as afirmativas a seguir e assinale (V) para a verdadeira e (F) para a falsa.\n( ) Gera exclusão social, dificuldades de inserção no mercado de trabalho e perpetua o ciclo de pobreza.\n( ) Afeta notadamente as meninas brancas, estudantes de regiões centrais das cidades, de classe média.\n( ) Está relacionado à infraestrutura inadequada e ao racismo no ambiente escolar.\nAs afirmativas são, respectivamente,",
+  "alt": [
+   "V – V – V.",
+   "V – V – F.",
+   "F – F – F.",
+   "V – F – F.",
+   "V – F – V."
+  ],
+  "g": "E",
+  "j": "",
+  "a": "esp-geral",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "76",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-77",
+  "e": "Susana foi aprovada como psicóloga em órgão do Poder Judiciário e, em sua primeira atuação profissional na instituição, foi designada para intervir em um procedimento envolvendo um paciente que já tinha sido atendido por ela.\nFrente ao caso descrito, Susana",
+  "alt": [
+   "pode realizar as intervenções sem reservas, pois já finalizou os atendimentos no consultório.",
+   "precisa contar com a autorização do ex-paciente para atuar no processo.",
+   "deve se declarar eticamente impedida pela atuação profissional anterior.",
+   "necessita consultar o Conselho Regional de Psicologia, para que seja decidido qual deve ser sua conduta.",
+   "pode decidir livremente o que fará, pois sua atuação não está condicionada a conduta ética nesse caso."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-etica",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "77",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-78",
+  "e": "A Reforma Psiquiátrica brasileira, institucionalizada pela Lei nº 10.216/2001, teve origem no processo de redemocratização do país, especialmente a partir das décadas de 1970 e 1980, período em que emergiram movimentos sociais como o Movimento da Luta Antimanicomial.\nConsiderando os princípios da Reforma Psiquiátrica brasileira e as diretrizes da Política Nacional de Saúde Mental dela decorrentes, é correto afirmar que as ações de saúde mental devem ser pautadas pela(o)",
+  "alt": [
+   "expansão das Comunidades Terapêuticas para a oferta assistencial a dependentes de álcool e outras drogas.",
+   "denúncia da insuficiência de leitos para internação psiquiátrica e da precariedade do atendimento às emergências psiquiátricas.",
+   "valorização das técnicas clínicas consagradas nos Centros de Atenção Psicossocial, em detrimento dos dispositivos grupais.",
+   "acolhimento e o respeito integral aos direitos de cidadania como fundamentos da qualidade da assistência em saúde mental.",
+   "fortalecimento da atuação do médico psiquiatra, em razão de sua histórica desvalorização na assistência à pessoa com transtorno mental."
+  ],
+  "g": "D",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "78",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-79",
+  "e": "Considerando a atuação da Psicologia nos Centros de Atenção Psicossocial e na Rede de Atenção Psicossocial, é correto afirmar que o cuidado em saúde mental, a partir do princípio de integralidade,",
+  "alt": [
+   "é uma construção do trabalho em equipe, voltada à inserção na rede e à potencialização do território.",
+   "busca a singularização dos usuários, privilegiando a clínica individual como dispositivo de fortalecimento subjetivo.",
+   "é fundamentado nos modelos hegemônicos do campo da saúde, nos quais o trabalhador atua sobretudo como agente técnico.",
+   "é garantido pela implementação de macropolíticas formuladas no nível federal, com restrita autonomia para o nível local.",
+   "depende do vínculo estabelecido com os usuários, cabendo aos psicólogos sustentar o cuidado independentemente do apoio da equipe."
+  ],
+  "g": "A",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "79",
+  "link": "prova psicólogo 01.pdf"
+ },
+ {
+  "id": "p01-80",
+  "e": "Com relação ao trabalho da Psicologia na Rede de Atenção Psicossocial para a oferta de cuidado à população em situação de rua, é correto afirmar que, esse trabalho",
+  "alt": [
+   "consiste principalmente na alocação da população em situação de rua em serviços de saúde mental.",
+   "fortalece-se, em consonância com os princípios das políticas públicas, pela valorização do saber especializado.",
+   "integra equipes técnicas que promovem a colaboração entre profissionais de diferentes disciplinas, em interlocução com outras áreas.",
+   "envolve articulação interdisciplinar e interprofissional para ampliar a capacidade de tutela disciplinar sobre a população em situação de rua.",
+   "contribui para uma análise homogeneizadora da população em situação de rua, em razão das múltiplas vulnerabilidades presentes nesse grupo."
+  ],
+  "g": "C",
+  "j": "",
+  "a": "esp-saude-mental",
+  "of": true,
+  "ano": "2026",
+  "banca": "FGV",
+  "cargo": "Psicólogo (TJSC)",
+  "num": "80",
+  "link": "prova psicólogo 01.pdf"
  }
 ]};
