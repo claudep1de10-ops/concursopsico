@@ -1697,6 +1697,12 @@ Rev.responder=function(key,r){ const x=Store.getp(['revisoes',key]); if(!x) retu
   let p=Rev.mais(t,r==='errei'?1:Rev.dias[x.tag]); if(p>Rev.FIM) p=Rev.FIM;
   if(p<=hoje){ x.feita=hoje; Store.save(); return 'Revisão concluída (a prova está perto)'; }
   x.prox=p; x.feita=''; Store.save(); return 'Próxima revisão em '+Rev.dm(p); };
+/* verso do cartão de erro: só o essencial (gabarito, sua resposta, justificativa); a questão inteira fica recolhida */
+Rev.versoErro=function(e){ const z=Err.snapDe(e), qb=Err.qb(e), J=(qb&&qb.j)||(z&&z.j)||'', gab=e.gab||(z&&z.g)||'', resp=e.resp||'', i=Qz.L.indexOf(gab), alt=z&&z.alt&&i>=0?z.alt[i]:'';
+  return (z&&z.cod?'<p class="sub"><b>'+UI.esc(z.cod)+'</b></p>':'')+'<p><b>Gabarito: '+UI.esc(gab)+')</b> '+UI.esc(alt)+'</p>'+
+    '<p class="sub">'+(resp?'Você tinha marcado '+UI.esc(resp)+')'+(resp===gab?' (acertou com dúvida)':'')+'.':'Você tinha deixado em branco.')+'</p>'+
+    (J?'<p><b>Por quê:</b> '+UI.esc(J)+'</p>':'<p class="note">Sem justificativa ainda.</p>')+
+    '<details class="qz-tb"><summary>Ver a questão de novo</summary>'+Err.qhtml(e,1)+'</details>'; };
 Rev.nivel=function(tag){ return Data.niveis[{D1:0,D7:1,D30:2}[tag]||0]; };
 
 /* =========================================================
@@ -2039,7 +2045,7 @@ Screens.revisar={
     const frente='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'rev',Rev.depois[x.tag])+'</div><h3 style="font-size:22px;margin:12px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub"><b>Por que está aqui:</b> '+(x.ori==='erro'?'você errou '+(ers.length?D.plural(ers.length,'questão','questões')+' deste assunto':'uma questão deste assunto')+' em '+Rev.dm(x.base):'você estudou este assunto em '+Rev.dm(x.base))+'. Hoje é a revisão de '+Rev.depois[x.tag]+'.'+(late?' Venceu há '+D.plural(D.diff(D.mk(D.parse(x.prox)),D.today()),'dia','dias')+'.':'')+'</p>'+
       (ers.length?'<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>Refaça sem olhar.</b> Escolha a alternativa de cabeça, ou no papel. Depois vire o cartão para conferir o gabarito e a justificativa.</div></div>'+ers.map(Err.qfrente).join('<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">'):
       '<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>'+UI.esc(nv[0])+':</b> '+UI.esc(nv[1])+'<br>Responda de cabeça, ou no papel, antes de virar o cartão.</div></div>');
-    const verso='<p class="fz-k">Conferência</p><h3 style="font-size:18px;margin:0 0 8px">'+UI.esc(f.a[1])+'</h3>'+(ers.length?ers.map(e=>Err.qhtml(e)).join('<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">')+'<p class="note" style="margin-top:12px">Se errou de novo, diga “Errei”: o cartão volta amanhã.</p>':'<p><b>O que conferir:</b> '+UI.esc(c.fazer||'')+'</p>')+'<p class="sub" style="margin:12px 0">Como foi?</p><div class="row-btns">'+UI.btn({label:'Errei',style:'danger',act:'rev-resp',arg:key+'~errei'})+UI.btn({label:'Com dúvida',act:'rev-resp',arg:key+'~duvida'})+UI.btn({label:'Acertei',act:'rev-resp',arg:key+'~acertei'})+'</div>';
+    const verso='<p class="fz-k">Conferência</p><h3 style="font-size:18px;margin:0 0 8px">'+UI.esc(f.a[1])+'</h3>'+(ers.length?ers.map(Rev.versoErro).join('<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">')+'<p class="note" style="margin-top:12px">Se errou de novo, diga “Errei”: o cartão volta amanhã.</p>':'<p><b>O que conferir:</b> '+UI.esc(c.fazer||'')+'</p>')+'<p class="sub" style="margin:12px 0">Como foi?</p><div class="row-btns">'+UI.btn({label:'Errei',style:'danger',act:'rev-resp',arg:key+'~errei'})+UI.btn({label:'Com dúvida',act:'rev-resp',arg:key+'~duvida'})+UI.btn({label:'Acertei',act:'rev-resp',arg:key+'~acertei'})+'</div>';
     const cartao='<div class="fz-wrap"><div class="fz '+(show&&!ers.length?'fz-v':'fz-f')+'"><div class="fz-in">'+(show?verso:frente)+'</div></div></div><div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Abrir o assunto',act:'open-edital',arg:f.eixo+'|'+x.a,cls:'sm'})+'</div>';
     return {body:piles+UI.card({id:'v-fila',title:nome+' · cartão '+(lista.indexOf(x)+1)+' de '+lista.length,action:'<span class="tag nt" style="margin-right:12px">'+D.plural(v.length,'restante','restantes')+' hoje</span>',body:cartao})+resp,
       primary:show?null:pri('Virar o cartão','refresh','rev-show',key)}; },
@@ -2969,9 +2975,9 @@ const App = {
       case 'datareal': Store.setp(['config','dataTeste'],'',true); UI.toast('Voltou à data real'); App.render(true); break;
       case 'estudei': { const r=Rev.marcar(arg); UI.toast(r.novos?'Marcado. '+D.plural(r.novos,'revisão criada','revisões criadas'):'Já marcado hoje'); App.render(true); break; }
       case 'desmarcar': { const n=Rev.desfazer(arg); UI.toast(n?'Marcação de hoje desfeita':'Nada para desfazer'); App.render(true); break; }
-      case 'rev-show': S.revShow=arg; App.render(true); break;
+      case 'rev-show': S.revShow=arg; S.topo=true; App.render(); break;
       case 'rev-abrir': { const x=Store.getp(['revisoes',arg]); if(!x) break; S.revSel=arg; S.revShow=''; S.sel.pilha=x.ori==='erro'?'erro':x.tag; S.topo=true; S.detail.revisar=null; App.go('revisar','fila'); break; }
-      case 'rev-resp': { const q=arg.split('~'); const m=Rev.responder(q[0],q[1]); S.revShow=''; S.revSel=''; UI.toast(m); App.render(true); break; }
+      case 'rev-resp': { const q=arg.split('~'); const m=Rev.responder(q[0],q[1]); S.revShow=''; S.revSel=''; S.topo=true; UI.toast(m); App.render(); break; }
       case 'erro-form': Err.form(arg); break;
       case 'erro-ver': Err.ver(arg); break;
       case 'erro-just': Err.just(arg); break;
