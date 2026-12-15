@@ -1070,7 +1070,7 @@ const Data = {
     {id:'biblioteca',label:'Biblioteca',subs:[['fontes','Fontes'],['livros','Livros'],['prova','Prova e prazos'],['backup','Backup']],
       help:['Links, livros, regras da prova e backup ficam aqui.','Todo link mostra se está “confirmado” ou “não testado”.','Primeiro passo: confira a Retificação nº 05 e toque em “Marcar Retificação nº 05 como conferida”.']},
     {id:'jogos',label:'Jogos',subs:[['inicio','Jogar'],['trilha','Trilha'],['placar','Placar']],
-      help:['Jogos curtos para fixar o conteúdo do edital e do guia.','Cada partida dá XP; jogar em dias seguidos aumenta a sequência.','Primeiro passo: abra a Trilha e comece pela fase 1.']}
+      help:['Jogos curtos para fixar o conteúdo do edital e do guia.','Recuperar erros vale mais XP; estudar ou jogar em dias seguidos aumenta a sequência.','Primeiro passo: abra a Trilha e comece pela fase 1.']}
   ],
   eixos:{
     esp:{nome:'Conhecimentos Específicos',curto:'Específicos',q:25,meta:18,cls:'esp',assuntos:[
@@ -3323,7 +3323,7 @@ Jg.terSets=function(){ const L=Jg.SETS.mem.map(s=>({id:'q-'+s.id,nome:s.nome,des
 Jg.tileTer=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><rect x="70" y="14" width="180" height="40" rx="14" fill="#fff" opacity=".95"/><rect x="88" y="30" width="110" height="8" rx="4" fill="#140D3F" opacity=".7"/><g transform="rotate(-4 100 100)"><rect x="34" y="78" width="120" height="44" rx="14" fill="#D4F25A"/><path d="M52 100l8 8 14-16" fill="none" stroke="#140D3F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(4 220 100)"><rect x="166" y="78" width="120" height="44" rx="14" fill="#8C7BFF"/><rect x="184" y="96" width="70" height="8" rx="4" fill="#fff" opacity=".8"/></g></svg>';
   return '<section class="jt jt-ter"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Termo certo</h3><p>Uma definição aparece e você escolhe entre dois termos parecidos, com tempo curto. Seus flashcards curtos entram aqui, e há questões de provas anteriores por assunto.</p><ul>'+
     Jg.terSets().filter(s=>!s.banco).map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'+Jg.terBanco()+'</div></section>'; };
-Jg.terIni=function(s){ const fila=Jg.rod(s.id,s.itens(),10,x=>x.k||x.q); Jg.g={tipo:'ter',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),rest:0,lock:false}; Jg.terPerg(); };
+Jg.terIni=function(s){ const fila=Jg.comErros(s.itens(),Jg.rod(s.id,s.itens(),10,x=>x.k||x.q)); Jg.g={tipo:'ter',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),rest:0,lock:false}; Jg.terPerg(); };
 Jg.terPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; if(g.i>=g.fila.length) return Jg.terFim(); const it=g.fila[g.i], cand=it.pool.filter(x=>x!==it.c);
   if(!cand.length){ g.i++; return Jg.terPerg(); }
   const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.tot=g.rest=(g.s.banco?Math.min(60,Math.max(9,8+Math.ceil((it.q.length+it.c.length+d.length)/20))):9)*1000;
@@ -3367,13 +3367,13 @@ Jg.fases=function(){ const ids=[['ord','o-socio'],['ord','o-piaget'],['mem','m-a
   const dt=Jg.achar('tri','t-raps'); if(dt) out.push({t:'duelo',s:Jg.dueSet('tri',dt,true)});
   return out; };
 Jg.bonus=function(){ return Jg.ordSets().filter(s=>s.user).map(s=>({t:'ord',s:s})).concat(Jg.terSets().filter(s=>s.fc).map(s=>({t:'ter',s:s}))).concat(Jg.quaSets().map(s=>({t:'qua',s:s}))).concat(Jg.forSets().filter(s=>s.fc).map(s=>({t:'for',s:s}))).concat(Jg.cacSets().filter(s=>s.fc).map(s=>({t:'cac',s:s}))).concat(Jg.dueSets().filter(s=>s.user&&!s.fixo).map(s=>({t:'duelo',s:s}))); };
-Jg.trilhaTela=function(){ const E=Jg.est().est||{}, F=Jg.fases(), B=Jg.bonus(), feitas=F.filter(f=>E[f.s.id]).length, prox=F.findIndex(f=>!E[f.s.id]);
+Jg.trilhaTela=function(){ const E=Jg.est().est||{}, F=Jg.fases(), B=Jg.bonus(), feitas=F.filter(f=>E[f.s.id]>=2).length, prox=F.findIndex(f=>!(E[f.s.id]>=2));
   const li=(f,n,st)=>{ const e=E[f.s.id]||0, on=st!=='lock';
     return '<li class="jtf '+st+'"><span class="jtf-n" aria-hidden="true">'+(st==='done'?Jg.svg('check'):st==='lock'?Jg.svg('lock'):n)+'</span><button type="button" class="jp" '+(on?'data-jg="abrir:'+f.t+':'+f.s.id+'"':'disabled')+'><span class="jp-t"><b>'+UI.esc(f.s.nome)+'</b><small>'+(f.t==='duelo'?'Duelo · '+Jg.NOME[f.s.t]:Jg.NOME[f.t])+(st==='lock'?' · conclua a fase anterior':'')+'</small><em class="jtf-s" role="img" aria-label="'+e+' de 3 estrelas">'+[1,2,3].map(k=>'<span style="color:'+(k<=e?'#F5B800':'#CFC9EE')+'">'+Jg.svg('star')+'</span>').join('')+'</em></span>'+(on?'<span class="jp-go">'+Jg.svg('play')+'</span>':'')+'</button></li>'; };
   const pct=F.length?Math.round(feitas*100/F.length):0;
-  return {body:Jg.hero()+'<section class="jtr-h"><h3>Trilha do edital</h3><p>'+(feitas>=F.length&&F.length?'Trilha completa. Jogue de novo para buscar mais estrelas.':D.plural(feitas,'fase concluída','fases concluídas')+' de '+F.length+'. Concluir uma fase, com qualquer nota, libera a próxima.')+'</p><div class="jtr-bar" role="img" aria-label="'+pct+'% da trilha"><i style="width:'+pct+'%"></i></div></section>'+
-    '<ol class="jtr">'+F.map((f,i)=>li(f,i+1,E[f.s.id]?'done':i===prox?'next':'lock')).join('')+'</ol>'+
-    (B.length?'<h3 class="jtr-t">Bônus das suas anotações e cartões</h3><p class="jtr-d">Sempre liberadas. Aparecem quando você cria listas numeradas nas notas ou flashcards curtos.</p><ol class="jtr">'+B.map((f,i)=>li(f,i+1,E[f.s.id]?'done':'next')).join('')+'</ol>':'')}; };
+  return {body:Jg.hero()+'<section class="jtr-h"><h3>Trilha do edital</h3><p>'+(feitas>=F.length&&F.length?'Trilha completa. Jogue de novo para buscar mais estrelas.':D.plural(feitas,'fase concluída','fases concluídas')+' de '+F.length+'. Uma fase é concluída com 2 de 3 estrelas e libera a próxima.')+'</p><div class="jtr-bar" role="img" aria-label="'+pct+'% da trilha"><i style="width:'+pct+'%"></i></div></section>'+
+    '<ol class="jtr">'+F.map((f,i)=>li(f,i+1,E[f.s.id]>=2?'done':i===prox?'next':'lock')).join('')+'</ol>'+
+    (B.length?'<h3 class="jtr-t">Bônus das suas anotações e cartões</h3><p class="jtr-d">Sempre liberadas. Aparecem quando você cria listas numeradas nas notas ou flashcards curtos.</p><ol class="jtr">'+B.map((f,i)=>li(f,i+1,E[f.s.id]>=2?'done':'next')).join('')+'</ol>':'')}; };
 /* ===== QUEBRA-CABEÇA DE QUADRO: as células preenchidas dos seus quadros viram lacunas ===== */
 Jg.quaSets=function(){ const L=[]; try{ Object.entries(Store.data.quadros||{}).forEach(([qid,q])=>{ if(!q||!Array.isArray(q.cols)) return; const cel=[];
       Data.campos.forEach((f,r)=>q.cols.forEach(c=>{ const t=String((q.cel||{})[c.k+'_'+r]||'').trim(); if(t.length>=3&&t.length<=180) cel.push({t:t,lab:f[0]+' · '+(c.n||'coluna'),key:c.k+'_'+r}); }));
@@ -3758,12 +3758,57 @@ Jg.revisaErros=function(g){ let ne=0, nc=0; const hoje=D.iso(D.today()), Q=Store
   const el=document.querySelector('.jg-fim'); if(el&&t.length) el.insertAdjacentHTML('afterbegin','<p class="jg-nota">Salvo na sua revisão: '+t.join(' e ')+'.</p>'); };
 ['desFim','terFim','qsoFim','triFim'].forEach(n=>{ const F=Jg[n]; Jg[n]=function(){ const g=Jg.g; F.apply(Jg,arguments);
   if(g&&!Jg.g&&g.err&&g.err.length&&!(g.tipo==='ter'&&g.s.fc)){ try{ Jg.revisaErros(g); }catch(e){ console.error(e); } } }; });
+/* ===== PONTO FRACO DO DIA e metas de aprendizado ===== */
+Jg.errosQ=function(){ return new Set(Object.values(Store.data.erros||{}).map(e=>e.qid).filter(Boolean)); };
+/* o Teste traz até 3 questões que já estão no caderno de erros e ainda não foram recuperadas hoje */
+Jg.comErros=function(todas,fila){ const E=Jg.errosQ(), feitas=(Jg.est().recu||{})[D.iso(D.today())]||{};
+  const er=Jg.shuffle(todas.filter(x=>E.has(x.k)&&!feitas[x.k])).slice(0,3); return Jg.shuffle(er.concat(fila.filter(x=>!er.some(y=>y.k===x.k))).slice(0,fila.length)); };
+/* escolhe o assunto uma vez por dia: revisões vencidas pesam 2, erros dos últimos 14 dias pesam 1 */
+Jg.foco=function(){ const j=Jg.est(), hoje=D.iso(D.today()); if(j.foco&&j.foco.d===hoje&&Jg.achar(j.foco.t,j.foco.id)) return j.foco;
+  const B=Jg.desBase(); if(!B.length) return null; const P={}, lim=D.iso(new Date(D.today().getTime()-14*864e5));
+  Object.values(Store.data.revisoes||{}).forEach(r=>{ if(!r.feita&&r.prox&&r.prox<=hoje) P[r.a]=(P[r.a]||0)+2; });
+  Object.values(Store.data.erros||{}).forEach(e=>{ if(e.a&&e.data>=lim) P[e.a]=(P[e.a]||0)+1; });
+  const n=Math.floor(D.today().getTime()/864e5), com=B.filter(x=>P[x.a]).sort((a,b)=>P[b.a]-P[a.a]), x=com[0]||B[n%B.length];
+  let t=n%2?'des':'ter', id=(t==='des'?'d-':'q-b-')+x.a; if(!Jg.achar(t,id)){ t='ter'; id='q-b-'+x.a; }
+  j.foco={d:hoje,t:t,id:id,a:x.a,fraco:!!com[0],ok:false}; Store.save(); return j.foco; };
+Jg._dia0=Jg.dia; Jg.dia=function(){ const f=Jg.foco(), s=f&&Jg.achar(f.t,f.id); if(!s) return Jg._dia0();
+  return {t:f.t,s:Object.assign({},s,{desc:f.fraco?'Seu ponto fraco hoje: revisões vencidas e erros recentes.':'Ainda sem erros neste período: tema em rodízio.'})}; };
+Jg._grava3=Jg.grava; Jg.grava=function(id){ const r=Jg._grava3.apply(Jg,arguments), f=Jg.foco(); if(f&&f.id===id){ f.ok=true; Store.save(); } return r; };
+/* erro recuperado: acertar num jogo uma questão que está no caderno de erros */
+['desFim','terFim'].forEach(n=>{ const F=Jg[n]; Jg[n]=function(){ const g=Jg.g;
+  if(g&&g.fila){ const E=Jg.errosQ(), ruim=new Set(g.err.map(x=>x.k)), j=Jg.est(), h=D.iso(D.today()); j.recu=j.recu||{}; const R=j.recu[h]=j.recu[h]||{};
+    g.fila.forEach(x=>{ if(E.has(x.k)&&!ruim.has(x.k)) R[x.k]=1; }); Store.save(); }
+  F.apply(Jg,arguments); }; });
+Jg.metas=function(){ const j=Jg.est(), hoje=D.iso(D.today()), R=Object.values(Store.data.revisoes||{}), f=Jg.foco();
+  const feitas=R.filter(r=>(r.hist||[]).some(h=>h.d===hoje)).length, pend=R.filter(r=>!r.feita&&r.prox&&r.prox<=hoje&&!(r.hist||[]).some(h=>h.d===hoje)).length;
+  const rec=Object.keys((j.recu||{})[hoje]||{}).length, ne=Jg.errosQ().size;
+  return [{n:feitas+pend?'Fazer as revisões do dia':'Nenhuma revisão para hoje',v:feitas+pend?feitas:1,m:feitas+pend||1,ic:'play',c:['#7C66FF','#4A35D0']},
+    {n:'Jogar o ponto fraco do dia',v:f&&f.ok?1:0,m:1,ic:'bolt',c:['#FFC857','#F08A00']},
+    ne?{n:'Recuperar erros (acertar no Teste ou Deslize)',v:rec,m:Math.min(5,ne),ic:'g_cac',c:['#7BE0A3','#2E9C68']}:{n:'Jogar 2 tipos de jogo',v:Object.keys((j.td||{})[hoje]||{}).length,m:2,ic:'g_cac',c:['#7BE0A3','#2E9C68']}]; };
+/* ===== XP, trilha, sequência e domínio ===== */
+/* 3ª partida do mesmo jogo no dia em diante vale metade; cada erro recuperado soma 5 XP */
+Jg._grava4=Jg.grava; Jg.grava=function(id,valor,menor,xp){ const j=Jg.est(), h=D.iso(D.today()); j.rep=j.rep&&j.rep.d===h?j.rep:{d:h,n:{}};
+  const n=j.rep.n[id]=(j.rep.n[id]||0)+1, novo=(n>2?Math.round(xp/2):xp)+(Jg._bonus||0); Jg._adj=novo-xp; Jg._bonus=0; return Jg._grava4.call(Jg,id,valor,menor,novo); };
+Jg._fim4=Jg.fimTela; Jg.fimTela=function(o){ o.xp+=Jg._adj||0; Jg._adj=0; return Jg._fim4.call(Jg,o); };
+['desFim','terFim'].forEach(n=>{ const F=Jg[n]; Jg[n]=function(){ const h=D.iso(D.today()), antes=Object.keys((Jg.est().recu||{})[h]||{}).length, g=Jg.g;
+  if(g&&g.fila){ const E=Jg.errosQ(), ruim=new Set(g.err.map(x=>x.k)), R=(Jg.est().recu||{})[h]||{}; Jg._bonus=5*g.fila.filter(x=>E.has(x.k)&&!ruim.has(x.k)&&!R[x.k]).length; }
+  F.apply(Jg,arguments); }; });
+/* sequência: conta dias com jogo, revisão, flashcard ou questão respondida */
+Jg.seq=function(){ const dias=new Set(Object.keys(Jg.est().dias));
+  [Store.data.revisoes,Store.data.flashcards,Store.data.questoes].forEach(o=>Object.values(o||{}).forEach(x=>(x.hist||[]).forEach(h=>dias.add(h.d))));
+  const t=D.today(), d=new Date(t.getFullYear(),t.getMonth(),t.getDate()); if(!dias.has(D.iso(d))) d.setDate(d.getDate()-1);
+  let n=0; while(dias.has(D.iso(d))&&n<1000){ n++; d.setDate(d.getDate()-1); } return n; };
+/* domínio por assunto: acertos em questões, últimos 14 dias contra antes */
+Jg.dominio=function(){ const lim=D.iso(new Date(D.today().getTime()-14*864e5)), M={};
+  Object.values(Store.data.questoes||{}).forEach(q=>(q.hist||[]).forEach(h=>{ const m=M[q.a]||(M[q.a]=[0,0,0,0]), i=h.d>=lim?0:2; m[i+1]++; if(h.ok) m[i]++; }));
+  const pc=(a,n)=>Math.round(a*100/n), L=Object.keys(M).filter(a=>findAssunto(a)).map(a=>{ const m=M[a]; return {nome:findAssunto(a).a[1],p:pc(m[0]+m[2],m[1]+m[3]),n:m[1]+m[3],ev:m[1]&&m[3]?pc(m[0],m[1])-pc(m[2],m[3]):null}; }).sort((a,b)=>a.p-b.p);
+  return '<section class="jr"><h3>Domínio por assunto</h3>'+(L.length?'<ul>'+L.map(x=>'<li><span class="jr-t"><b>'+UI.esc(x.nome)+'</b><small>'+x.p+'% de acerto em '+D.plural(x.n,'resposta','respostas')+(x.ev===null?'':' · '+(x.ev>0?'subiu '+x.ev:x.ev<0?'caiu '+(-x.ev):'estável, 0')+' pontos em 14 dias')+'</small></span></li>').join('')+'</ul>':'<p class="jr-v">Responda questões no treino para ver seu domínio aqui.</p>')+'</section>'; };
 Screens.jogos={
   inicio(){ return {body:Jg.hero()+Jg.painel()+'<h3 class="jg-sec">Todos os jogos</h3><div class="jt-grade">'+Jg.catalogo()+'</div>'}; },
   trilha(){ return Jg.trilhaTela(); },
   placar(){ const j=Jg.est(), tem=Object.keys(j.rec).length;
     return {body:Jg.hero()+'<section class="jr"><h3>Recordes</h3>'+(tem?'<ul>'+['mem','tri','ord','ter','des','qso','qua','for','cac'].reduce((a,t)=>a.concat(Jg.lista(t).filter(s=>!s.banco||Jg.est().rec[s.id]).map(s=>[t,s])),[]).map(([t,s],i)=>'<li><span class="jr-m" aria-hidden="true">'+Jg.mancha(i*13+3,'#5F46E7',.9)+'</span><span class="jr-t"><b>'+UI.esc(s.nome)+'</b><small>'+Jg.NOME[t]+'</small></span><em>'+Jg.recTxt(t,s.id).replace('Melhor: ','').replace('Ainda sem partidas','Sem partidas')+'</em></li>').join('')+'</ul>':
-        '<p class="jr-v">Nenhuma partida ainda. Jogue uma rodada para registrar o primeiro recorde.</p>')+'<p class="jr-n">'+D.plural(j.n,'partida jogada','partidas jogadas')+' no total.</p></section>'+Jg.duePlacar()}; }
+        '<p class="jr-v">Nenhuma partida ainda. Jogue uma rodada para registrar o primeiro recorde.</p>')+'<p class="jr-n">'+D.plural(j.n,'partida jogada','partidas jogadas')+' no total.</p></section>'+Jg.duePlacar()+Jg.dominio()}; }
 };
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
