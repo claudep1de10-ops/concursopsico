@@ -2859,7 +2859,7 @@ const App = {
     App.key=App.viewKey();
     Pos.gravar();
     const st=document.querySelector('.subtabs [aria-selected=true]'); if(st) st.scrollIntoView({inline:'center',block:'nearest'});
-    window.scrollTo(0,keep&&prevKey===App.key?(S.scroll[prevKey]||0):(S.scroll[App.key]||0));
+    if(S.topo){ S.scroll[App.key]=0; S.topo=false; window.scrollTo(0,0); } else window.scrollTo(0,keep&&prevKey===App.key?(S.scroll[prevKey]||0):(S.scroll[App.key]||0));
     edFiltro(); Des.montar();
     const hh=document.querySelector('.head'); if(hh) document.documentElement.style.setProperty('--head-h',hh.offsetHeight+'px');
   },
@@ -2898,8 +2898,8 @@ const App = {
   act(a,arg,el){
     switch(a){
       case 'home': { UI.close(); Object.keys(S.detail).forEach(k=>{ S.detail[k]=null; }); S.tab='hoje'; S.sub.hoje=Data.tabs[0].subs[0][0]; S.scroll[App.viewKey()]=0; App.render(); window.scrollTo(0,0); break; }
-      case 'tab': if(arg==='ferramentas'){ S.sub.ferramentas='menu'; S.detail.ferramentas=null; } S.tab=arg; App.render(); break;
-      case 'sub': S.sub[S.tab]=arg; S.detail[S.tab]=null; App.render(); break;
+      case 'tab': S.topo=true; if(arg==='ferramentas'){ S.sub.ferramentas='menu'; S.detail.ferramentas=null; } S.tab=arg; App.render(); break;
+      case 'sub': S.topo=true; S.sub[S.tab]=arg; S.detail[S.tab]=null; App.render(); break;
       case 'dsub': S.dsub[S.tab]=arg; App.render(); break;
       case 'open': S.detail[S.tab]=arg; if(S.tab==='edital') S.dsub.edital='visao'; App.render(); break;
       case 'gav': { if(arg===S.sub.edital&&!S.gavFech) S.gavFech=true; else { S.gavFech=false; if(arg!==S.sub.edital){ S.sub.edital=arg; S.detail.edital=null; } } App.render(); break; }
