@@ -925,6 +925,51 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 .ds-card.ok{border-color:#D4F25A;background:rgba(212,242,90,.14)}
 .ds-card.no{border-color:#FF6B6B;background:rgba(255,107,107,.18)}
 .ds-bt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+/* ===== Jogos: quem sou eu ===== */
+.jt-qso .jt-art{background:radial-gradient(90% 120% at 0% 0%,#FFC857,rgba(255,200,87,0) 55%),linear-gradient(135deg,#140D3F,#3A24B8)}
+.qs-p{margin:0 0 8px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1);font-size:16px;line-height:1.4}
+.qs-p b{display:block;font-size:12px;font-weight:700;opacity:.7;margin-bottom:2px}
+.qs-p.n{background:rgba(212,242,90,.16);border:1px solid rgba(212,242,90,.6)}
+.qs-mais{width:100%;margin-top:10px}
+/* ===== Jogos: painel no estilo do app ===== */
+.jg-sec{margin:24px 4px 12px;font-size:18px;font-weight:800;letter-spacing:-.025em}
+.gi{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ic,#fff);box-shadow:0 8px 18px -10px var(--c2)}
+.gi svg{width:56%;height:56%}
+.gi.sm{width:44px;height:44px;border-radius:14px}
+.gd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gd+.gd{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.gd-t{flex:1 1 200px;min-width:0}
+.gd-t h3{margin:4px 0 2px;font-size:20px;font-weight:800;letter-spacing:-.025em}
+.gd-t p{margin:0;font-size:14px;color:var(--txt2d);line-height:1.35}
+.gd .btn svg{width:18px;height:18px;stroke:none;fill:var(--acc)}
+.mt{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mt:first-of-type{border-top:0}
+.mt b{font-size:16px;font-weight:650;letter-spacing:-.02em}
+.mt-b{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.mt-b i{display:block;height:100%;border-radius:99px;background:var(--g1)}
+.mt.ok .mt-b i{background:var(--acc)}
+.mt-n{font-size:14px;font-weight:700;color:var(--txt2d);white-space:nowrap}
+.jg-l{list-style:none;margin:0;padding:0}
+.jp-w{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
+.jp-w:first-child{border-top:0}
+.jp-w .jp{flex:1;min-width:0;border:0;background:none;border-radius:14px;padding:10px 4px 10px 0}
+.jp-w .jp:active{background:var(--pri-soft)}
+.jp-fav{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:#B9B7C9;display:grid;place-items:center;cursor:pointer}
+.jp-fav.on{color:#F5A400}
+.jp-fav .jg-i{width:26px;height:26px}
+.cq{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.cq-i{display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 8px;border-radius:20px;border:1px solid var(--line);background:#fff}
+.cq-i.off{opacity:.5;filter:grayscale(1)}
+.cq-i b{font-size:14px;font-weight:750;letter-spacing:-.02em}
+.cq-i small{font-size:12px;color:var(--txt2d);line-height:1.3}
+.jt{position:relative;border-radius:26px;box-shadow:0 1px 2px rgba(14,14,14,.05),0 18px 40px -22px rgba(95,70,231,.4)}
+.jt::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--g1);opacity:.85;pointer-events:none}
+.jt>.gi{position:absolute;left:18px;top:20px}
+.jt .jt-b{padding:20px 16px 12px 18px}
+.jt .jt-b>h3{margin:0 0 4px 70px;font-size:20px;font-weight:800;letter-spacing:-.025em}
+.jt .jt-b>p{margin:0 0 14px 70px;font-size:14px;color:var(--txt2d);line-height:1.35;min-height:40px}
+.jt .jt-b ul{gap:0}
+@media (min-width:1100px){.jt-grade{grid-template-columns:1fr 1fr;align-items:start}}
 /* ===== Jogos: duelo ===== */
 .jt-duelo .jt-art{background:radial-gradient(90% 120% at 100% 100%,rgba(212,242,90,.35),rgba(212,242,90,0) 55%),linear-gradient(135deg,#140D3F,#3A24B8)}
 .jd-sort{width:100%;min-height:52px;margin:0 0 14px;border:0;border-radius:99px;background:#4A35D0;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.jd-sort:active{transform:scale(.98)}
@@ -3043,7 +3088,7 @@ const Jg = {
     let n=0; while(dias[D.iso(d)]&&n<1000){ n++; d.setDate(d.getDate()-1); } return n; },
   grava(id,valor,menor,xp){ const j=Jg.est(), h=D.iso(D.today()); j.xp+=xp; j.n++; j.dias[h]=(j.dias[h]||0)+1;
     const r=j.rec[id]; const novo=!r||(menor?valor<r.v:valor>r.v); if(novo) j.rec[id]={v:valor,menor:!!menor}; Store.save(); return novo&&!!r; },
-  recTxt(tipo,id){ if(tipo==='duelo') return Jg.dueTxt(id); const r=Jg.est().rec[id]; if(!r) return 'Ainda sem partidas'; return 'Melhor: '+(tipo==='tri'||tipo==='ter'||tipo==='for'||tipo==='des'?D.plural(r.v,'acerto','acertos'):D.plural(r.v,'erro','erros')); },
+  recTxt(tipo,id){ if(tipo==='duelo') return Jg.dueTxt(id); const r=Jg.est().rec[id]; if(!r) return 'Ainda sem partidas'; return 'Melhor: '+(tipo==='tri'||tipo==='ter'||tipo==='for'||tipo==='des'||tipo==='qso'?D.plural(r.v,'acerto','acertos'):D.plural(r.v,'erro','erros')); },
 
   /* mancha de tinta: metade esquerda sorteada e espelhada */
   mancha(seed,fill,op,at){ let s=(seed*7919+13)%233280||1; const r=()=>{ s=(s*9301+49297)%233280; return s/233280; }, n=7, pts=[];
@@ -3093,7 +3138,7 @@ const Jg = {
     else if(c==='c') Jg.memVira(+p[1]);
     else if(c==='b') Jg.triEscolhe(+p[1]);
     else if(c==='o') Jg.ordToca(+p[1]); else if(c==='conf') Jg.ordConfere(); else if(c==='nota') Jg.ordNota(); else if(c==='t') Jg.terResp(+p[1]); else if(c==='cartao') Jg.terCartoes();
-    else if(c==='p') Jg.quaPick(+p[1]); else if(c==='s') Jg.quaSlot(+p[1]); else if(c==='qc') Jg.quaConfere(); else if(c==='qf') Jg.quaCartoes(); else if(c==='irq') App.go('ferramentas','quadros'); else if(c==='l') Jg.forTecla(p[1]); else if(c==='ff') Jg.forCartoes(); else if(c==='dsort') Jg.dueSorteio(); else if(c==='kc') Jg.cacCel(+p[1]); else if(c==='kd') Jg.cacDica(); else if(c==='cc') Jg.cacCartoes(); else if(c==='d') Jg.desResp(+p[1]); },
+    else if(c==='p') Jg.quaPick(+p[1]); else if(c==='s') Jg.quaSlot(+p[1]); else if(c==='qc') Jg.quaConfere(); else if(c==='qf') Jg.quaCartoes(); else if(c==='irq') App.go('ferramentas','quadros'); else if(c==='l') Jg.forTecla(p[1]); else if(c==='ff') Jg.forCartoes(); else if(c==='dsort') Jg.dueSorteio(); else if(c==='kc') Jg.cacCel(+p[1]); else if(c==='kd') Jg.cacDica(); else if(c==='cc') Jg.cacCartoes(); else if(c==='d') Jg.desResp(+p[1]); else if(c==='qso') Jg.qsoResp(+p[1]); else if(c==='qsm') Jg.qsoMais(); else if(c==='fav') Jg.favTroca(p[1],p[2]); },
   /* tela final comum: estrelas, XP animado, barra de nível, o que rever */
   fimTela(o){ try{ const j=Jg.est(), k=String(o.de).split(':')[1]; j.est=j.est||{}; if(k&&(j.est[k]||0)<o.est){ j.est[k]=o.est; Store.save(); } }catch(e){} const nvD=Jg.nivel(), A=o.antes, mesmo=A.n===nvD.n; Jg.som('fim');
     Jg.tela('<div class="jg-fim"><div class="jg-est" role="img" aria-label="'+o.est+' de 3 estrelas">'+[1,2,3].map(n=>'<span class="'+(n<=o.est?'on':'')+'" style="--d:'+(n*240)+'ms">'+Jg.svg('star')+'</span>').join('')+'</div>'+
@@ -3528,14 +3573,126 @@ Jg.desFim=function(){ const g=Jg.g; if(!g||g.tipo!=='des') return; const n=g.fil
   Jg.fimTela({titulo:est===3?'Olho clínico':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'des:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length]],
     rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.t)+'</b><span>'+(x.ok?'Era verdadeira':'Era falsa · certo: '+UI.esc(x.c))+'</span></li>').join(''),extra:''}); };
+
+/* ===== QUEM SOU EU: as pistas vêm da mais difícil para a mais fácil; quanto antes acertar, mais XP ===== */
+Jg.NOME.qso='Quem sou eu';
+Jg._lista1=Jg.lista; Jg.lista=function(t){ return t==='qso'?Jg.qsoSets():Jg._lista1(t); };
+Jg._INI1=Jg.INI; Jg.INI=function(t,s){ return t==='qso'?Jg.qsoIni(s):Jg._INI1(t,s); };
+Jg.QSO_ORD=[6,2,3,4,1,0,5]; /* campos do quadro, do mais difícil (limites e críticas) ao mais fácil (conceitos-chave) */
+Jg.qsoComPool=function(L){ const nomes=L.map(x=>x.r); return L.map(x=>({r:x.r,cl:x.cl,pool:nomes.filter(n=>n!==x.r)})); };
+Jg.qsoAut=function(){ const M=Jg.SETS.mem, ab=M.find(s=>s.id==='m-abord'), ob=M.find(s=>s.id==='m-obra'); if(!ab||!ob) return [];
+  const fam=(a,b)=>a===b||a.indexOf(b)>=0||b.indexOf(a)>=0, mp=[];
+  ob.pares.forEach(p=>mp.push({a:p[0],o:p[1]}));
+  ab.pares.forEach(p=>{ const x=mp.find(y=>fam(y.a,p[0])); if(x) x.b=p[1]; else mp.push({a:p[0],b:p[1]}); });
+  return Jg.qsoComPool(mp.map(x=>{ const cl=[]; if(x.o) cl.push('Obra sugerida no guia: "'+x.o+'".'); if(x.b) cl.push('Abordagem ligada a mim: '+x.b+'.'); cl.push('Meu nome começa com "'+x.a[0]+'".'); return {r:x.a,cl:cl}; })).filter(x=>x.cl.length>=2); };
+Jg.qsoNor=function(){ const n=Jg.SETS.mem.find(s=>s.id==='m-norma'); if(!n) return [];
+  return Jg.qsoComPool(n.pares.map(p=>{ const t=p[0], tp=t.split(/[ ,]/)[0], an=(t.match(/(?:19|20)\d\d/g)||[]).pop(), nu=tp==='Constituição'?'':(t.match(/\d[\d.]*(?:\/\d{4})?/)||[''])[0];
+    return {r:t,cl:['Eu regulo: '+p[1]+'.','Sou do tipo "'+tp+'"'+(an?', de '+an:'')+'.',nu?'Meu número é '+nu+'.':'Meu nome começa com "'+t[0]+'".']}; })); };
+Jg.qsoQuad=function(){ const out=[]; try{ Object.entries(Store.data.quadros||{}).forEach(([qid,q])=>{ if(!q||!Array.isArray(q.cols)) return; const it=[];
+    q.cols.forEach(c=>{ const nm=String(c.n||'').trim(); if(!nm) return; const re=new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'), cl=[];
+      Jg.QSO_ORD.forEach(r=>{ const t=String((q.cel||{})[c.k+'_'+r]||'').trim(); if(t.length>=3&&t.length<=180&&cl.length<5) cl.push(Data.campos[r][0]+': '+t.replace(re,'___')); });
+      if(cl.length>=3) it.push({r:nm,cl:cl}); });
+    if(it.length>=4) out.push({id:'qs-'+qid,nome:q.nome||'Meu quadro',desc:D.plural(it.length,'abordagem','abordagens')+' com pistas tiradas do seu quadro.',nota:'Vem do seu quadro. Para mudar o conteúdo, edite em Ferramentas › Quadros.',itens:()=>Jg.qsoComPool(it)}); }); }catch(e){}
+  return out; };
+Jg.qsoSets=function(){ const A=Jg.qsoAut(), N=Jg.qsoNor(), L=[];
+  if(A.length>=4) L.push({id:'qs-aut',nome:'Autores',desc:'Obra e abordagem: adivinhe o autor.',nota:'Fonte: guia, seção 15. As obras são sugestões de estudo, não bibliografia oficial da banca.',itens:()=>A});
+  if(N.length>=4) L.push({id:'qs-nor',nome:'Normas',desc:'O que a norma regula, tipo e ano: adivinhe qual é.',nota:'Confira o texto vigente de cada norma em Ferramentas › Normas.',itens:()=>N});
+  Jg.qsoQuad().forEach(x=>L.push(x));
+  if(L.length>1) L.unshift({id:'qs-mix',nome:'Mistura',desc:'Autores, normas e abordagens dos seus quadros, em rodízio.',nota:'',mix:true,itens:()=>[]});
+  return L; };
+Jg.tileQso=function(){ const L=Jg.qsoSets(); if(!L.length) return ''; const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><circle cx="160" cy="62" r="30" fill="#fff" opacity=".95"/><path d="M100 128c4-30 26-44 60-44s56 14 60 44z" fill="#fff" opacity=".95"/><text x="160" y="76" text-anchor="middle" font-size="40" font-weight="900" fill="#140D3F">?</text><rect x="40" y="36" width="52" height="10" rx="5" fill="#D4F25A"/><rect x="40" y="56" width="38" height="10" rx="5" fill="#fff" opacity=".6"/><rect x="40" y="76" width="24" height="10" rx="5" fill="#fff" opacity=".35"/></svg>';
+  return '<section class="jt jt-qso"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Quem sou eu</h3><p>As pistas aparecem uma a uma, da mais difícil para a mais fácil. Acerte o autor, a norma ou a abordagem antes de todas aparecerem: quanto antes, mais XP.</p><ul>'+
+    L.map(s=>'<li><button type="button" class="jp" data-jg="abrir:qso:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('qso',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul></div></section>'; };
+/* sorteia em rodízio entre os temas (nunca dois seguidos do mesmo tema, havendo mais de um), os menos vistos primeiro */
+Jg.qsoRod=function(L,n){ const V=Jg.est().qv||{}, F=Jg.shuffle(L.map(s=>Jg.shuffle(s.itens().slice()).sort((a,b)=>(V[a.r]||0)-(V[b.r]||0)))), out=[];
+  for(let r=0;out.length<n;r++){ let any=false; F.forEach(f=>{ if(out.length<n&&f[r]){ out.push(f[r]); any=true; } }); if(!any) break; } return out; };
+Jg.qsoIni=function(s){ const base=Jg.qsoRod(s.mix?Jg.qsoSets().filter(x=>!x.mix):[s],8);
+  if(base.length<3){ Jg.tela('<p class="jg-dica">Ainda não há conteúdo suficiente neste tema.</p>'); return; }
+  Jg.g={tipo:'qso',s:s,fila:base.map(it=>({r:it.r,cl:it.cl,op:Jg.shuffle([it.r].concat(Jg.shuffle(it.pool.slice()).slice(0,3)))})),i:0,ac:0,xp:0,err:[],antes:Jg.nivel(),lock:false}; Jg.qsoPerg(); };
+Jg.qsoPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='qso') return; if(g.i>=g.fila.length) return Jg.qsoFim(); g.cur=g.fila[g.i]; g.k=1; g.off=[]; g.lock=false; g.res=null; Jg.qsoPinta(); };
+Jg.qsoPinta=function(){ const g=Jg.g; if(!g||g.tipo!=='qso') return; const it=g.cur, T=it.cl.length, pts=Math.max(1,6-g.k), R=g.res;
+  Jg.tela('<div class="jg-hud"><span class="jg-chip">Pergunta '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div>'+
+    it.cl.slice(0,g.k).map((t,j)=>'<p class="qs-p'+(j===g.k-1?' n':'')+'"><b>Pista '+(j+1)+' de '+T+'</b>'+UI.esc(t)+'</p>').join('')+
+    '<p class="jg-dica'+(R?(R.ok?' ok':' no'):'')+'" id="jg-m" role="status" aria-live="polite">'+UI.esc(R?R.txt:'Valendo '+pts+' XP. Toque na resposta ou peça mais uma pista.')+'</p>'+
+    '<ul class="jg-ord">'+it.op.map((t,k)=>'<li><button type="button" class="jg-oi'+(R&&t===it.r?' ok':(g.off.indexOf(k)>=0?' no':''))+'" id="qso-op'+k+'" data-jg="qso:'+k+'"'+((R||g.off.indexOf(k)>=0)?' disabled':'')+'><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>'+
+    '<button type="button" class="jg-btn g qs-mais" data-jg="qsm"'+((R||g.k>=T)?' disabled':'')+'>Mais uma pista</button>'); };
+Jg.qsoMais=function(){ const g=Jg.g; if(!g||g.tipo!=='qso'||g.lock||g.k>=g.cur.cl.length) return; g.k++; Jg.qsoPinta(); };
+Jg.qsoResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='qso'||g.lock||g.off.indexOf(k)>=0) return; const it=g.cur, ok=it.op[k]===it.r, pts=Math.max(1,6-g.k);
+  const fecha=r=>{ g.lock=true; g.res=r; const j=Jg.est(); (j.qv=j.qv||{})[it.r]=Date.now(); Jg.qsoPinta(); clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.qsoPerg(); },r.ok?1300:3000); };
+  if(ok){ g.ac++; g.xp+=pts; Jg.som('ok'); fecha({ok:true,txt:'Certo: '+it.r+'. +'+pts+' XP.'}); const e=document.getElementById('qso-op'+k); if(e) Jg.burst(e,10); }
+  else{ Jg.som('no'); g.off.push(k); if(g.k<it.cl.length){ g.k++; Jg.qsoPinta(); } else{ g.err.push(it); fecha({ok:false,txt:'Era: '+it.r+'.'}); } } };
+Jg.qsoFim=function(){ const g=Jg.g; if(!g||g.tipo!=='qso') return; const n=g.fila.length, xp=g.xp+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
+  Jg.fimTela({titulo:est===3?'Sem pista nenhuma':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'qso:'+g.s.id,nota:g.s.nota||'',reverT:g.err.length?'Para rever':'',
+    stats:[['acertos',g.ac],['erros',g.err.length]],
+    rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.r)+'</b><span>'+UI.esc(x.cl[0])+'</span></li>').join(''),extra:''}); };
+
+/* ===== PAINEL DOS JOGOS no estilo do app: para hoje, metas, favoritos, recentes, conquistas e catálogo ===== */
+Object.assign(Jg.IC,{
+  starO:'<path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  bolt:'<path d="M13 2L5 13.5h6L10 22l9-12h-6z"/>',
+  trophy:'<path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H3.5v2A3.5 3.5 0 0 0 7 10.5M17 5h3.5v2a3.5 3.5 0 0 1-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 14h2v4h-2zM8 20h8v2H8z"/>',
+  target:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.8"/>',
+  g_mem:'<rect x="3" y="7" width="11" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="10" y="3" width="11" height="14" rx="2.5"/>',
+  g_tri:'<path d="M3.5 4.5h17L14 12.5V19l-4 2v-8.5z"/>',
+  g_ord:'<path d="M4 6h16M4 12h11M4 18h6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19 13v7m0 0l-2.5-2.5M19 20l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  g_ter:'<rect x="3" y="4" width="18" height="7" rx="3.5"/><rect x="3" y="13" width="18" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  g_des:'<rect x="7.5" y="4" width="9" height="16" rx="2.5"/><path d="M2.5 12h3m-3 0l1.8-1.8M2.5 12l1.8 1.8M21.5 12h-3m3 0l-1.8-1.8m1.8 1.8l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  g_qso:'<circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-5 4-7.5 8.5-7.5s7.7 2.5 8.5 7.5z"/>',
+  g_qua:'<path d="M4 4h6a2 2 0 1 1 4 0h6v6a2 2 0 1 0 0 4v6H4z"/>',
+  g_for:'<path d="M7 16.5l5-12 5 12M8.8 12.5h6.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21h4M10 21h4M16 21h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  g_cac:'<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>'});
+Jg.GI={mem:'g_mem',tri:'g_tri',ord:'g_ord',ter:'g_ter',des:'g_des',qso:'g_qso',qua:'g_qua',for:'g_for',cac:'g_cac',duelo:'bolt'};
+Jg.GC={mem:['#7C66FF','#4A35D0'],tri:['#FFC857','#F08A00'],ord:['#5BE3F0','#2A9DB0'],ter:['#D4F25A','#9CC21B','#140D3F'],des:['#FF8FB1','#E0457B'],qso:['#FFB36B','#E8703A'],qua:['#8C7BFF','#5F46E7'],for:['#5BE3F0','#4A35D0'],cac:['#7BE0A3','#2E9C68'],duelo:['#FF6B6B','#B02A5B']};
+Jg.giv=function(ic,c,cl){ return '<span class="gi'+(cl?' '+cl:'')+'" style="--c1:'+c[0]+';--c2:'+c[1]+';--ic:'+(c[2]||'#fff')+'" aria-hidden="true">'+Jg.svg(ic)+'</span>'; };
+Jg.gi=function(t,cl){ return Jg.giv(Jg.GI[t],Jg.GC[t]||['#7C66FF','#4A35D0'],cl); };
+/* registros do que foi jogado: último jogo, recentes, tipos do dia e XP do dia */
+Jg._INI2=Jg.INI; Jg.INI=function(t,s){ try{ Jg.regIni(t,s); }catch(e){} return Jg._INI2(t,s); };
+Jg.regIni=function(t,s){ const j=Jg.est(), iso=D.iso(D.today()); j.ult={t:t,id:s.id}; j.rc=(j.rc||[]).filter(x=>!(x.t===t&&x.id===s.id)); j.rc.unshift({t:t,id:s.id}); j.rc=j.rc.slice(0,8);
+  (j.tp=j.tp||{})[t]=1; j.td=j.td||{}; (j.td[iso]=j.td[iso]||{})[t]=1; const ks=Object.keys(j.td).sort(); if(ks.length>30) ks.slice(0,ks.length-30).forEach(k=>delete j.td[k]); Store.save(); };
+Jg._grava2=Jg.grava; Jg.grava=function(id,valor,menor,xp){ const r=Jg._grava2.call(Jg,id,valor,menor,xp);
+  try{ const j=Jg.est(), iso=D.iso(D.today()); j.xpd=j.xpd||{}; j.xpd[iso]=(j.xpd[iso]||0)+(xp||0); const ks=Object.keys(j.xpd).sort(); if(ks.length>30) ks.slice(0,ks.length-30).forEach(k=>delete j.xpd[k]); Store.save(); }catch(e){} return r; };
+Jg.favBtn=function(t,id,f){ const on=!!(f||{})[t+':'+id]; return '<button type="button" class="jp-fav'+(on?' on':'')+'" data-jg="fav:'+t+':'+id+'" aria-pressed="'+on+'" aria-label="'+(on?'Tirar dos favoritos':'Favoritar')+'">'+Jg.svg(on?'star':'starO')+'</button>'; };
+Jg.favTroca=function(t,id){ const j=Jg.est(); j.fav=j.fav||{}; const k=t+':'+id; if(j.fav[k]) delete j.fav[k]; else j.fav[k]=1; Store.save(); App.render(true); };
+Jg.jrow=function(t,s,f){ return '<li class="jp-w"><button type="button" class="jp" data-jg="abrir:'+t+':'+s.id+'">'+Jg.gi(t,'sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(Jg.NOME[t])+'</small><em>'+Jg.recTxt(t,s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button>'+Jg.favBtn(t,s.id,f)+'</li>'; };
+/* jogo do dia: o tipo muda a cada dia e o tema, a cada volta completa; nunca repete o último jogado */
+Jg.dia=function(){ const T=['ord','ter','des','qso','qua','for','cac','mem','tri'], hj=D.today(), n=Math.floor(Date.UTC(hj.getFullYear(),hj.getMonth(),hj.getDate())/864e5), u=Jg.est().ult||{};
+  for(let k=0;k<T.length;k++){ const t=T[(n+k)%T.length], L=(Jg.lista(t)||[]).filter(s=>!s.banco); if(!L.length) continue; const s=L[Math.floor(n/T.length)%L.length]; if(u.t===t&&u.id===s.id&&k<T.length-1) continue; return {t:t,s:s}; } return null; };
+Jg.metas=function(){ const j=Jg.est(), iso=D.iso(D.today()); return [{n:'Jogar 3 partidas',v:(j.dias||{})[iso]||0,m:3,ic:'play',c:['#7C66FF','#4A35D0']},{n:'Ganhar 30 XP',v:(j.xpd||{})[iso]||0,m:30,ic:'bolt',c:['#FFC857','#F08A00']},{n:'Jogar 2 tipos de jogo',v:Object.keys((j.td||{})[iso]||{}).length,m:2,ic:'g_cac',c:['#7BE0A3','#2E9C68']}]; };
+Jg.CQ=[['c1','Primeira partida','Jogue 1 partida','play',['#7C66FF','#4A35D0'],(j)=>j.n>=1],['c2','Dez partidas','Jogue 10 partidas','star',['#FFC857','#F08A00'],(j)=>j.n>=10],['c3','Cinquenta partidas','Jogue 50 partidas','trophy',['#FFC857','#F08A00'],(j)=>j.n>=50],
+  ['c4','Três dias seguidos','Sequência de 3 dias','flame',['#FFB36B','#E8703A'],()=>Jg.seq()>=3],['c5','Uma semana','Sequência de 7 dias','flame',['#FF6B6B','#B02A5B'],()=>Jg.seq()>=7],
+  ['c6','Nível 3','Chegue ao nível 3','bolt',['#5BE3F0','#2A9DB0'],()=>Jg.nivel().n>=3],['c7','Nível 5','Chegue ao nível 5','bolt',['#8C7BFF','#5F46E7'],()=>Jg.nivel().n>=5],
+  ['c8','Três estrelas','Tire 3 estrelas em um jogo','star',['#FF8FB1','#E0457B'],(j)=>Object.values(j.est||{}).some(v=>v>=3)],['c9','Meta do dia','Cumpra as 3 metas de um dia','target',['#D4F25A','#9CC21B','#140D3F'],()=>Jg.metas().every(m=>m.v>=m.m)],
+  ['c10','Explorador','Jogue 6 tipos de jogo diferentes','g_cac',['#7BE0A3','#2E9C68'],(j)=>Object.keys(j.tp||{}).length>=6]];
+Jg.conq=function(){ const j=Jg.est(), ini=!j.cq, novos=[]; j.cq=j.cq||{};
+  const L=Jg.CQ.map(c=>{ if(!j.cq[c[0]]){ let ok=false; try{ ok=!!c[5](j); }catch(e){} if(ok){ j.cq[c[0]]=Date.now(); if(!ini) novos.push(c[1]); } } return {id:c[0],n:c[1],d:c[2],ic:c[3],c:c[4],ok:!!j.cq[c[0]]}; });
+  if(ini||novos.length) Store.save(); if(novos.length) setTimeout(()=>{ try{ UI.toast('Conquista: '+novos[0]); }catch(e){} },500); return L; };
+Jg.pDia=function(){ const j=Jg.est(), d=Jg.dia(), u=j.ult&&Jg.achar(j.ult.t,j.ult.id), bt=(t,id,rot)=>'<button type="button" class="btn btn-primary" data-jg="abrir:'+t+':'+id+'">'+Jg.svg('play')+rot+'</button>'; let b='';
+  if(d) b+='<div class="gd">'+Jg.gi(d.t)+'<div class="gd-t"><span class="tag ok">Jogo do dia</span><h3>'+UI.esc(d.s.nome)+'</h3><p>'+UI.esc(Jg.NOME[d.t])+' · '+UI.esc(d.s.desc)+'</p></div>'+bt(d.t,d.s.id,'Jogar')+'</div>';
+  if(u) b+='<div class="gd">'+Jg.gi(j.ult.t,'sm')+'<div class="gd-t"><span class="tag nt">Continuar de onde parei</span><h3>'+UI.esc(u.nome)+'</h3><p>'+UI.esc(Jg.NOME[j.ult.t])+' · '+Jg.recTxt(j.ult.t,u.id)+'</p></div>'+bt(j.ult.t,u.id,'Jogar de novo')+'</div>';
+  return b?UI.card({id:'jg-dia',title:'Para hoje',body:b,accent:'esp'}):''; };
+Jg.pMetas=function(){ const M=Jg.metas(), n=M.filter(m=>m.v>=m.m).length;
+  return UI.card({id:'jg-metas',title:'Metas do dia',body:'<p class="sub">'+(n===M.length?'Todas as metas de hoje foram cumpridas.':D.plural(n,'meta cumprida','metas cumpridas')+' de '+M.length+' hoje.')+'</p>'+
+    M.map(m=>{ const ok=m.v>=m.m; return '<div class="mt'+(ok?' ok':'')+'">'+Jg.giv(m.ic,m.c,'sm')+'<div><b>'+UI.esc(m.n)+'</b><div class="mt-b" role="img" aria-label="'+Math.min(m.v,m.m)+' de '+m.m+'"><i style="width:'+Math.min(100,Math.round(m.v/m.m*100))+'%"></i></div></div><span class="mt-n">'+(ok?'Feita':Math.min(m.v,m.m)+' de '+m.m)+'</span></div>'; }).join('')}); };
+Jg.pFav=function(){ const j=Jg.est(), f=j.fav||{}, L=Object.keys(f).map(k=>{ const i=k.indexOf(':'), t=k.slice(0,i), s=Jg.achar(t,k.slice(i+1)); return s?[t,s]:null; }).filter(Boolean);
+  return UI.card({id:'jg-fav',title:'Favoritos',body:L.length?'<ul class="jg-l">'+L.map(x=>Jg.jrow(x[0],x[1],f)).join('')+'</ul>':'<p class="note">Toque na estrela ao lado de um jogo, mais abaixo, para guardá-lo aqui.</p>'}); };
+Jg.pRec=function(){ const j=Jg.est(), f=j.fav||{}, L=(j.rc||[]).map(x=>{ const s=Jg.achar(x.t,x.id); return s?[x.t,s]:null; }).filter(Boolean).slice(0,5);
+  return L.length?UI.card({id:'jg-rec',title:'Jogados recentemente',body:'<ul class="jg-l">'+L.map(x=>Jg.jrow(x[0],x[1],f)).join('')+'</ul>'}):''; };
+Jg.pConq=function(){ const L=Jg.conq(), n=L.filter(c=>c.ok).length;
+  return UI.card({id:'jg-conq',title:'Conquistas · '+n+' de '+L.length,collapsed:true,body:'<ul class="cq">'+L.map(c=>'<li class="cq-i'+(c.ok?'':' off')+'">'+Jg.giv(c.ic,c.c)+'<b>'+UI.esc(c.n)+'</b><small>'+UI.esc(c.d)+'</small></li>').join('')+'</ul>'}); };
+Jg.painel=function(){ return Jg.pDia()+Jg.pMetas()+Jg.pFav()+Jg.pRec()+Jg.pConq(); };
+/* catálogo: os cartões de cada jogo, com ícone no lugar da ilustração e estrela de favorito em cada tema */
+Jg.catalogo=function(){ const f=Jg.est().fav||{}, H={mem:()=>Jg.tile('mem'),tri:()=>Jg.tile('tri'),ord:()=>Jg.tileOrd(),ter:()=>Jg.tileTer(),des:()=>Jg.tileDes(),qso:()=>Jg.tileQso(),qua:()=>Jg.tileQua(),for:()=>Jg.tileFor(),cac:()=>Jg.tileCac(),duelo:()=>Jg.tileDuelo()};
+  return ['mem','tri','ord','ter','des','qso','qua','for','cac','duelo'].map(t=>{ let s=String(H[t]()||''); if(!s) return '';
+    s=s.replace(/<div class="jt-art"[\s\S]*?<\/div><div class="jt-b">/,Jg.gi(t)+'<div class="jt-b">');
+    return s.replace(/<li><button type="button" class="jp" data-jg="abrir:([a-z]+):([^"]+)">([\s\S]*?)<\/button><\/li>/g,(m,tt,id,inn)=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:'+tt+':'+id+'">'+inn+'</button>'+Jg.favBtn(tt,id,f)+'</li>'); }).join(''); };
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-jg]'); if(el) Jg.act(el.dataset.jg); });
 document.addEventListener('keydown',e=>{ if(!document.getElementById('jogo')) return; if(e.key==='Escape'){ Jg.fecha(); return; }
   if(Jg.g&&Jg.g.tipo==='tri'&&/^[1-9]$/.test(e.key)) Jg.triEscolhe(+e.key-1); });
 Screens.jogos={
-  inicio(){ return {body:Jg.hero()+'<div class="jt-grade">'+Jg.tile('mem')+Jg.tile('tri')+Jg.tileOrd()+Jg.tileTer()+Jg.tileDes()+Jg.tileQua()+Jg.tileFor()+Jg.tileCac()+Jg.tileDuelo()+'</div>'}; },
+  inicio(){ return {body:Jg.hero()+Jg.painel()+'<h3 class="jg-sec">Todos os jogos</h3><div class="jt-grade">'+Jg.catalogo()+'</div>'}; },
   trilha(){ return Jg.trilhaTela(); },
   placar(){ const j=Jg.est(), tem=Object.keys(j.rec).length;
-    return {body:Jg.hero()+'<section class="jr"><h3>Recordes</h3>'+(tem?'<ul>'+['mem','tri','ord','ter','des','qua','for','cac'].reduce((a,t)=>a.concat(Jg.lista(t).filter(s=>!s.banco||Jg.est().rec[s.id]).map(s=>[t,s])),[]).map(([t,s],i)=>'<li><span class="jr-m" aria-hidden="true">'+Jg.mancha(i*13+3,'#5F46E7',.9)+'</span><span class="jr-t"><b>'+UI.esc(s.nome)+'</b><small>'+Jg.NOME[t]+'</small></span><em>'+Jg.recTxt(t,s.id).replace('Melhor: ','').replace('Ainda sem partidas','Sem partidas')+'</em></li>').join('')+'</ul>':
+    return {body:Jg.hero()+'<section class="jr"><h3>Recordes</h3>'+(tem?'<ul>'+['mem','tri','ord','ter','des','qso','qua','for','cac'].reduce((a,t)=>a.concat(Jg.lista(t).filter(s=>!s.banco||Jg.est().rec[s.id]).map(s=>[t,s])),[]).map(([t,s],i)=>'<li><span class="jr-m" aria-hidden="true">'+Jg.mancha(i*13+3,'#5F46E7',.9)+'</span><span class="jr-t"><b>'+UI.esc(s.nome)+'</b><small>'+Jg.NOME[t]+'</small></span><em>'+Jg.recTxt(t,s.id).replace('Melhor: ','').replace('Ainda sem partidas','Sem partidas')+'</em></li>').join('')+'</ul>':
         '<p class="jr-v">Nenhuma partida ainda. Jogue uma rodada para registrar o primeiro recorde.</p>')+'<p class="jr-n">'+D.plural(j.n,'partida jogada','partidas jogadas')+' no total.</p></section>'+Jg.duePlacar()}; }
 };
 
