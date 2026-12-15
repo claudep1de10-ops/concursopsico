@@ -1644,11 +1644,20 @@ const Rev = {
     o.sort((a,b)=>a.prox<b.prox?-1:a.prox>b.prox?1:0); return o; },
   /* quanto falta (ou quanto atrasou) */
   quando(x){ const n=D.diff(D.mk(D.parse(x.prox)),D.today()); return n>0?'venceu há '+D.plural(n,'dia','dias'):n===0?'vence hoje':'em '+D.plural(-n,'dia','dias'); },
-  li(x){ const f=findAssunto(x.a); if(!f) return ''; const late=D.diff(D.mk(D.parse(x.prox)),D.today())>0;
-    return '<li><button type="button" class="li" data-act="open-edital" data-arg="'+f.eixo+'|'+x.a+'"><div class="grow"><div class="t">'+UI.esc(f.a[1])+'</div><div class="s">'+UI.eixoTag(f.eixo)+' '+UI.tag(late?'warn':'rev',Rev.nome[x.tag])+' '+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</div></div>'+UI.ic('go','go')+'</button></li>'; },
-  /* lista das vencidas (Hoje › Revisões e Revisar › Fila) */
+  depois:{D1:'1 dia depois',D7:'1 semana depois',D30:'1 mês depois'},
+  /* erros que originaram esta revisão (para refazer a questão errada) */
+  erros(x){ const r=Store.data.erros||{}, k=x.a+'|'+x.base+'|'+x.tag, o=[]; for(const id in r){ const e=r[id]; if(e&&typeof e==='object'&&Array.isArray(e.rv)&&e.rv.indexOf(k)>=0) o.push(Object.assign({},e,{id:id})); } return o; },
+  li(x){ const f=findAssunto(x.a); if(!f) return ''; const late=D.diff(D.mk(D.parse(x.prox)),D.today())>0, er=x.ori==='erro', n=er?Rev.erros(x).length:0;
+    const por=er?(n?'Você errou '+D.plural(n,'questão','questões')+' em '+Rev.dm(x.base):'Erro registrado em '+Rev.dm(x.base)):('Estudado em '+Rev.dm(x.base));
+    return '<li><button type="button" class="li" data-act="rev-abrir" data-arg="'+UI.esc(x.a+'|'+x.base+'|'+x.tag)+'"><div class="grow"><div class="t">'+UI.esc(f.a[1])+'</div><div class="s">'+UI.eixoTag(f.eixo)+' '+UI.tag(late?'warn':'rev',Rev.depois[x.tag])+' '+por+' · '+Rev.quando(x)+'</div></div>'+UI.ic('go','go')+'</button></li>'; },
   cardBody(modo){ const v=Rev.vencidas(); if(!v.length) return UI.empty(modo==='fila'?{em:'leaf',text:'Nenhuma revisão para hoje. Ao marcar um assunto como estudado, as revisões chegam aqui na data certa.',label:'Ir ao Edital',act:'goto',arg:'edital/esp'}:{em:'leaf',text:'Nenhuma revisão para hoje. Ao marcar um assunto como estudado, as revisões chegam aqui na data certa.'});
-    return '<p class="sub">'+D.plural(v.length,'revisão vencida','revisões vencidas')+'. Toque em um item para abrir o assunto.</p><ul class="list">'+v.map(Rev.li).join('')+'</ul>'; },
+    const er=v.filter(x=>x.ori==='erro'), es=v.filter(x=>x.ori!=='erro');
+    const grupo=(t,s,l)=>l.length?'<h3 class="sec-h" style="font-size:15px;margin:16px 0 2px">'+t+'</h3><p class="sub" style="margin:0 0 6px">'+s+'</p><ul class="list">'+l.map(Rev.li).join('')+'</ul>':'';
+    return '<p class="sub">'+D.plural(v.length,'revisão para hoje','revisões para hoje')+'. Rever o que você errou ou estudou depois de 1 dia, 1 semana e 1 mês é o que fixa. Cada item é um cartão: responda de cabeça, vire e diga como foi.</p>'+
+      '<div class="row-btns">'+UI.btn({label:'Começar as revisões',style:'primary',icon:'refresh',act:'goto',arg:'revisar/fila'})+'</div>'+
+      grupo('Questões que você errou','Refaça a questão sem olhar. Hoje confere se fixou.',er)+
+      grupo('Assuntos que você estudou','Lembre do assunto sem consultar. Hoje confere se ficou.',es)+
+      '<p class="note" style="margin-top:12px">Tocar num item abre só aquele cartão.</p>'; },
   /* assuntos estudados que ficaram sem D+30: voltam na revisão integrada da semana 10 */
   integrada(){ const seen={}, o=[]; const r=Store.data.revisoes||{};
     for(const k in r){ const x=r[k]; if(x&&!seen[x.a]&&!Rev.temD30(x.a)&&findAssunto(x.a)){ seen[x.a]=1; o.push(x.a); } }
@@ -1712,6 +1721,8 @@ const Err = {
     return (z.cod?'<p class="sub"><b>'+UI.esc(z.cod)+'</b>'+(z.ori?' · '+UI.esc(z.ori):'')+'</p>':'')+Qz.tb(z)+'<div class="qz-en">'+UI.esc(z.e)+'</div>'+
       (z.alt||[]).map((t,i)=>{ const l=Qz.L[i]; return '<div class="dom-row qz-r'+(l===gab?' cor':l===resp?' min':'')+'"><p><b>'+l+')</b> '+UI.esc(t)+(l===gab?' '+UI.tag('ok','gabarito'):'')+(l===resp&&l!==gab?' '+UI.tag('warn','sua resposta'):'')+(l===resp&&l===gab?' '+UI.tag('warn','sua resposta (acerto com dúvida)'):'')+'</p></div>'; }).join('')+
       (!resp?'<p class="note">Você deixou esta questão em branco.</p>':'')+(sj?'':J?'<p class="sub"><b>Justificativa:</b> '+UI.esc(J)+'</p>':'<p class="note">Sem justificativa ainda.</p>'); },
+  /* questão sem gabarito nem justificativa, para refazer na revisão */
+  qfrente(e){ const z=Err.snapDe(e); if(!z) return ''; return (z.cod?'<p class="sub"><b>'+UI.esc(z.cod)+'</b>'+(z.ori?' · '+UI.esc(z.ori):'')+'</p>':'')+Qz.tb(z)+'<div class="qz-en">'+UI.esc(z.e)+'</div>'+(z.alt||[]).map((t,i)=>'<div class="dom-row qz-r"><p><b>'+Qz.L[i]+')</b> '+UI.esc(t)+'</p></div>').join(''); },
   ver(id){ const e=Store.getp(['erros',id]); if(!e) return; const z=Err.snapDe(e);
     UI.sheet({title:z&&z.cod?'Questão '+z.cod:'Questão do erro',body:'<p class="sub">'+(e.fonte?UI.tag('nt',e.fonte==='treino'?'Treino':e.fonte==='jogo'?'Jogo':'Simulado')+' ':'')+(Err.cl(e)?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+Data.erros[e.tipo][0]):UI.tag('warn','A classificar'))+' '+Rev.dm(e.data)+(Err.orig(e)?' · '+UI.esc(Err.orig(e)):'')+'</p>'+Err.qhtml(e)+
       '<div class="row-btns">'+UI.btn({label:'Fechar',act:'close'})+UI.btn({label:'Transformar em…',act:'erro-vira',arg:'menu:'+id})+(Err.qb(e)?UI.btn({label:Err.qb(e).j?'Editar justificativa':'Escrever justificativa',act:'erro-just',arg:id}):'')+UI.btn({label:Err.cl(e)||!e.fonte?'Editar':'Classificar',style:'primary',act:'erro-form',arg:id})+'</div>'}); },
@@ -1912,9 +1923,9 @@ Screens.hoje={
     const mesa='<section class="mesa" aria-label="Mesa do dia"><div class="passos" role="list" aria-label="Blocos do dia">'+Data.blocos.map((b,i)=>'<span role="listitem" class="passo'+(S.checks['blk'+i]?' ok':i===nx?' now':'')+'" aria-label="Bloco '+(i+1)+(S.checks['blk'+i]?', feito':i===nx?', agora':'')+'">'+(S.checks['blk'+i]?'✓':(i+1))+'</span>').join('')+'</div>'+
       (atual?'<div class="mesa-k">Agora · '+atual[1]+' min</div><h2 class="mesa-t">'+UI.esc(atual[0])+'</h2><p class="mesa-d">'+UI.esc(atual[2])+'</p>'+(depois?'<p class="mesa-n">Depois: '+UI.esc(depois[0])+'</p>':'<p class="mesa-n">Este é o último bloco.</p>'):'<div class="mesa-k">Dia completo</div><h2 class="mesa-t">Tudo feito por hoje</h2><p class="mesa-d">Conclua o dia ou faça uma revisão leve.</p>')+'</section>';
     return {first:hero, body:Bib.lembrete()+retif+avisos+mesa+plano+blocos+minis, primary:!Sim.feitos().some(f=>f.modo==='diag')?pri('Fazer o diagnóstico','play','goto','treinar/simulado'):dia.concluido?pri('Reabrir o dia','check','concluir'):(nx>=0?pri('Iniciar: '+Data.blocos[nx][0],'play','timer','bloco|'+nx):pri('Concluir o dia','check','concluir'))}; },
-  revisoes(){ return {body:UI.card({id:'h-rev',title:'Revisões de hoje',action:UI.btn({label:'Ir ao Edital',act:'goto',arg:'edital/esp',cls:'sm'}),
+  revisoes(){ return {body:UI.card({id:'h-rev',title:'Revisões de hoje',action:Rev.vencidas().length?'':UI.btn({label:'Ir ao Edital',act:'goto',arg:'edital/esp',cls:'sm'}),
       body:Rev.cardBody('hoje')})+Rev.integradaCard()+
-      UI.card({id:'h-pend',title:'Dias pendentes do roteiro',action:UI.btn({label:'Abrir ajustes',act:'goto',arg:'roteiro/ajustes',cls:'sm'}),body:(function(){ const pd=D.pendentes(); return pd.length?'<ul class="list">'+pd.map(q=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">Semana '+q.n+' · '+Data.dias[q.i]+' '+D.dm(q.t)+'</div>'+(q.m?'<div class="s">'+UI.esc(q.m)+'</div>':'')+'</div>'+UI.btn({label:'Abrir semana',act:'open-sem',arg:String(q.n),cls:'sm'})+'</div></li>').join('')+'</ul>':UI.empty({em:'leaf',text:'Nenhum dia pendente. Se perder um dia, use “Perdi um dia” no Roteiro.'}); })()})+UI.card({id:'h-erros',title:'Erros do caderno para rever',action:UI.btn({label:'Abrir erros',act:'goto',arg:'revisar/erros',cls:'sm'}),body:(function(){ const l=Err.paraRever(); if(!l.length) return UI.empty({em:'notebook',text:Err.lista().length?'Todos os erros do caderno já foram revisados.':'Nenhum erro registrado ainda. Anote o primeiro quando errar uma questão.'});
+      UI.card({id:'h-pend',title:'Dias pendentes do roteiro',collapsed:true,sum:'Dias do roteiro que ficaram para trás.',action:UI.btn({label:'Abrir ajustes',act:'goto',arg:'roteiro/ajustes',cls:'sm'}),body:(function(){ const pd=D.pendentes(); return pd.length?'<ul class="list">'+pd.map(q=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">Semana '+q.n+' · '+Data.dias[q.i]+' '+D.dm(q.t)+'</div>'+(q.m?'<div class="s">'+UI.esc(q.m)+'</div>':'')+'</div>'+UI.btn({label:'Abrir semana',act:'open-sem',arg:String(q.n),cls:'sm'})+'</div></li>').join('')+'</ul>':UI.empty({em:'leaf',text:'Nenhum dia pendente. Se perder um dia, use “Perdi um dia” no Roteiro.'}); })()})+UI.card({id:'h-erros',title:'Erros do caderno para rever',collapsed:true,sum:'O caderno completo. As questões erradas também chegam como cartões, acima.',action:UI.btn({label:'Abrir erros',act:'goto',arg:'revisar/erros',cls:'sm'}),body:(function(){ const l=Err.paraRever(); if(!l.length) return UI.empty({em:'notebook',text:Err.lista().length?'Todos os erros do caderno já foram revisados.':'Nenhum erro registrado ainda. Anote o primeiro quando errar uma questão.'});
         return '<p class="sub">'+D.plural(l.length,'erro ainda não revisado','erros ainda não revisados')+'.</p><ul class="list">'+l.slice(0,5).map(e=>{ const f=findAssunto(e.a); return '<li><button type="button" class="li" data-act="goto" data-arg="revisar/erros"><div class="grow"><div class="t">'+UI.esc(f?f.a[1]:(e.origem||'Erro'))+'</div><div class="s">'+(Err.cl(e)?UI.tag(e.tipo===4?'warn':'nt','T'+(e.tipo+1)+' · '+UI.esc(Data.erros[e.tipo][0])):UI.tag('warn','A classificar'))+' '+Rev.dm(e.data)+'</div></div>'+UI.ic('go','go')+'</button></li>'; }).join('')+'</ul>'+(l.length>5?'<p class="note">E mais '+(l.length-5)+'. Veja todos em Revisar › Erros.</p>':''); })()}),
       primary:Rev.vencidas().length?pri('Começar revisões','refresh','goto','revisar/fila'):pri('Começar revisões','refresh','soon','',{disabled:true,reason:'Sem revisões vencidas hoje.'})}; },
   ritmo(){ const t=D.today(), hs=D.horasSemana(t), seq=D.sequencia(t), dsem=D.semanaDias(t).filter(d=>D.horasDia(D.iso(d))>0).length;
@@ -2014,20 +2025,23 @@ Screens.edital.lacunas=function(){ const all=[]; for(const k in Data.eixos) Data
 /* ---------- REVISAR ---------- */
 Screens.revisar={
   fila(){ const v=Rev.vencidas();
-    const P=[['D1','D+1','1 dia depois'],['D7','D+7','1 semana depois'],['D30','D+30','1 mês depois'],['erro','Erros','questões erradas']];
+    const P=[['erro','Questões erradas','refazer sem olhar'],['D1','Assuntos de 1 dia','estudados ontem'],['D7','Assuntos de 1 semana','estudados há 7 dias'],['D30','Assuntos de 1 mês','estudados há 30 dias']];
     const pil=k=>v.filter(x=>k==='erro'?x.ori==='erro':(x.ori!=='erro'&&x.tag===k));
     let sel=S.sel.pilha; if(!sel||!pil(sel).length){ const f=P.find(q=>pil(q[0]).length); sel=f?f[0]:(sel||'D1'); }
-    const piles='<div class="pl-grid" role="group" aria-label="Pilhas do fichário">'+P.map(q=>{ const n=pil(q[0]).length; return '<button type="button" class="pl pl-'+q[0]+(sel===q[0]?' on':'')+(n?'':' vz')+(n>2?' s3':n>1?' s2':'')+'" data-act="chip" data-g="pilha" data-v="'+q[0]+'" aria-pressed="'+(sel===q[0])+'"><b>'+n+'</b><span class="pl-n">'+q[1]+'</span><span class="pl-s">'+(n?q[2]:'vazia')+'</span></button>'; }).join('')+'</div>';
+    const comCartas=P.filter(q=>pil(q[0]).length).length;
+    const piles=comCartas<2?'':'<p class="sub" style="margin:0 0 10px">Os cartões de hoje, separados pela origem. Toque numa pilha para trocar.</p><div class="pl-grid" role="group" aria-label="Pilhas do fichário">'+P.filter(q=>pil(q[0]).length).map(q=>{ const n=pil(q[0]).length; return '<button type="button" class="pl pl-'+q[0]+(sel===q[0]?' on':'')+(n?'':' vz')+(n>2?' s3':n>1?' s2':'')+'" data-act="chip" data-g="pilha" data-v="'+q[0]+'" aria-pressed="'+(sel===q[0])+'"><b>'+n+'</b><span class="pl-n">'+q[1]+'</span><span class="pl-s">'+(n?q[2]:'vazia')+'</span></button>'; }).join('')+'</div>';
     const resp=UI.card({id:'v-resp',title:'Como responder',collapsed:true,sum:'O que cada resposta faz com a revisão.',body:'<div class="row-btns"><span class="tag alta">Errei</span><span class="tag warn">Com dúvida</span><span class="tag ok">Acertei</span></div><p class="note" style="margin-top:8px"><b>Errei:</b> o item volta amanhã. <b>Com dúvida:</b> volta no mesmo intervalo do item (D+1, D+7 ou D+30). <b>Acertei:</b> conclui esta revisão.</p><p class="note">D+1, D+7 e D+30 são as revisões 1, 7 e 30 dias depois de estudar o assunto.</p>'});
-    const lista=pil(sel), x=lista[0];
+    const lista=pil(sel), x=(S.revSel&&lista.find(q=>Rev.chave(q)===S.revSel))||lista[0];
     if(!x) return {body:piles+UI.card({id:'v-fila',title:'Fichário de hoje',body:Rev.cardBody('fila')})+resp,primary:pri('Virar o cartão','refresh','soon','',{disabled:true,reason:'Nada para revisar hoje.'})};
     const f=findAssunto(x.a), c=Data.conteudo[x.a]||{}, key=Rev.chave(x), show=S.revShow===key, nv=Rev.nivel(x.tag), late=D.diff(D.mk(D.parse(x.prox)),D.today())>0;
     const nome=(P.find(q=>q[0]===sel)||P[0])[1];
-    const frente='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'rev',Rev.nome[x.tag])+'</div><h3 style="font-size:22px;margin:12px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub">'+(x.ori==='erro'?'erro em ':'estudado em ')+Rev.dm(x.base)+' · '+Rev.quando(x)+'</p>'+
-      '<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>'+UI.esc(nv[0])+':</b> '+UI.esc(nv[1])+'<br>Responda de cabeça, ou no papel, antes de virar o cartão.</div></div>';
-    const verso='<p class="fz-k">Verso do cartão</p><h3 style="font-size:18px;margin:0 0 8px">'+UI.esc(f.a[1])+'</h3><p><b>O que conferir:</b> '+UI.esc(c.fazer||'')+'</p><p class="sub" style="margin:12px 0">Como foi?</p><div class="row-btns">'+UI.btn({label:'Errei',style:'danger',act:'rev-resp',arg:key+'~errei'})+UI.btn({label:'Com dúvida',act:'rev-resp',arg:key+'~duvida'})+UI.btn({label:'Acertei',act:'rev-resp',arg:key+'~acertei'})+'</div>';
-    const cartao='<div class="fz-wrap"><div class="fz '+(show?'fz-v':'fz-f')+'"><div class="fz-in">'+(show?verso:frente)+'</div></div></div><div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Abrir o assunto',act:'open-edital',arg:f.eixo+'|'+x.a,cls:'sm'})+'</div>';
-    return {body:piles+UI.card({id:'v-fila',title:'Pilha '+nome+' · cartão 1 de '+lista.length,action:'<span class="tag nt" style="margin-right:12px">'+D.plural(v.length,'restante','restantes')+' hoje</span>',body:cartao})+resp,
+    const ers=x.ori==='erro'?Rev.erros(x).filter(e=>Err.snapDe(e)):[];
+    const frente='<div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(late?'warn':'rev',Rev.depois[x.tag])+'</div><h3 style="font-size:22px;margin:12px 0 4px">'+UI.esc(f.a[1])+'</h3><p class="sub"><b>Por que está aqui:</b> '+(x.ori==='erro'?'você errou '+(ers.length?D.plural(ers.length,'questão','questões')+' deste assunto':'uma questão deste assunto')+' em '+Rev.dm(x.base):'você estudou este assunto em '+Rev.dm(x.base))+'. Hoje é a revisão de '+Rev.depois[x.tag]+'.'+(late?' Venceu há '+D.plural(D.diff(D.mk(D.parse(x.prox)),D.today()),'dia','dias')+'.':'')+'</p>'+
+      (ers.length?'<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>Refaça sem olhar.</b> Escolha a alternativa de cabeça, ou no papel. Depois vire o cartão para conferir o gabarito e a justificativa.</div></div>'+ers.map(Err.qfrente).join('<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">'):
+      '<div class="strip info">'+UI.ic('help')+'<div class="strip-b"><b>'+UI.esc(nv[0])+':</b> '+UI.esc(nv[1])+'<br>Responda de cabeça, ou no papel, antes de virar o cartão.</div></div>');
+    const verso='<p class="fz-k">Conferência</p><h3 style="font-size:18px;margin:0 0 8px">'+UI.esc(f.a[1])+'</h3>'+(ers.length?ers.map(e=>Err.qhtml(e)).join('<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">')+'<p class="note" style="margin-top:12px">Se errou de novo, diga “Errei”: o cartão volta amanhã.</p>':'<p><b>O que conferir:</b> '+UI.esc(c.fazer||'')+'</p>')+'<p class="sub" style="margin:12px 0">Como foi?</p><div class="row-btns">'+UI.btn({label:'Errei',style:'danger',act:'rev-resp',arg:key+'~errei'})+UI.btn({label:'Com dúvida',act:'rev-resp',arg:key+'~duvida'})+UI.btn({label:'Acertei',act:'rev-resp',arg:key+'~acertei'})+'</div>';
+    const cartao='<div class="fz-wrap"><div class="fz '+(show&&!ers.length?'fz-v':'fz-f')+'"><div class="fz-in">'+(show?verso:frente)+'</div></div></div><div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Abrir o assunto',act:'open-edital',arg:f.eixo+'|'+x.a,cls:'sm'})+'</div>';
+    return {body:piles+UI.card({id:'v-fila',title:nome+' · cartão '+(lista.indexOf(x)+1)+' de '+lista.length,action:'<span class="tag nt" style="margin-right:12px">'+D.plural(v.length,'restante','restantes')+' hoje</span>',body:cartao})+resp,
       primary:show?null:pri('Virar o cartão','refresh','rev-show',key)}; },
   cards(){ return {body:UI.card({id:'v-cards',title:'Meus flashcards',body:UI.empty({em:'cards',text:'Nenhum flashcard ainda. Crie um com frente e verso, ou gere a partir de uma ficha.'})}),fab:pri('Novo flashcard','plus','novo','flashcard')}; },
   erros(){ const all=Err.lista(), fs=S.sel.ef||'todos', fa=S.sel.efa||'', ft=S.sel.eft||'';
@@ -2956,7 +2970,8 @@ const App = {
       case 'estudei': { const r=Rev.marcar(arg); UI.toast(r.novos?'Marcado. '+D.plural(r.novos,'revisão criada','revisões criadas'):'Já marcado hoje'); App.render(true); break; }
       case 'desmarcar': { const n=Rev.desfazer(arg); UI.toast(n?'Marcação de hoje desfeita':'Nada para desfazer'); App.render(true); break; }
       case 'rev-show': S.revShow=arg; App.render(true); break;
-      case 'rev-resp': { const q=arg.split('~'); const m=Rev.responder(q[0],q[1]); S.revShow=''; UI.toast(m); App.render(true); break; }
+      case 'rev-abrir': { const x=Store.getp(['revisoes',arg]); if(!x) break; S.revSel=arg; S.revShow=''; S.sel.pilha=x.ori==='erro'?'erro':x.tag; S.topo=true; S.detail.revisar=null; App.go('revisar','fila'); break; }
+      case 'rev-resp': { const q=arg.split('~'); const m=Rev.responder(q[0],q[1]); S.revShow=''; S.revSel=''; UI.toast(m); App.render(true); break; }
       case 'erro-form': Err.form(arg); break;
       case 'erro-ver': Err.ver(arg); break;
       case 'erro-just': Err.just(arg); break;
@@ -3335,21 +3350,21 @@ const Jg = {
     if(i>=a.length){ e.textContent=''; g.pausa=false; g.last=null; g.raf=requestAnimationFrame(Jg.triLoop); return; }
     e.textContent=a[i]; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som(i<3?'tick':'vai'); Jg._to=setTimeout(()=>Jg.contagem(a,i+1),i<3?700:450); },
   triHud(){ const g=Jg.g; document.getElementById('jg-v').innerHTML=[0,1,2].map(k=>Jg.svg('heart',k<g.vidas?'':'x')).join(''); document.getElementById('jg-v').setAttribute('aria-label',D.plural(g.vidas,'vida','vidas'));
-    document.getElementById('jg-n').textContent='Termo '+Math.min(g.i+1,g.fila.length)+' de '+g.fila.length;
+    document.getElementById('jg-n').textContent=g.i>=g.fila.length?'Termo '+(g.nb||g.fila.length)+' de '+(g.nb||g.fila.length):Jg.posTxt(g,'Termo');
     const cb=document.getElementById('jg-cb'); if(g.seq>=2){ cb.hidden=false; cb.innerHTML=Jg.svg('flame')+'Sequência x'+g.seq; cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); } else cb.hidden=true; },
   triItem(){ const g=Jg.g, e=document.getElementById('jg-it'); e.textContent=g.fila[g.i].t; e.className='jg-item'; void e.offsetWidth; e.className='jg-item pop'; g.p=0; Jg.triMove(); },
   triMove(){ const g=Jg.g, c=document.getElementById('jg-campo'), e=document.getElementById('jg-it'); if(!c||!e) return; e.style.transform='translateY('+Math.round(g.p*Math.max(0,c.clientHeight-e.offsetHeight-6))+'px)'; e.classList.toggle('urg',g.p>.72); },
   triLoop(ts){ const g=Jg.g; if(!g||g.tipo!=='tri') return; if(g.last==null) g.last=ts; const dt=Math.min(100,ts-g.last); g.last=ts;
     if(!g.pausa){ g.p+=dt/g.dur; if(g.p>=1){ Jg.triErra(-1); } else Jg.triMove(); } if(Jg.g===g) g.raf=requestAnimationFrame(Jg.triLoop); },
   triEscolhe(k){ const g=Jg.g; if(!g||g.tipo!=='tri'||g.pausa||!g.bins[k]) return; const it=g.fila[g.i], bin=document.getElementById('jg-bin'+k);
-    if(it.b===g.bins[k].id){ g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); g.dur=Math.max(4500,g.dur*0.95); const m=document.getElementById('jg-m'); m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo: '+UI.esc(g.bins[k].t)+'</span>';
+    if(it.b===g.bins[k].id){ if(!it.re) g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); g.dur=Math.max(4500,g.dur*0.95); const m=document.getElementById('jg-m'); m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo: '+UI.esc(g.bins[k].t)+'</span>';
       Jg.som('ok'); Jg.burst(bin,12); bin.classList.remove('hit'); void bin.offsetWidth; bin.classList.add('hit'); if(++g.i>=g.fila.length){ Jg.triHud(); return Jg.triFim(); } Jg.triHud(); Jg.triItem(); }
     else Jg.triErra(k); },
-  triErra(k){ const g=Jg.g, it=g.fila[g.i], certo=g.bins.findIndex(b=>b.id===it.b); g.pausa=true; g.vidas--; g.seq=0; g.err.push(it); Jg.triHud(); Jg.som('no');
-    const m=document.getElementById('jg-m'); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Errou. ')+'Esse termo é de: '+g.bins[certo].t;
+  triErra(k){ const g=Jg.g, it=g.fila[g.i], certo=g.bins.findIndex(b=>b.id===it.b); g.pausa=true; g.vidas--; g.seq=0; if(!it.re) g.err.push(it); const vol=g.vidas>0&&Jg.retorna(g,it); Jg.triHud(); Jg.som('no');
+    const m=document.getElementById('jg-m'); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Errou. ')+'Esse termo é de: '+g.bins[certo].t+(vol?' (volta daqui a pouco)':'');
     const e=document.getElementById('jg-bin'+certo), st=document.getElementById('jg-campo'); if(e) e.classList.add('certo'); if(st){ st.classList.remove('sk'); void st.offsetWidth; st.classList.add('sk'); }
     Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; if(e) e.classList.remove('certo'); if(g.vidas<=0||++g.i>=g.fila.length) return Jg.triFim(); g.pausa=false; g.last=null; Jg.triHud(); Jg.triItem(); },1600); },
-  triFim(){ const g=Jg.g; if(!g) return; cancelAnimationFrame(g.raf); const xp=g.ac*3+Math.min(10,g.mseq)+(g.vidas>0?10:0), pct=g.ac/g.fila.length, est=g.vidas>0&&pct>=.85?3:pct>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
+  triFim(){ const g=Jg.g; if(!g) return; cancelAnimationFrame(g.raf); const xp=g.ac*3+Math.min(10,g.mseq)+(g.vidas>0?10:0), pct=g.ac/(g.nb||g.fila.length), est=g.vidas>0&&pct>=.85?3:pct>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
     const bins=g.s.bins();
     Jg.fimTela({titulo:g.vidas>0?(est===3?'Triagem perfeita':'Rodada completa'):'Fim das vidas',est:est,xp:xp,rec:rec,antes:g.antes,de:'tri:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
       stats:[['acertos',g.ac],['erros',g.err.length],['maior sequência','x'+g.mseq]],
@@ -3415,17 +3430,17 @@ Jg.terIni=function(s){ const fila=Jg.comErros(s.itens(),Jg.rod(s.id,s.itens(),10
 Jg.terPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; if(g.i>=g.fila.length) return Jg.terFim(); const it=g.fila[g.i], cand=it.pool.filter(x=>x!==it.c);
   if(!cand.length){ g.i++; return Jg.terPerg(); }
   const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.tot=g.rest=(it.t?Math.min(180,25+Math.ceil((it.t.length+it.q.length+it.c.length+d.length)/14)):g.s.banco?Math.min(60,Math.max(9,8+Math.ceil((it.q.length+it.c.length+d.length)/20))):(g.s.seg||9))*1000;
-  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">Pergunta '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div><div class="jg-tb" aria-hidden="true"><i id="jg-tb"></i></div>'+
+  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">'+Jg.posTxt(g,'Pergunta')+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div><div class="jg-tb" aria-hidden="true"><i id="jg-tb"></i></div>'+
     (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-q"><small>Escolha a opção certa</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Você tem '+Math.round(g.rest/1000)+' segundos.</p>'+
     '<ul class="jg-ord">'+op.map((t,k)=>'<li><button type="button" class="jg-oi" id="jg-op'+k+'" data-jg="t:'+k+'"><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>');
   clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const q=Jg.g; if(!q||q.tipo!=='ter'||q.lock) return; q.rest-=100; const b=document.getElementById('jg-tb'); if(b) b.style.width=Math.max(0,q.rest/(q.tot/100))+'%'; if(q.rest<=0) Jg.terResp(-1); },100); };
 Jg.terResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='ter'||g.lock) return; g.lock=true; clearInterval(Jg._iv); const c=g.cur, ok=k===c.ok, m=document.getElementById('jg-m');
   [0,1].forEach(j=>{ const e=document.getElementById('jg-op'+j); if(!e) return; e.disabled=true; if(j===c.ok) e.classList.add('ok'); else if(j===k) e.classList.add('no'); });
-  if(ok){ g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo.</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-op'+k),10); document.getElementById('jg-a').textContent=D.plural(g.ac,'acerto','acertos'); }
-  else{ g.err.push(c.it); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Não é essa. ')+'O certo é: '+c.it.c; Jg.som('no');
-    if(g.s.fc){ const cd=(Store.data.flashcards||{})[c.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
+  if(ok){ if(!c.it.re) g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo.</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-op'+k),10); document.getElementById('jg-a').textContent=D.plural(g.ac,'acerto','acertos'); }
+  else{ if(!c.it.re) g.err.push(c.it); const vol=Jg.retorna(g,c.it); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Não é essa. ')+'O certo é: '+c.it.c+(vol?' (volta daqui a pouco)':''); Jg.som('no');
+    if(g.s.fc&&!c.it.re){ const cd=(Store.data.flashcards||{})[c.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
   clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.terPerg(); },ok?900:(g.s.banco?Math.min(6000,2500+c.it.c.length*30):(g.s.seg?Math.min(8000,3000+c.it.c.length*30):1800))); };
-Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval(Jg._iv); const n=g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultT={s:g.s,err:g.err}; Jg.g=null;
+Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval(Jg._iv); const n=g.nb||g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultT={s:g.s,err:g.err}; Jg.g=null;
   const nota=g.s.fc?(g.err.length?'Os cartões que você errou voltaram para a fila de Revisar.':'Você acertou todos: a fila de Revisar não mudou.'):g.s.nota;
   Jg.fimTela({titulo:est===3?'Termo na ponta da língua':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'ter:'+g.s.id,nota:nota,reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length]],
@@ -3460,6 +3475,11 @@ Jg.terBanco=function(){ const L=Jg.terSets().filter(s=>s.banco); if(!L.length) r
   return '<details class="jd-bq"><summary>Questões do banco, por assunto ('+L.length+' temas)</summary>'+Object.keys(g).map(k=>'<h4>'+UI.esc(Data.eixos[k].curto)+'</h4><ul>'+g[k].map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>').join('')+'</details>'; };
 /* ===== TRILHA: fases em sequência; concluir uma (qualquer nota, mínimo 1 estrela) libera a próxima ===== */
 Jg.IC.lock='<rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>';
+/* pergunta errada volta mais adiante na mesma partida (até 2 vezes). A volta não conta como acerto nem como novo erro. */
+Jg.retorna=function(g,it){ if(!g||!g.fila||!it) return false; const n=it.re||0; if(n>=2) return false;
+  if(!g.nb) g.nb=g.fila.length; const c=Object.assign({},it,{re:n+1}); if(Array.isArray(c.op)) c.op=Jg.shuffle(c.op.slice());
+  g.fila.splice(Math.min(g.fila.length,g.i+1+3),0,c); return true; };
+Jg.posTxt=function(g,rot){ const it=g.fila[g.i]; if(it&&it.re) return it.re>1?'Última chance':'Mais uma chance'; return rot+' '+g.fila.slice(0,g.i+1).filter(x=>!x.re).length+' de '+(g.nb||g.fila.length); };
 Jg.CAPS=[
   {n:'Semana 1 · Pesquisa, SUS e sentido das palavras',d:'Método, estatística e ética em pesquisa; Reforma Sanitária e SUS; interpretação e semântica.',ids:[['mem','m-geral'],['ter','q-m-geral'],['for','f-m-geral'],['cac','c-m-geral'],['tri','t-metodos'],['mem','m-pol1'],['ter','q-m-pol1'],['for','f-m-pol1'],['cac','c-m-pol1'],['mem','m-ptexto'],['ter','q-m-ptexto'],['for','f-m-ptexto'],['cac','c-m-ptexto'],['tri','t-sentido']]},
   {n:'Semana 2 · Desenvolvimento e Lei 8.080',d:'Estágios de Piaget na ordem certa; organização e princípios do SUS.',ids:[['ord','o-piaget'],['mem','m-pol2'],['ter','q-m-pol2'],['for','f-m-pol2'],['cac','c-m-pol2']]},
@@ -3477,9 +3497,16 @@ Jg.CAPS=[
 /* capítulos na ordem das semanas do roteiro; em cada um, da base ao desafio (memória, escolha, forca, caça-palavras); só entram conjuntos que existem */
 Jg.fases=function(){ const out=[], usado={}, ult=Jg.CAPS.length-1;
   const add=(t,s,c)=>{ const k=t+':'+s.id; if(usado[k]) return; usado[k]=1; out.push({t:t,s:s,cap:c}); };
-  Jg.CAPS.forEach((c,ci)=>c.ids.forEach(x=>{ const s=Jg.achar(x[0],x[1]); if(s) add(x[0],s,ci); }));
-  ['mem','tri'].forEach(t=>Jg.SETS[t].forEach(s=>{ if(/^[mt]-(abord|psico|etica|norma|raps|interna|eca)$/.test(s.id)) add(t,s,ult); }));
+  /* a Memória fecha cada tema: vai para depois dos outros jogos do mesmo tema (q-, f-, c- + o mesmo nome) */
+  const tema=id=>String(id).replace(/^[qfc]-/,'');
+  Jg.CAPS.forEach((c,ci)=>{ const ids=c.ids.slice();
+    for(let i=0;i<ids.length;i++){ if(ids[i][0]!=='mem') continue; let ult2=i;
+      for(let j=i+1;j<ids.length;j++) if(ids[j][0]!=='mem'&&tema(ids[j][1])===ids[i][1]) ult2=j;
+      if(ult2>i){ const m=ids.splice(i,1)[0]; ids.splice(ult2,0,m); i--; } }
+    ids.forEach(x=>{ const s=Jg.achar(x[0],x[1]); if(s) add(x[0],s,ci); }); });
+  ['tri'].forEach(t=>Jg.SETS[t].forEach(s=>{ if(/^[mt]-(abord|psico|etica|norma|raps|interna|eca)$/.test(s.id)) add(t,s,ult); }));
   const dt=Jg.achar('tri','t-raps'); if(dt) add('duelo',Jg.dueSet('tri',dt,true),ult);
+  Jg.SETS.mem.forEach(s=>{ if(/^m-(abord|psico|etica|norma|raps|interna|eca)$/.test(s.id)) add('mem',s,ult); });
   return out; };
 Jg.bonus=function(){ return Jg.ordSets().filter(s=>s.user).map(s=>({t:'ord',s:s})).concat(Jg.terSets().filter(s=>s.fc).map(s=>({t:'ter',s:s}))).concat(Jg.quaSets().map(s=>({t:'qua',s:s}))).concat(Jg.forSets().filter(s=>s.fc).map(s=>({t:'for',s:s}))).concat(Jg.cacSets().filter(s=>s.fc).map(s=>({t:'cac',s:s}))).concat(Jg.dueSets().filter(s=>s.user&&!s.fixo).map(s=>({t:'duelo',s:s}))); };
 Jg.trilhaTela=function(){ const E=Jg.est().est||{}, F=Jg.fases(), B=Jg.bonus(), feitas=F.filter(f=>E[f.s.id]>=1).length, prox=F.findIndex(f=>!(E[f.s.id]>=1));
@@ -3535,7 +3562,7 @@ Jg.tileFor=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio
 Jg.forIni=function(s){ const fila=Jg.rod(s.id,s.itens(),5,x=>x.k||x.t); Jg.g={tipo:'for',s:s,fila:fila,i:0,ac:0,xp:0,et:0,err:[],antes:Jg.nivel(),w:null}; Jg.forPerg(); };
 Jg.forPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='for') return; if(g.i>=g.fila.length) return Jg.forFim(); const it=g.fila[g.i]; g.w={it:it,ns:Jg.forNorm(it.t),u:{},erros:0,fim:false};
   const tec='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>'<button type="button" class="jg-k" id="jg-k'+l+'" data-jg="l:'+l+'">'+l+'</button>').join('');
-  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">Palavra '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-e">Erros 0 de 6</span></div><div class="jg-q"><small>Dica</small>'+UI.esc(it.h)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Escolha uma letra.</p><div class="jg-pal" id="jg-pal" role="img"></div><div class="jg-kb">'+tec+'</div>');
+  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">'+Jg.posTxt(g,'Palavra')+'</span><span class="jg-chip" id="jg-e">Erros 0 de 6</span></div><div class="jg-q"><small>Dica</small>'+UI.esc(it.h)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Escolha uma letra.</p><div class="jg-pal" id="jg-pal" role="img"></div><div class="jg-kb">'+tec+'</div>');
   Jg.forPinta(); };
 Jg.forPinta=function(){ const g=Jg.g, w=g&&g.w, e=document.getElementById('jg-pal'); if(!w||!e) return; const L=Array.from(w.it.t), N=Array.from(w.ns); let aria='';
   e.innerHTML=L.map((ch,i)=>{ const n=N[i]||ch; if(/[A-Z]/.test(n)){ const v=w.u[n]||w.fim; aria+=v?ch.toUpperCase():' _ '; return '<span class="jg-lt'+(w.fim&&!w.u[n]?' no':'')+'">'+(v?UI.esc(ch.toUpperCase()):'')+'</span>'; } if(ch===' '){ aria+=' '; return '<span class="jg-lt sp"></span>'; } aria+=ch; return '<span class="jg-lt fx">'+UI.esc(ch)+'</span>'; }).join('');
@@ -3544,11 +3571,11 @@ Jg.forTecla=function(l){ const g=Jg.g, w=g&&g.w; if(!g||g.tipo!=='for'||!w||w.fi
   if(!acerto){ w.erros++; g.et++; Jg.som('no'); document.getElementById('jg-e').textContent='Erros '+w.erros+' de 6'; } else Jg.som('tick');
   const ganhou=Array.from(w.ns).every(c=>!/[A-Z]/.test(c)||w.u[c]), perdeu=!ganhou&&w.erros>=6, m=document.getElementById('jg-m'); Jg.forPinta(); if(!ganhou&&!perdeu) return;
   w.fim=true; document.querySelectorAll('.jg-k').forEach(b=>{ b.disabled=true; });
-  if(ganhou){ g.ac++; g.xp+=6+(6-w.erros); m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Isso: '+UI.esc(w.it.t)+'</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-pal'),12); }
-  else{ g.err.push(w.it); m.className='jg-dica no'; m.textContent='Acabaram as tentativas. Era: '+w.it.t; Jg.forPinta();
-    if(g.s.fc){ const cd=(Store.data.flashcards||{})[w.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
+  if(ganhou){ if(!w.it.re) g.ac++; g.xp+=6+(6-w.erros); m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Isso: '+UI.esc(w.it.t)+'</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-pal'),12); }
+  else{ if(!w.it.re) g.err.push(w.it); const vol=Jg.retorna(g,w.it); m.className='jg-dica no'; m.textContent='Acabaram as tentativas. Era: '+w.it.t+(vol?' (volta daqui a pouco)':''); Jg.forPinta();
+    if(g.s.fc&&!w.it.re){ const cd=(Store.data.flashcards||{})[w.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
   clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.forPerg(); },ganhou?1000:2000); };
-Jg.forFim=function(){ const g=Jg.g; if(!g||g.tipo!=='for') return; const n=g.fila.length, xp=g.xp+(n&&g.ac===n?10:0), est=g.ac===n&&g.et<=5?3:g.ac/n>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultF={s:g.s,err:g.err}; Jg.g=null;
+Jg.forFim=function(){ const g=Jg.g; if(!g||g.tipo!=='for') return; const n=g.nb||g.fila.length, xp=g.xp+(n&&g.ac===n?10:0), est=g.ac===n&&g.et<=5?3:g.ac/n>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultF={s:g.s,err:g.err}; Jg.g=null;
   const nota=g.s.fc?(g.err.length?'Os cartões que você errou voltaram para a fila de Revisar.':'Você acertou todas: a fila de Revisar não mudou.'):g.s.nota;
   Jg.fimTela({titulo:est===3?'Palavras na ponta da língua':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'for:'+g.s.id,nota:nota,reverT:g.err.length?'Para rever':'',stats:[['acertos',g.ac],['erros de letra',g.et]],
     rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.t)+'</b><span>'+UI.esc(x.h)+'</span></li>').join(''),
@@ -3731,7 +3758,7 @@ Jg.desIni=function(s){ const base=Jg.desRod(s.sets(),12);
   const v=Jg.shuffle(base.map((_,i)=>i<Math.ceil(base.length/2))), fila=base.map((it,i)=>({q:it.q,k:it.k,c:it.c,ok:v[i],t:v[i]?it.c:it.pool[Math.floor(Math.random()*it.pool.length)]}));
   Jg.g={tipo:'des',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),lock:false}; Jg.desPerg(); };
 Jg.desPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='des') return; if(g.i>=g.fila.length) return Jg.desFim(); const it=g.fila[g.i]; g.cur=it; g.lock=false;
-  Jg.tela('<div class="jg-hud"><span class="jg-chip">Cartão '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div>'+
+  Jg.tela('<div class="jg-hud"><span class="jg-chip">'+Jg.posTxt(g,'Cartão')+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div>'+
     '<div class="ds-ar" aria-hidden="true"><span>← Falsa</span><span>Verdadeira →</span></div>'+
     '<div class="ds-card" id="ds-card"><small>Questão</small><p class="ds-e">'+UI.esc(it.q)+'</p><small>Afirmação</small><p class="ds-t">'+UI.esc(it.t)+'</p><i class="ds-l f" aria-hidden="true">FALSA</i><i class="ds-l v" aria-hidden="true">VERDADEIRA</i></div>'+
     '<p class="jg-dica" id="jg-m" role="status" aria-live="polite">Deslize o cartão ou use os botões.</p>'+
@@ -3744,10 +3771,10 @@ Jg.desPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='des') return; if(g.i>=g.fi
 Jg.desResp=function(v){ const g=Jg.g; if(!g||g.tipo!=='des'||g.lock) return; g.lock=true; const it=g.cur, ok=(v===1)===it.ok, m=document.getElementById('jg-m'), c=document.getElementById('ds-card'), cert=it.ok?'':' O certo era: '+it.c;
   const j=Jg.est(); (j.dv=j.dv||{})[it.k]=Date.now();
   [0,1].forEach(k=>{ const b=document.getElementById('ds-b'+k); if(b) b.disabled=true; }); if(c){ c.classList.remove('dv','df'); c.classList.add(ok?'ok':'no'); }
-  if(ok){ g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>'+UI.esc('Certo: era '+(it.ok?'verdadeira':'falsa')+'.'+cert)+'</span>'; Jg.som('ok'); if(c) Jg.burst(c,10); const a=document.getElementById('jg-a'); if(a) a.textContent=D.plural(g.ac,'acerto','acertos'); }
-  else{ g.err.push(it); m.className='jg-dica no'; m.textContent='Era '+(it.ok?'verdadeira':'falsa')+'.'+cert; Jg.som('no'); }
+  if(ok){ if(!it.re) g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>'+UI.esc('Certo: era '+(it.ok?'verdadeira':'falsa')+'.'+cert)+'</span>'; Jg.som('ok'); if(c) Jg.burst(c,10); const a=document.getElementById('jg-a'); if(a) a.textContent=D.plural(g.ac,'acerto','acertos'); }
+  else{ if(!it.re) g.err.push(it); const vol=Jg.retorna(g,it); m.className='jg-dica no'; m.textContent='Era '+(it.ok?'verdadeira':'falsa')+'.'+cert+(vol?' (volta daqui a pouco)':''); Jg.som('no'); }
   clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.desPerg(); },it.ok&&ok?900:Math.min(6000,2400+it.c.length*30)); };
-Jg.desFim=function(){ const g=Jg.g; if(!g||g.tipo!=='des') return; const n=g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
+Jg.desFim=function(){ const g=Jg.g; if(!g||g.tipo!=='des') return; const n=g.nb||g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
   Jg.fimTela({titulo:est===3?'Olho clínico':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'des:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length]],
     rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.t)+'</b><span>'+(x.ok?'Era verdadeira':'Era falsa · certo: '+UI.esc(x.c))+'</span></li>').join(''),extra:''}); };
@@ -3786,7 +3813,7 @@ Jg.qsoIni=function(s){ const base=Jg.qsoRod(s.mix?Jg.qsoSets().filter(x=>!x.mix)
   Jg.g={tipo:'qso',s:s,fila:base.map(it=>({r:it.r,cl:it.cl,op:Jg.shuffle([it.r].concat(Jg.shuffle(it.pool.slice()).slice(0,3)))})),i:0,ac:0,xp:0,err:[],antes:Jg.nivel(),lock:false}; Jg.qsoPerg(); };
 Jg.qsoPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='qso') return; if(g.i>=g.fila.length) return Jg.qsoFim(); g.cur=g.fila[g.i]; g.k=1; g.off=[]; g.lock=false; g.res=null; Jg.qsoPinta(); };
 Jg.qsoPinta=function(){ const g=Jg.g; if(!g||g.tipo!=='qso') return; const it=g.cur, T=it.cl.length, pts=Math.max(1,6-g.k), R=g.res;
-  Jg.tela('<div class="jg-hud"><span class="jg-chip">Pergunta '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div>'+
+  Jg.tela('<div class="jg-hud"><span class="jg-chip">'+Jg.posTxt(g,'Pergunta')+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div>'+
     it.cl.slice(0,g.k).map((t,j)=>'<p class="qs-p'+(j===g.k-1?' n':'')+'"><b>Pista '+(j+1)+' de '+T+'</b>'+UI.esc(t)+'</p>').join('')+
     '<p class="jg-dica'+(R?(R.ok?' ok':' no'):'')+'" id="jg-m" role="status" aria-live="polite">'+UI.esc(R?R.txt:'Valendo '+pts+' XP. Toque na resposta ou peça mais uma pista.')+'</p>'+
     '<ul class="jg-ord">'+it.op.map((t,k)=>'<li><button type="button" class="jg-oi'+(R&&t===it.r?' ok':(g.off.indexOf(k)>=0?' no':''))+'" id="qso-op'+k+'" data-jg="qso:'+k+'"'+((R||g.off.indexOf(k)>=0)?' disabled':'')+'><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>'+
@@ -3794,9 +3821,9 @@ Jg.qsoPinta=function(){ const g=Jg.g; if(!g||g.tipo!=='qso') return; const it=g.
 Jg.qsoMais=function(){ const g=Jg.g; if(!g||g.tipo!=='qso'||g.lock||g.k>=g.cur.cl.length) return; g.k++; Jg.qsoPinta(); };
 Jg.qsoResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='qso'||g.lock||g.off.indexOf(k)>=0) return; const it=g.cur, ok=it.op[k]===it.r, pts=Math.max(1,6-g.k);
   const fecha=r=>{ g.lock=true; g.res=r; const j=Jg.est(); (j.qv=j.qv||{})[it.r]=Date.now(); Jg.qsoPinta(); clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.qsoPerg(); },r.ok?1300:3000); };
-  if(ok){ g.ac++; g.xp+=pts; Jg.som('ok'); fecha({ok:true,txt:'Certo: '+it.r+'. +'+pts+' XP.'}); const e=document.getElementById('qso-op'+k); if(e) Jg.burst(e,10); }
-  else{ Jg.som('no'); g.off.push(k); if(g.k<it.cl.length){ g.k++; Jg.qsoPinta(); } else{ g.err.push(it); fecha({ok:false,txt:'Era: '+it.r+'.'}); } } };
-Jg.qsoFim=function(){ const g=Jg.g; if(!g||g.tipo!=='qso') return; const n=g.fila.length, xp=g.xp+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
+  if(ok){ if(!it.re) g.ac++; g.xp+=pts; Jg.som('ok'); fecha({ok:true,txt:'Certo: '+it.r+'. +'+pts+' XP.'}); const e=document.getElementById('qso-op'+k); if(e) Jg.burst(e,10); }
+  else{ Jg.som('no'); g.off.push(k); if(g.k<it.cl.length){ g.k++; Jg.qsoPinta(); } else{ if(!it.re) g.err.push(it); const vol=Jg.retorna(g,it); fecha({ok:false,txt:'Era: '+it.r+'.'+(vol?' (volta daqui a pouco)':'')}); } } };
+Jg.qsoFim=function(){ const g=Jg.g; if(!g||g.tipo!=='qso') return; const n=g.nb||g.fila.length, xp=g.xp+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
   Jg.fimTela({titulo:est===3?'Sem pista nenhuma':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'qso:'+g.s.id,nota:g.s.nota||'',reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length]],
     rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.r)+'</b><span>'+UI.esc(x.cl[0])+'</span></li>').join(''),extra:''}); };
