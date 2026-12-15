@@ -685,22 +685,29 @@ h1{font-weight:800;letter-spacing:-.04em}
 
 /* ===== SALA DE PROVA: ao treinar ou fazer simulado, o site vira outro lugar (sem abas, sem menu, só a prova) ===== */
 @keyframes sala{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
-html[data-imersivo]{--bg:#0A141F;--hd:#0A141F;--pat:radial-gradient(80% 40% at 50% 0%,rgba(56,189,248,.14),transparent 70%)}
+html[data-imersivo]{--bg:#F6F5FE;--hd:#fff;--pat:none}
 html[data-imersivo] #nav,html[data-imersivo] .rail,html[data-imersivo] .subtabs,html[data-imersivo] .head .ibtn,html[data-imersivo] .head .logo,html[data-imersivo] .head .area-t{display:none!important}
 html[data-imersivo] main{margin-left:0!important;padding-bottom:120px!important}
 html[data-imersivo] .lay{display:block!important;max-width:760px;margin:0 auto;padding:0 16px!important}
 html[data-imersivo] .dock{left:0!important;right:0!important;justify-content:center!important;padding:0 16px!important}
-html[data-imersivo] .head{box-shadow:none;border-bottom:1px solid rgba(255,255,255,.08)}
 html[data-imersivo] .head::after{display:none}
 html[data-imersivo] .topbar{justify-content:center;text-align:center}
 html[data-imersivo] .ttl{text-align:center}
 html[data-imersivo] .head .crumb{letter-spacing:.2em}
-html[data-imersivo] .card{background:#FBFBF7;box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
-html[data-imersivo] .card::before{background:var(--acc)}
 html[data-imersivo] body{background-color:var(--bg);background-image:var(--pat)}
-html[data-imersivo] .head{background:#0A141F}
-html[data-imersivo] .head h1{background:none;-webkit-text-fill-color:#fff;color:#fff}
-html[data-imersivo] .head .crumb{color:#A9BCD0}
+html[data-imersivo] .head{background:#fff;box-shadow:none;border-bottom:1px solid var(--line)}
+html[data-imersivo] .head .crumb{color:var(--pri)}
+html[data-imersivo] .dock{bottom:0!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;background:#fff;border-top:1px solid var(--line)}
+html[data-imersivo] .dock .btn-primary{width:100%;max-width:728px}
+#sim-tm{text-align:center}
+.sim-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--pri-soft);padding:4px;border-radius:999px;margin:0 0 12px}
+.sim-seg .btn{min-height:44px;padding:0 4px;font-size:14px;background:transparent;border-color:transparent;box-shadow:none;color:var(--ink)}
+.sim-seg .btn-primary{background:var(--pri);color:#fff}
+.sim-ac{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sim-ac .btn{padding:0 8px;font-size:15px}
+.sim-ac .btn-danger{grid-column:1/-1;border-color:transparent;background:transparent;min-height:44px;font-size:14px;text-decoration:underline}
+#sim-tm+.sub{text-align:center}
+.sim-q .sim-l{flex-wrap:wrap;gap:8px}.sim-q .sim-l span{width:100%}.sim-q .sim-l button{flex:1;min-width:0}
 html[data-imersivo] .page.enter{animation:sala .4s ease both}
 
 /* ===== MESA DO DIA (aba Hoje): um bloco por vez, o resto recolhido ===== */
@@ -713,6 +720,18 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 .mesa-t{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.03em;margin:8px 0 10px}
 .mesa-d{max-width:46ch;margin:0 auto;color:var(--txt2d)}
 .mesa-n{margin:16px 0 0;font-size:14px;color:var(--txt2)}
+.fer-grade{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:140px;gap:12px;margin-bottom:16px}
+.fer{position:relative;overflow:hidden;border:0;border-radius:28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;padding:16px;font:800 17px Inter,system-ui,sans-serif;letter-spacing:-.02em;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.fer:active{transform:scale(.96)}
+.fer svg{box-sizing:border-box;width:52px;height:52px;padding:12px;border-radius:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fer span,.fer svg{position:relative;z-index:1}
+.fer:nth-child(3n+1){background:linear-gradient(140deg,#8B78F5,#5F46E7 45%,#3B2BB0);color:#fff;box-shadow:0 12px 24px -18px rgba(95,70,231,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+.fer:nth-child(3n+1) svg{background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.fer:nth-child(3n+2){background:linear-gradient(140deg,#2A2833,#0E0E0E 60%);color:#fff;box-shadow:0 12px 24px -18px rgba(14,14,14,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+.fer:nth-child(3n+2) svg{stroke:#D4F25A;background:rgba(212,242,90,.16);box-shadow:inset 0 0 0 1px rgba(212,242,90,.3)}
+.fer:nth-child(3n){background:linear-gradient(140deg,#E6F99A,#D4F25A 55%,#BEE33A);color:#0E0E0E;box-shadow:0 12px 24px -18px rgba(120,150,20,.5),inset 0 1px 0 rgba(255,255,255,.55)}
+.fer:nth-child(3n) svg{stroke:#0E0E0E;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+@media (min-width:700px){.fer-grade{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -782,7 +801,7 @@ const Data = {
       help:['Aqui você revisa na hora certa e guarda seus erros.','Responda “Errei”, “Com dúvida” ou “Acertei”: cada resposta define quando o item volta.','Primeiro passo: registre o primeiro erro em “Erros”.']},
     {id:'treinar',label:'Treinar',subs:[['questoes','Questões'],['treino','Treino'],['simulado','Simulado'],['resultados','Resultados']],
       help:['Aqui você treina com questões suas e faz simulados cronometrados.','Sem questões suas, o simulado vira uma folha de respostas com cronômetro.','Primeiro passo: escolha um simulado e toque em “Iniciar”.']},
-    {id:'ferramentas',label:'Ferramentas',subs:[['fichas','Fichas'],['quadros','Quadros'],['normas','Normas'],['cron','Cronômetros'],['notas','Notas'],['checks','Checklists'],['diario','Diário']],
+    {id:'ferramentas',label:'Ferramentas',subs:[['menu','Início'],['fichas','Fichas'],['quadros','Quadros'],['normas','Normas'],['cron','Cronômetros'],['notas','Notas'],['checks','Checklists'],['diario','Diário']],
       help:['Fichas, quadros, normas, cronômetros, notas, checklists e diário ficam aqui.','Tudo é salvo sozinho enquanto você escreve.','Primeiro passo: abra “Checklists” e veja a Preparação do dia 1.']},
     {id:'biblioteca',label:'Biblioteca',subs:[['fontes','Fontes'],['livros','Livros'],['prova','Prova e prazos'],['backup','Backup']],
       help:['Links, livros, regras da prova e backup ficam aqui.','Todo link mostra se está “confirmado” ou “não testado”.','Primeiro passo: confira a Retificação nº 05 e toque em “Marcar Retificação nº 05 como conferida”.']}
@@ -1465,7 +1484,7 @@ const Sim={
       for(let n=a;n<=b;n++) h+='<div class="sim-q"><div class="sim-h"><b>Questão '+n+'</b>'+(Sim.cod(x,n)?' <span class="s">· '+Sim.cod(x,n)+'</span>':'')+'</div>'+(x.qs?Qz.tb(x.qs[n].tb?x.qs[n]:Qz.todas().find(q=>q.e===x.qs[n].e))+'<p class="sim-e" style="white-space:pre-wrap">'+UI.esc(x.qs[n].e)+'</p>'+x.qs[n].alt.map((t,i)=>'<p><b>'+Sim.L[i]+')</b> '+UI.esc(t)+'</p>').join(''):'')+Sim.letras(x,'r',n,'Resposta')+(!g?'<div class="sim-h" style="justify-content:flex-start;margin-top:14px"><button type="button" class="sim-m'+(x.m[n]?' on':'')+'" data-act="sim" data-arg="m:'+n+'" aria-pressed="'+!!x.m[n]+'">'+(x.m[n]?'✓ Com dúvida':'Marcar dúvida')+'</button></div>':'')+(!g&&x.qs&&x.g[n]?(x.v&&x.v[n]?'<p class="sim-rv '+(x.r[n]===x.g[n]?'ok':'no')+'"><b>Gabarito: '+x.g[n]+'</b> · '+(x.r[n]===x.g[n]?'você acertou':'sua resposta: '+(x.r[n]||'em branco'))+'</p>':'')+'<button type="button" class="sim-m" data-act="sim" data-arg="v:'+n+'">'+(x.v&&x.v[n]?'Ocultar resposta':'Ver resposta')+'</button>':'')+(g?Sim.letras(x,'g',n,'Gabarito'):'')+'</div>';
       return UI.card({id:'sim-'+k,title:Sim.N[k]+' ('+a+' a '+b+')',body:h}); }).join(''); },
   tela(){ const x=Sim.atual(); if(!x) return null;
-    if(x.fase==='prova') return {body:UI.card({id:'sim-t',title:'Simulado '+Sim.nome(x.modo),body:'<div id="sim-tm">'+Sim.tempo()+'</div><p class="sub">O tempo vai sozinho para a área da questão que você marcar. Se quiser, também dá para trocar aqui:</p><div class="row-btns">'+Object.keys(Sim.N).map(k=>Sim.bt((x.area===k?'✓ ':'')+Sim.N[k],'area:'+k)).join('')+'</div><div class="row-btns">'+Sim.bt(x.ini?'Pausar':'Continuar','pausa')+Sim.bt(S.full?'Sair da tela cheia':'Tela cheia','tela')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
+    if(x.fase==='prova') return {body:UI.card({id:'sim-t',title:'Simulado '+Sim.nome(x.modo),body:'<div id="sim-tm">'+Sim.tempo()+'</div><p class="sub">O tempo vai sozinho para a área da questão marcada.</p><div class="sim-seg">'+Object.keys(Sim.N).map(k=>Sim.bt(Sim.N[k],'area:'+k,x.area===k?'primary':'sec')).join('')+'</div><div class="sim-ac">'+Sim.bt(x.ini?'Pausar':'Continuar','pausa')+Sim.bt(S.full?'Sair da tela cheia':'Tela cheia','tela')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
       primary:pri('Encerrar prova','check','sim','encerrar')};
     const falta=Sim.total(x.modo)-Object.keys(x.g).length;
     return {body:UI.card({id:'sim-t',title:'Informe o gabarito',body:'<p>Marque o gabarito de cada questão. Questão sem resposta conta como erro.</p><div class="row-btns">'+Sim.bt('Voltar à prova','voltar')+Sim.bt('Descartar simulado','descartar','danger')+'</div>'})+Sim.folha(x),
@@ -1868,6 +1887,8 @@ const Qd={
     return {body:meus.length?lis+mod:mod+lis}; }
 };
 Screens.ferramentas.quadros=Qd.tela;
+Screens.ferramentas.menu=function(){ const I={fichas:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',quadros:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M10 10v10"/>',normas:'<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z"/>',cron:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',notas:'<path d="M4 20l1-4L16 5l3 3L8 19zM13 8l3 3"/>',checks:'<path d="M4 6l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/>',diario:'<path d="M6 3h11a2 2 0 012 2v16H7a2 2 0 01-2-2V4zM5 18a2 2 0 012-2h12M10 8h5"/>'};
+  return {body:'<div class="fer-grade">'+Data.tabs.find(t=>t.id==='ferramentas').subs.filter(x=>I[x[0]]).map(([id,l])=>'<button type="button" class="fer" data-act="sub" data-arg="'+id+'"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+I[id]+'</svg><span>'+l+'</span></button>').join('')+'</div>'}; };
 Screens.ferramentas.fichas=function(){ const id=S.detail.ferramentas, ok=!!id&&!!findAssunto(id);
   const list=Object.keys(Data.eixos).map(k=>'<p style="margin-top:8px">'+UI.eixoTag(k)+'</p><ul class="list sel">'+Data.eixos[k].assuntos.map(a=>'<li class="'+(id===a[0]?'on':'')+'"><button type="button" class="li" data-act="open" data-arg="'+a[0]+'"><div class="grow"><div class="t">'+a[1]+'</div></div>'+UI.ic('go','go')+'</button></li>').join('')+'</ul>').join('');
   return {md:{list:UI.card({id:'f-list',title:'Fichas por assunto',body:list}),detail:ok?Cad.ficha(id):UI.card({id:'f-v',title:'Ficha de estudo',body:UI.empty({em:'back',text:'Escolha um assunto na lista para abrir a ficha.',label:'Abrir a primeira ficha',act:'open',arg:Object.values(Data.eixos)[0].assuntos[0][0]})}),has:ok,title:'Ficha de estudo'}}; };
@@ -2458,6 +2479,7 @@ const App = {
   render(keep){
     const prevKey=App.key, wide=App.wide();
     if(prevKey) S.scroll[prevKey]=window.scrollY;
+    if(S.tab==='treinar'){ if(S.tr) S.sub.treinar='treino'; else if(Sim.atual()) S.sub.treinar='simulado'; }
     const tab=App.tabDef(), sub=S.sub[S.tab], fn=Screens[S.tab][sub], r=fn();
     const hasD=!!(r.md&&r.md.has), narrowDetail=!wide&&hasD;
     /* migalha: Aba › Sub-aba › Assunto */
@@ -2469,8 +2491,9 @@ const App = {
     /* sub-abas do topo: em tela estreita com assunto aberto, mostram as sub-abas do assunto */
     let tabsHTML;
     if(narrowDetail&&r.md.dseg){ tabsHTML=r.md.dseg.map(([id,l])=>'<button role="tab" type="button" data-act="dsub" data-arg="'+id+'" aria-selected="'+((S.dsub[S.tab]||'visao')===id)+'">'+l+'</button>').join(''); }
+    else if(S.tab==='ferramentas') tabsHTML='';
     else tabsHTML=tab.subs.map(([id,l])=>'<button role="tab" type="button" data-act="sub" data-arg="'+id+'" aria-selected="'+(sub===id)+'">'+l+'</button>').join('');
-    const left=hasD?'<button type="button" class="back" data-act="back" aria-label="Voltar">'+UI.ic('back')+'Voltar</button>':'<span class="logo" aria-hidden="true"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#4A35D0"/><path d="M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z" fill="none" stroke="#D4F25A" stroke-width="2" stroke-linejoin="round"/></svg></span>';
+    const left=hasD?'<button type="button" class="back" data-act="back" aria-label="Voltar">'+UI.ic('back')+'Voltar</button>':(S.tab==='ferramentas'&&sub!=='menu')?'<button type="button" class="back" data-act="sub" data-arg="menu" aria-label="Voltar para Ferramentas">'+UI.ic('back')+'Voltar</button>':'<span class="logo" aria-hidden="true"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#4A35D0"/><path d="M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z" fill="none" stroke="#D4F25A" stroke-width="2" stroke-linejoin="round"/></svg></span>';
     const head='<header class="head"><div class="topbar">'+left+'<div class="ttl"><div class="crumb">'+UI.esc(im?'Sala de prova':crumb)+'</div><h1>'+UI.esc(im?imT:title)+'</h1></div>'+
       '<button type="button" class="ibtn" data-act="duvida" aria-label="Registrar dúvida">'+UI.ic('pencil')+'</button><button type="button" class="ibtn" data-act="search" aria-label="Buscar">'+UI.ic('search')+'</button><button type="button" class="ibtn" data-act="help" aria-label="Ajuda desta aba">'+UI.ic('help')+'</button></div>'+
       '<div class="subtabs" role="tablist" aria-label="Sub-abas">'+tabsHTML+'</div></header>';
@@ -2528,7 +2551,7 @@ const App = {
   /* ação de cada botão/toque */
   act(a,arg,el){
     switch(a){
-      case 'tab': S.tab=arg; App.render(); break;
+      case 'tab': if(arg==='ferramentas'){ S.sub.ferramentas='menu'; S.detail.ferramentas=null; } S.tab=arg; App.render(); break;
       case 'sub': S.sub[S.tab]=arg; S.detail[S.tab]=null; App.render(); break;
       case 'dsub': S.dsub[S.tab]=arg; App.render(); break;
       case 'open': S.detail[S.tab]=arg; if(S.tab==='edital') S.dsub.edital='visao'; App.render(); break;
