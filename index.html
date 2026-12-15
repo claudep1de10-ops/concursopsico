@@ -2900,12 +2900,12 @@ const App = {
       case 'home': { UI.close(); Object.keys(S.detail).forEach(k=>{ S.detail[k]=null; }); S.tab='hoje'; S.sub.hoje=Data.tabs[0].subs[0][0]; S.scroll[App.viewKey()]=0; App.render(); window.scrollTo(0,0); break; }
       case 'tab': S.topo=true; if(arg==='ferramentas'){ S.sub.ferramentas='menu'; S.detail.ferramentas=null; } S.tab=arg; App.render(); break;
       case 'sub': S.topo=true; S.sub[S.tab]=arg; S.detail[S.tab]=null; App.render(); break;
-      case 'dsub': S.dsub[S.tab]=arg; App.render(); break;
-      case 'open': S.detail[S.tab]=arg; if(S.tab==='edital') S.dsub.edital='visao'; App.render(); break;
-      case 'gav': { if(arg===S.sub.edital&&!S.gavFech) S.gavFech=true; else { S.gavFech=false; if(arg!==S.sub.edital){ S.sub.edital=arg; S.detail.edital=null; } } App.render(); break; }
-      case 'open-edital': { const [k,id]=arg.split('|'); UI.close(); S.gavFech=false; S.tab='edital'; S.sub.edital=k; S.detail.edital=id; S.dsub.edital='visao'; App.render(); break; }
+      case 'dsub': S.topo=true; S.dsub[S.tab]=arg; App.render(); break;
+      case 'open': S.topo=true; S.detail[S.tab]=arg; if(S.tab==='edital') S.dsub.edital='visao'; App.render(); break;
+      case 'gav': { S.topo=true; if(arg===S.sub.edital&&!S.gavFech) S.gavFech=true; else { S.gavFech=false; if(arg!==S.sub.edital){ S.sub.edital=arg; S.detail.edital=null; } } App.render(); break; }
+      case 'open-edital': { S.topo=true; const [k,id]=arg.split('|'); UI.close(); S.gavFech=false; S.tab='edital'; S.sub.edital=k; S.detail.edital=id; S.dsub.edital='visao'; App.render(); break; }
       case 'back': S.detail[S.tab]=null; App.render(); break;
-      case 'goto': { const [t,s]=arg.split('/'); S.detail[t]=null; App.go(t,s); break; }
+      case 'goto': { S.topo=true; const [t,s]=arg.split('/'); S.detail[t]=null; App.go(t,s); break; }
       case 'fold': { const c=el.closest('.card'); c.classList.toggle('collapsed'); S.collapsed[arg]=c.classList.contains('collapsed'); el.setAttribute('aria-expanded',!c.classList.contains('collapsed')); break; }
       case 'chip': S.sel[el.dataset.g]=el.dataset.v; App.render(true); break;
       case 'dom': S.sel[el.dataset.g]=parseInt(el.dataset.v,10); App.render(true); break;
@@ -2999,6 +2999,7 @@ const App = {
     App.render();
     if(rolagem) requestAnimationFrame(()=>window.scrollTo(0,rolagem));
     window.addEventListener('pagehide',()=>Pos.gravar());
+    window.addEventListener('popstate',()=>{ let h=[]; try{ h=location.hash.slice(1).split('/').map(decodeURIComponent); }catch(e){} const t=Data.tabs.find(x=>x.id===h[0]); if(!t) return; UI.close(); S.tab=t.id; if(t.subs.some(x=>x[0]===h[1])) S.sub[t.id]=h[1]; S.detail[t.id]=h[2]||null; if(h[3]) S.dsub[t.id]=h[3]; Pos.pop=true; App.render(); });
   }
 };
 
@@ -3006,7 +3007,7 @@ const App = {
 const Pos={
   gravar(){ const p={t:S.tab,s:S.sub,d:S.detail,ds:S.dsub,tr:S.tr,y:window.scrollY};
     try{ localStorage.setItem('estudo:nav',JSON.stringify(p)); }catch(e){}
-    try{ history.replaceState(null,'','#'+[S.tab,S.sub[S.tab],S.detail[S.tab]||'',S.dsub[S.tab]||''].map(encodeURIComponent).join('/')); }catch(e){} },
+    try{ const h='#'+[S.tab,S.sub[S.tab],S.detail[S.tab]||'',S.dsub[S.tab]||''].map(encodeURIComponent).join('/'); const novo=Pos.ini&&!Pos.pop&&h!==location.hash; Pos.ini=true; Pos.pop=false; history[novo?'pushState':'replaceState'](null,'',h); }catch(e){} },
   ler(){ let n=null; try{ n=JSON.parse(localStorage.getItem('estudo:nav')); }catch(e){}
     try{ history.scrollRestoration='manual'; }catch(e){}
     const aba=id=>Data.tabs.find(t=>t.id===id), ok=(t,v)=>t.subs.some(x=>x[0]===v);
