@@ -870,9 +870,35 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 .jg-oi:active{transform:scale(.985)}
 .jg-oi.sel{border-color:#D4F25A;background:rgba(212,242,90,.2);transform:scale(1.02)}
 .jg-oi.ok{border-color:#D4F25A;background:rgba(212,242,90,.14);cursor:default}
+.jg-oi.vz{border-style:dashed}.jg-oi.vz b{opacity:.65;font-weight:600}.jg-st{margin:16px 0 8px;font-size:15px;font-weight:800}
+.jt-qua .jt-art{background:radial-gradient(90% 120% at 100% 0%,#FFC857,rgba(255,200,87,0) 55%),linear-gradient(135deg,#2B1B8F,#140D3F)}
+.jt-for .jt-art{background:radial-gradient(90% 120% at 0% 0%,#FF9BD2,rgba(255,155,210,0) 55%),linear-gradient(135deg,#140D3F,#4A35D0)}
+.jg-pal{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;padding:8px 0}
+.jg-lt{min-width:34px;height:46px;padding:0 3px;border-bottom:4px solid rgba(255,255,255,.55);display:grid;place-items:center;font-size:25px;font-weight:800}
+.jg-lt.sp{border:0;min-width:14px}.jg-lt.fx{border-color:transparent;opacity:.85}.jg-lt.no{color:#FF6B6B;border-color:#FF6B6B}
+.jg-kb{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.jg-k{min-height:50px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:19px;font-weight:800;cursor:pointer}
+.jg-k:disabled{color:#fff;cursor:default}.jg-k.ok{background:rgba(212,242,90,.28);border-color:#D4F25A}.jg-k.no{background:rgba(255,107,107,.2);border-color:#FF6B6B;opacity:.7}
 .jg-oi.no{border-color:#FF6B6B;background:rgba(255,107,107,.18)}
 .jg-on{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-weight:800;font-size:15px}
 .jg-oi.ok .jg-on{background:#D4F25A;color:#140D3F}
+.jtr-h{background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px 20px;margin-bottom:16px}
+.jtr-h h3{margin:0 0 2px;font-size:22px;font-weight:800;letter-spacing:-.02em}.jtr-h p{margin:0 0 10px;font-size:14px;color:var(--txt2d)}
+.jtr-bar{height:10px;border-radius:99px;background:#E6E1FB;overflow:hidden}.jtr-bar i{display:block;height:100%;background:#4A35D0;border-radius:99px}
+.jtr{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px;position:relative}
+.jtr::before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:4px;border-radius:2px;background:#DCD6FA}
+.jtr-t{margin:18px 4px 4px;font-size:16px;font-weight:800}.jtr-d{margin:0 4px 12px;font-size:14px;color:var(--txt2d)}
+.jtf{display:flex;align-items:center;gap:12px;position:relative}
+.jtf-n{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;background:#fff;border:3px solid #DCD6FA;color:#4A35D0;z-index:1}
+.jtf-n .jg-i{width:22px;height:22px}
+.jtf.done .jtf-n{background:#D4F25A;border-color:#A9C63C;color:#140D3F}
+.jtf.next .jtf-n{background:#4A35D0;border-color:#D4F25A;color:#fff}
+.jtf.lock .jtf-n{color:#8A82B8}.jtf.lock .jp{opacity:.55;cursor:default;color:var(--txt)}
+.jtf .jp{flex:1;min-width:0}
+.jtf-s{display:flex;gap:2px;margin-top:2px;font-style:normal}.jtf-s .jg-i{width:16px;height:16px}
+.jt-ter .jt-art{background:radial-gradient(90% 120% at 0% 100%,#5BE3F0,rgba(91,227,240,0) 55%),linear-gradient(135deg,#140D3F,#3A24B8)}
+.jg-q{padding:20px 18px;border-radius:22px;background:rgba(255,255,255,.12);font-size:20px;font-weight:700;line-height:1.35}.jg-q small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-bottom:6px}
+.jg-tb{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.jg-tb i{display:block;height:100%;width:100%;background:#D4F25A;transition:width .1s linear}
 .jg-ot{display:grid;gap:2px}.jg-ot b{font-size:16px;font-weight:750;line-height:1.25}.jg-ot small{font-size:13px;opacity:.8;line-height:1.3}
 </style>
 </head>
@@ -948,8 +974,8 @@ const Data = {
       help:['Fichas, quadros, normas, cronômetros, notas, checklists e diário ficam aqui.','Tudo é salvo sozinho enquanto você escreve.','Primeiro passo: abra “Checklists” e veja a Preparação do dia 1.']},
     {id:'biblioteca',label:'Biblioteca',subs:[['fontes','Fontes'],['livros','Livros'],['prova','Prova e prazos'],['backup','Backup']],
       help:['Links, livros, regras da prova e backup ficam aqui.','Todo link mostra se está “confirmado” ou “não testado”.','Primeiro passo: confira a Retificação nº 05 e toque em “Marcar Retificação nº 05 como conferida”.']},
-    {id:'jogos',label:'Jogos',subs:[['inicio','Jogar'],['placar','Placar']],
-      help:['Jogos curtos para fixar o conteúdo do edital e do guia.','Cada partida dá XP; jogar em dias seguidos aumenta a sequência.','Primeiro passo: abra Memória e escolha um conjunto.']}
+    {id:'jogos',label:'Jogos',subs:[['inicio','Jogar'],['trilha','Trilha'],['placar','Placar']],
+      help:['Jogos curtos para fixar o conteúdo do edital e do guia.','Cada partida dá XP; jogar em dias seguidos aumenta a sequência.','Primeiro passo: abra a Trilha e comece pela fase 1.']}
   ],
   eixos:{
     esp:{nome:'Conhecimentos Específicos',curto:'Específicos',q:25,meta:18,cls:'esp',assuntos:[
@@ -2971,7 +2997,7 @@ const Jg = {
     let n=0; while(dias[D.iso(d)]&&n<1000){ n++; d.setDate(d.getDate()-1); } return n; },
   grava(id,valor,menor,xp){ const j=Jg.est(), h=D.iso(D.today()); j.xp+=xp; j.n++; j.dias[h]=(j.dias[h]||0)+1;
     const r=j.rec[id]; const novo=!r||(menor?valor<r.v:valor>r.v); if(novo) j.rec[id]={v:valor,menor:!!menor}; Store.save(); return novo&&!!r; },
-  recTxt(tipo,id){ const r=Jg.est().rec[id]; if(!r) return 'Ainda sem partidas'; return 'Melhor: '+(tipo==='tri'?D.plural(r.v,'acerto','acertos'):D.plural(r.v,'erro','erros')); },
+  recTxt(tipo,id){ const r=Jg.est().rec[id]; if(!r) return 'Ainda sem partidas'; return 'Melhor: '+(tipo==='tri'||tipo==='ter'||tipo==='for'?D.plural(r.v,'acerto','acertos'):D.plural(r.v,'erro','erros')); },
 
   /* mancha de tinta: metade esquerda sorteada e espelhada */
   mancha(seed,fill,op,at){ let s=(seed*7919+13)%233280||1; const r=()=>{ s=(s*9301+49297)%233280; return s/233280; }, n=7, pts=[];
@@ -3020,9 +3046,10 @@ const Jg = {
     else if(c==='x') Jg.fecha();
     else if(c==='c') Jg.memVira(+p[1]);
     else if(c==='b') Jg.triEscolhe(+p[1]);
-    else if(c==='o') Jg.ordToca(+p[1]); else if(c==='conf') Jg.ordConfere(); else if(c==='nota') Jg.ordNota(); },
+    else if(c==='o') Jg.ordToca(+p[1]); else if(c==='conf') Jg.ordConfere(); else if(c==='nota') Jg.ordNota(); else if(c==='t') Jg.terResp(+p[1]); else if(c==='cartao') Jg.terCartoes();
+    else if(c==='p') Jg.quaPick(+p[1]); else if(c==='s') Jg.quaSlot(+p[1]); else if(c==='qc') Jg.quaConfere(); else if(c==='qf') Jg.quaCartoes(); else if(c==='irq') App.go('ferramentas','quadros'); else if(c==='l') Jg.forTecla(p[1]); else if(c==='ff') Jg.forCartoes(); },
   /* tela final comum: estrelas, XP animado, barra de nível, o que rever */
-  fimTela(o){ const nvD=Jg.nivel(), A=o.antes, mesmo=A.n===nvD.n; Jg.som('fim');
+  fimTela(o){ try{ const j=Jg.est(), k=String(o.de).split(':')[1]; j.est=j.est||{}; if(k&&(j.est[k]||0)<o.est){ j.est[k]=o.est; Store.save(); } }catch(e){} const nvD=Jg.nivel(), A=o.antes, mesmo=A.n===nvD.n; Jg.som('fim');
     Jg.tela('<div class="jg-fim"><div class="jg-est" role="img" aria-label="'+o.est+' de 3 estrelas">'+[1,2,3].map(n=>'<span class="'+(n<=o.est?'on':'')+'" style="--d:'+(n*240)+'ms">'+Jg.svg('star')+'</span>').join('')+'</div>'+
       '<h3 class="jg-ft">'+UI.esc(o.titulo)+'</h3>'+(o.rec?'<span class="jg-rec">Novo recorde</span>':'')+
       '<div class="jg-xpn"><span>+</span><b id="jg-xn">0</b><span>XP</span></div>'+
@@ -3094,9 +3121,9 @@ const Jg = {
       rever:g.err.map(it=>{ const bi=bins.findIndex(b=>b.id===it.b); return '<li style="--c:'+Jg.COR[bi%4]+'"><b>'+UI.esc(it.t)+'</b><span>'+UI.esc(bins[bi].t)+'</span></li>'; }).join('')}); }
 };
 /* ===== ORDEM CERTA: toque em dois itens para trocá-los; o que está no lugar fica travado ===== */
-Jg.NOME={mem:'Memória',tri:'Triagem',ord:'Ordem certa'};
-Jg.lista=function(t){ return t==='ord'?Jg.ordSets():Jg.SETS[t]; };
-Jg.INI=function(t,s){ return ({mem:Jg.memIni,tri:Jg.triIni,ord:Jg.ordIni})[t](s); };
+Jg.NOME={mem:'Memória',tri:'Triagem',ord:'Ordem certa',ter:'Termo certo',qua:'Quebra-cabeça',for:'Forca do edital'};
+Jg.lista=function(t){ return t==='ord'?Jg.ordSets():t==='ter'?Jg.terSets():t==='qua'?Jg.quaSets():t==='for'?Jg.forSets():Jg.SETS[t]; };
+Jg.INI=function(t,s){ return ({mem:Jg.memIni,tri:Jg.triIni,ord:Jg.ordIni,ter:Jg.terIni,qua:Jg.quaIni,for:Jg.forIni})[t](s); };
 Jg.ORD=[
   {id:'o-etapas',nome:'As seis etapas do estudo',desc:'A sequência do método do guia, da fonte à revisão.',nota:'Fonte: guia, seção 2 (as seis etapas).',a:'',itens:()=>Data.etapas.map(e=>({t:e[0],d:e[1]}))},
   {id:'o-niveis',nome:'Níveis de domínio',desc:'Do mais simples ao mais exigente.',nota:'Fonte: guia, seção 9 (quatro níveis de domínio).',a:'',itens:()=>Data.niveis.map(e=>({t:e[0],d:e[1]}))},
@@ -3133,13 +3160,124 @@ Jg.ordNota=function(){ const s=Jg.ult, b=document.getElementById('jg-nota'); if(
     t='Ordem certa: '+s.nome+'\n'+s.itens().map((x,i)=>(i+1)+'. '+x.t+(x.rev?' ('+x.rev+')':'')).join('\n');
   if(!Object.values(A).some(n=>n&&n.t===t)) Store.setp(['anotacoes','n'+Date.now().toString(36)],{t:t,a:s.a||'',tipo:'nota',d:D.iso(D.today())},true);
   b.disabled=true; b.textContent='Guardada em Ferramentas › Notas'; };
+/* ===== TERMO CERTO: uma definição, dois termos parecidos, 9 segundos ===== */
+Jg.TERA={'m-abord':'esp-abordagens','m-obra':'','m-norma':'pol-marcos'};
+Jg.terSets=function(){ const L=Jg.SETS.mem.map(s=>({id:'q-'+s.id,nome:s.nome,desc:'Dois termos parecidos para cada definição. Base: '+s.nome.toLowerCase()+'.',nota:s.nota,a:Jg.TERA[s.id]||'',itens:()=>s.pares.map((p,k)=>({q:p[1],c:p[0],k:k,pool:s.pares.map(x=>x[0])}))}));
+  try{ const F=Fc.todos().filter(c=>c.f&&c.v&&c.f.length<=140&&c.v.length<=70);
+    if(F.length>=4) L.push({id:'q-fc',nome:'Meus flashcards',desc:'A frente do cartão, com o verso certo e um parecido. Os erros voltam para Revisar.',nota:'',a:'',fc:true,itens:()=>F.map((c,k)=>({q:c.f,c:c.v,k:k,fid:c.id,pool:F.filter(x=>x.id!==c.id).sort((a,b)=>(b.a===c.a)-(a.a===c.a)).map(x=>x.v)}))}); }catch(e){}
+  return L; };
+Jg.tileTer=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><rect x="70" y="14" width="180" height="40" rx="14" fill="#fff" opacity=".95"/><rect x="88" y="30" width="110" height="8" rx="4" fill="#140D3F" opacity=".7"/><g transform="rotate(-4 100 100)"><rect x="34" y="78" width="120" height="44" rx="14" fill="#D4F25A"/><path d="M52 100l8 8 14-16" fill="none" stroke="#140D3F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(4 220 100)"><rect x="166" y="78" width="120" height="44" rx="14" fill="#8C7BFF"/><rect x="184" y="96" width="70" height="8" rx="4" fill="#fff" opacity=".8"/></g></svg>';
+  return '<section class="jt jt-ter"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Termo certo</h3><p>Uma definição aparece e você escolhe entre dois termos parecidos, com tempo curto. Seus flashcards curtos entram aqui.</p><ul>'+
+    Jg.terSets().map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul></div></section>'; };
+Jg.terIni=function(s){ const fila=Jg.shuffle(s.itens().slice()).slice(0,10); Jg.g={tipo:'ter',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),rest:0,lock:false}; Jg.terPerg(); };
+Jg.terPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; if(g.i>=g.fila.length) return Jg.terFim(); const it=g.fila[g.i], cand=it.pool.filter(x=>x!==it.c);
+  if(!cand.length){ g.i++; return Jg.terPerg(); }
+  const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.rest=9000;
+  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">Pergunta '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div><div class="jg-tb" aria-hidden="true"><i id="jg-tb"></i></div>'+
+    '<div class="jg-q"><small>Escolha a opção certa</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Você tem 9 segundos.</p>'+
+    '<ul class="jg-ord">'+op.map((t,k)=>'<li><button type="button" class="jg-oi" id="jg-op'+k+'" data-jg="t:'+k+'"><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>');
+  clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const q=Jg.g; if(!q||q.tipo!=='ter'||q.lock) return; q.rest-=100; const b=document.getElementById('jg-tb'); if(b) b.style.width=Math.max(0,q.rest/90)+'%'; if(q.rest<=0) Jg.terResp(-1); },100); };
+Jg.terResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='ter'||g.lock) return; g.lock=true; clearInterval(Jg._iv); const c=g.cur, ok=k===c.ok, m=document.getElementById('jg-m');
+  [0,1].forEach(j=>{ const e=document.getElementById('jg-op'+j); if(!e) return; e.disabled=true; if(j===c.ok) e.classList.add('ok'); else if(j===k) e.classList.add('no'); });
+  if(ok){ g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo.</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-op'+k),10); document.getElementById('jg-a').textContent=D.plural(g.ac,'acerto','acertos'); }
+  else{ g.err.push(c.it); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Não é essa. ')+'O certo é: '+c.it.c; Jg.som('no');
+    if(g.s.fc){ const cd=(Store.data.flashcards||{})[c.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
+  clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.terPerg(); },ok?900:1800); };
+Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval(Jg._iv); const n=g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultT={s:g.s,err:g.err}; Jg.g=null;
+  const nota=g.s.fc?(g.err.length?'Os cartões que você errou voltaram para a fila de Revisar.':'Você acertou todos: a fila de Revisar não mudou.'):g.s.nota;
+  Jg.fimTela({titulo:est===3?'Termo na ponta da língua':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'ter:'+g.s.id,nota:nota,reverT:g.err.length?'Para rever':'',
+    stats:[['acertos',g.ac],['erros',g.err.length]],
+    rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.q)+'</b><span>'+UI.esc(x.c)+'</span></li>').join(''),
+    extra:(!g.s.fc&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-cartao" data-jg="cartao">Criar flashcards com o que errei</button>':''}); };
+Jg.terCartoes=function(){ const u=Jg.ultT, b=document.getElementById('jg-cartao'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
+  u.err.forEach(x=>Fc.cria('jg_'+u.s.id+'_'+x.k,x.q,x.c,u.s.a||'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
+/* ===== TRILHA: fases em sequência; concluir uma (qualquer nota) libera a próxima ===== */
+Jg.IC.lock='<rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>';
+Jg.fases=function(){ const ids=[['ord','o-etapas'],['ord','o-niveis'],['mem','m-abord'],['ter','q-m-abord'],['for','f-m-abord'],['tri','t-eixo'],['mem','m-obra'],['ter','q-m-obra'],['for','f-m-obra'],['tri','t-obra'],['mem','m-norma'],['ter','q-m-norma'],['for','f-m-norma'],['tri','t-norma'],['ord','o-marcos']], usado={}, out=[];
+  ids.forEach(x=>{ const s=Jg.achar(x[0],x[1]); if(s){ usado[x[1]]=1; out.push({t:x[0],s:s}); } });
+  ['mem','tri'].forEach(t=>Jg.SETS[t].forEach(s=>{ if(!usado[s.id]&&/^[mt]-(abord|obra|norma|eixo)$/.test(s.id)) out.push({t:t,s:s}); }));
+  return out; };
+Jg.bonus=function(){ return Jg.ordSets().filter(s=>s.user).map(s=>({t:'ord',s:s})).concat(Jg.terSets().filter(s=>s.fc).map(s=>({t:'ter',s:s}))).concat(Jg.quaSets().map(s=>({t:'qua',s:s}))).concat(Jg.forSets().filter(s=>s.fc).map(s=>({t:'for',s:s}))); };
+Jg.trilhaTela=function(){ const E=Jg.est().est||{}, F=Jg.fases(), B=Jg.bonus(), feitas=F.filter(f=>E[f.s.id]).length, prox=F.findIndex(f=>!E[f.s.id]);
+  const li=(f,n,st)=>{ const e=E[f.s.id]||0, on=st!=='lock';
+    return '<li class="jtf '+st+'"><span class="jtf-n" aria-hidden="true">'+(st==='done'?Jg.svg('check'):st==='lock'?Jg.svg('lock'):n)+'</span><button type="button" class="jp" '+(on?'data-jg="abrir:'+f.t+':'+f.s.id+'"':'disabled')+'><span class="jp-t"><b>'+UI.esc(f.s.nome)+'</b><small>'+Jg.NOME[f.t]+(st==='lock'?' · conclua a fase anterior':'')+'</small><em class="jtf-s" role="img" aria-label="'+e+' de 3 estrelas">'+[1,2,3].map(k=>'<span style="color:'+(k<=e?'#F5B800':'#CFC9EE')+'">'+Jg.svg('star')+'</span>').join('')+'</em></span>'+(on?'<span class="jp-go">'+Jg.svg('play')+'</span>':'')+'</button></li>'; };
+  const pct=F.length?Math.round(feitas*100/F.length):0;
+  return {body:Jg.hero()+'<section class="jtr-h"><h3>Trilha do edital</h3><p>'+(feitas>=F.length&&F.length?'Trilha completa. Jogue de novo para buscar mais estrelas.':D.plural(feitas,'fase concluída','fases concluídas')+' de '+F.length+'. Concluir uma fase, com qualquer nota, libera a próxima.')+'</p><div class="jtr-bar" role="img" aria-label="'+pct+'% da trilha"><i style="width:'+pct+'%"></i></div></section>'+
+    '<ol class="jtr">'+F.map((f,i)=>li(f,i+1,E[f.s.id]?'done':i===prox?'next':'lock')).join('')+'</ol>'+
+    (B.length?'<h3 class="jtr-t">Bônus das suas anotações e cartões</h3><p class="jtr-d">Sempre liberadas. Aparecem quando você cria listas numeradas nas notas ou flashcards curtos.</p><ol class="jtr">'+B.map((f,i)=>li(f,i+1,E[f.s.id]?'done':'next')).join('')+'</ol>':'')}; };
+/* ===== QUEBRA-CABEÇA DE QUADRO: as células preenchidas dos seus quadros viram lacunas ===== */
+Jg.quaSets=function(){ const L=[]; try{ Object.entries(Store.data.quadros||{}).forEach(([qid,q])=>{ if(!q||!Array.isArray(q.cols)) return; const cel=[];
+      Data.campos.forEach((f,r)=>q.cols.forEach(c=>{ const t=String((q.cel||{})[c.k+'_'+r]||'').trim(); if(t.length>=3&&t.length<=180) cel.push({t:t,lab:f[0]+' · '+(c.n||'coluna'),key:c.k+'_'+r}); }));
+      if(cel.length>=4) L.push({id:'qq-'+qid,nome:q.nome||'Meu quadro',desc:cel.length+' células preenchidas. Cada rodada tira até 6 e você devolve cada trecho ao lugar.',nota:'Vem do seu quadro. Para mudar o conteúdo, edite em Ferramentas › Quadros.',qid:qid,qn:q.nome||'Quadro',itens:()=>cel}); }); }catch(e){}
+  return L; };
+Jg.tileQua=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><rect x="40" y="20" width="110" height="46" rx="10" fill="#fff"/><rect x="170" y="20" width="110" height="46" rx="10" fill="#fff" opacity=".9"/><rect x="40" y="82" width="110" height="46" rx="10" fill="none" stroke="#D4F25A" stroke-width="3" stroke-dasharray="7 6"/><g transform="rotate(-6 225 105)"><rect x="170" y="82" width="110" height="46" rx="10" fill="#D4F25A"/><rect x="186" y="101" width="70" height="8" rx="4" fill="#140D3F" opacity=".7"/></g></svg>', L=Jg.quaSets();
+  return '<section class="jt jt-qua"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Quebra-cabeça de quadro</h3><p>Trechos tirados dos seus quadros comparativos voltam para a célula certa: toque no trecho e depois na lacuna.</p>'+
+    (L.length?'<ul>'+L.map(s=>'<li><button type="button" class="jp" data-jg="abrir:qua:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('qua',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>':
+      '<ul><li><button type="button" class="jp" data-jg="irq"><span class="jp-t"><b>Preencha um quadro primeiro</b><small>Com pelo menos 4 células escritas em Ferramentas › Quadros, ele aparece aqui.</small></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li></ul>')+'</div></section>'; };
+Jg.quaIni=function(s){ const vis={}, pool=Jg.shuffle(s.itens().slice()).filter(c=>vis[c.t]?false:(vis[c.t]=1)).slice(0,6);
+  Jg.g={tipo:'qua',s:s,slots:pool.map(c=>({lab:c.lab,t:c.t,key:c.key,put:-1,ok:false,mal:false,errou:false})),bank:Jg.shuffle(pool.map(c=>({t:c.t,used:false}))),sel:-1,erros:0,antes:Jg.nivel()};
+  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-t">0 erros</span></div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Toque num trecho e depois na lacuna onde ele vai.</p><ol class="jg-ord" id="jg-ord"></ol><h3 class="jg-st">Trechos para colocar</h3><ul class="jg-ord" id="jg-bank"></ul><div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="qc">Conferir</button></div>');
+  Jg.quaPinta(); };
+Jg.quaPinta=function(){ const g=Jg.g, e=document.getElementById('jg-ord'), b=document.getElementById('jg-bank'); if(!g||g.tipo!=='qua'||!e||!b) return;
+  e.innerHTML=g.slots.map((x,i)=>'<li><button type="button" class="jg-oi'+(x.ok?' ok':'')+(x.mal?' no':'')+(x.put<0?' vz':'')+'" data-jg="s:'+i+'"'+(x.ok?' disabled':'')+' aria-label="'+UI.esc(x.lab)+': '+(x.put>=0?UI.esc(g.bank[x.put].t)+(x.ok?', certo':''):'vazio')+'"><span class="jg-ot"><small>'+UI.esc(x.lab)+'</small><b>'+(x.put>=0?UI.esc(g.bank[x.put].t):'Toque para colocar o trecho escolhido')+'</b></span></button></li>').join('');
+  b.innerHTML=g.bank.map((x,k)=>x.used?'':'<li><button type="button" class="jg-oi'+(g.sel===k?' sel':'')+'" data-jg="p:'+k+'"><span class="jg-ot"><b>'+UI.esc(x.t)+'</b></span></button></li>').join('')||'<li><p class="jg-dica">Todos os trechos estão nas lacunas. Toque em Conferir.</p></li>'; };
+Jg.quaPick=function(k){ const g=Jg.g; if(!g||g.tipo!=='qua'||!g.bank[k]||g.bank[k].used) return; g.slots.forEach(x=>{ x.mal=false; }); g.sel=g.sel===k?-1:k; Jg.som('tick'); Jg.quaPinta(); };
+Jg.quaSlot=function(i){ const g=Jg.g, x=g&&g.slots[i]; if(!g||g.tipo!=='qua'||!x||x.ok) return; g.slots.forEach(y=>{ y.mal=false; });
+  if(g.sel>=0){ if(x.put>=0) g.bank[x.put].used=false; x.put=g.sel; g.bank[g.sel].used=true; g.sel=-1; } else if(x.put>=0){ g.bank[x.put].used=false; x.put=-1; }
+  Jg.som('tick'); Jg.quaPinta(); };
+Jg.quaConfere=function(){ const g=Jg.g; if(!g||g.tipo!=='qua') return; const m=document.getElementById('jg-m');
+  if(g.slots.some(x=>x.put<0)){ m.className='jg-dica no'; m.textContent='Coloque todos os trechos antes de conferir.'; Jg.som('no'); return; }
+  let c=0; g.slots.forEach(x=>{ if(x.ok){ c++; return; } if(g.bank[x.put].t===x.t){ x.ok=true; x.mal=false; c++; } else{ x.mal=true; x.errou=true; g.erros++; } });
+  document.getElementById('jg-t').textContent=D.plural(g.erros,'erro','erros'); Jg.quaPinta();
+  if(c===g.slots.length){ m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Tudo no lugar.</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-ord'),14); clearTimeout(Jg._to); Jg._to=setTimeout(Jg.quaFim,1000); return; }
+  m.className='jg-dica no'; m.textContent=c+' de '+g.slots.length+' no lugar. Toque nos vermelhos para tirar o trecho e tente outro.'; Jg.som('no'); };
+Jg.quaFim=function(){ const g=Jg.g; if(!g||g.tipo!=='qua') return; const n=g.slots.length, er=g.erros, xp=10+n*4+Math.max(0,15-3*er), est=er===0?3:er<=3?2:1, rec=Jg.grava(g.s.id,er,true,xp); Jg.ultQ={s:g.s,err:g.slots.filter(x=>x.errou)}; Jg.g=null;
+  Jg.fimTela({titulo:est===3?'Quadro na ponta da língua':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'qua:'+g.s.id,nota:g.s.nota,reverT:'O quadro certo',stats:[['erros',er],['células',n]],
+    rever:g.slots.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.lab)+'</b><span>'+UI.esc(x.t)+'</span></li>').join(''),
+    extra:Jg.ultQ.err.length?'<button type="button" class="jg-btn g" id="jg-qf" data-jg="qf">Criar flashcards com o que errei</button>':''}); };
+Jg.quaCartoes=function(){ const u=Jg.ultQ, b=document.getElementById('jg-qf'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
+  u.err.forEach(x=>Fc.cria('jq_'+u.s.qid+'_'+x.key,u.s.qn+' — '+x.lab,x.t,'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
+/* ===== FORCA DO EDITAL: adivinhe o termo pela definição, letra a letra ===== */
+Jg.forNorm=function(c){ return String(c).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(); };
+Jg.forOk=function(t){ const n=Jg.forNorm(t).replace(/[^A-Z]/g,'').length; return n>=4&&n<=18&&String(t).length<=28; };
+Jg.forSets=function(){ const L=Jg.SETS.mem.map(s=>{ const it=[]; s.pares.forEach((p,i)=>[[p[0],p[1]],[p[1],p[0]]].forEach((x,d)=>{ if(Jg.forOk(x[0])&&x[1].length<=160&&x[0]!==x[1]) it.push({t:x[0],h:x[1],k:i*2+d}); }));
+    return {id:'f-'+s.id,nome:s.nome,desc:'Descubra o termo pela dica, letra a letra. Base: '+s.nome.toLowerCase()+'.',nota:s.nota,a:Jg.TERA[s.id]||'',itens:()=>it,n:it.length}; }).filter(s=>s.n>=5);
+  try{ const F=Fc.todos().filter(c=>c.f&&c.v&&c.f.length<=160&&Jg.forOk(c.v)); if(F.length>=5) L.push({id:'f-fc',nome:'Meus flashcards',desc:'O verso do cartão é a palavra; a frente é a dica. Os erros voltam para Revisar.',nota:'',a:'',fc:true,n:F.length,itens:()=>F.map((c,k)=>({t:c.v,h:c.f,k:k,fid:c.id}))}); }catch(e){}
+  return L; };
+Jg.tileFor=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M40 120h38M59 120V30h60v16" opacity=".9"/></g><circle cx="119" cy="58" r="11" fill="none" stroke="#FF9BD2" stroke-width="5"/><g><rect x="160" y="100" width="26" height="6" rx="3" fill="#fff"/><rect x="194" y="100" width="26" height="6" rx="3" fill="#fff"/><rect x="228" y="100" width="26" height="6" rx="3" fill="#fff"/><rect x="262" y="100" width="26" height="6" rx="3" fill="#fff"/><text x="207" y="92" font-size="28" font-weight="800" text-anchor="middle" fill="#D4F25A" font-family="Inter,sans-serif">E</text></g></svg>', L=Jg.forSets();
+  return '<section class="jt jt-for"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Forca do edital</h3><p>Uma dica aparece e você descobre o termo escolhendo letras. Seis erros encerram a palavra. Seus flashcards curtos também entram.</p><ul>'+
+    L.map(s=>'<li><button type="button" class="jp" data-jg="abrir:for:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('for',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul></div></section>'; };
+Jg.forIni=function(s){ const fila=Jg.shuffle(s.itens().slice()).slice(0,5); Jg.g={tipo:'for',s:s,fila:fila,i:0,ac:0,xp:0,et:0,err:[],antes:Jg.nivel(),w:null}; Jg.forPerg(); };
+Jg.forPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='for') return; if(g.i>=g.fila.length) return Jg.forFim(); const it=g.fila[g.i]; g.w={it:it,ns:Jg.forNorm(it.t),u:{},erros:0,fim:false};
+  const tec='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>'<button type="button" class="jg-k" id="jg-k'+l+'" data-jg="l:'+l+'">'+l+'</button>').join('');
+  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">Palavra '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-e">Erros 0 de 6</span></div><div class="jg-q"><small>Dica</small>'+UI.esc(it.h)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Escolha uma letra.</p><div class="jg-pal" id="jg-pal" role="img"></div><div class="jg-kb">'+tec+'</div>');
+  Jg.forPinta(); };
+Jg.forPinta=function(){ const g=Jg.g, w=g&&g.w, e=document.getElementById('jg-pal'); if(!w||!e) return; const L=Array.from(w.it.t), N=Array.from(w.ns); let aria='';
+  e.innerHTML=L.map((ch,i)=>{ const n=N[i]||ch; if(/[A-Z]/.test(n)){ const v=w.u[n]||w.fim; aria+=v?ch.toUpperCase():' _ '; return '<span class="jg-lt'+(w.fim&&!w.u[n]?' no':'')+'">'+(v?UI.esc(ch.toUpperCase()):'')+'</span>'; } if(ch===' '){ aria+=' '; return '<span class="jg-lt sp"></span>'; } aria+=ch; return '<span class="jg-lt fx">'+UI.esc(ch)+'</span>'; }).join('');
+  e.setAttribute('aria-label','Palavra: '+aria); };
+Jg.forTecla=function(l){ const g=Jg.g, w=g&&g.w; if(!g||g.tipo!=='for'||!w||w.fim||w.u[l]||!/^[A-Z]$/.test(l)) return; w.u[l]=1; const k=document.getElementById('jg-k'+l), acerto=w.ns.indexOf(l)>=0; if(k){ k.disabled=true; k.classList.add(acerto?'ok':'no'); }
+  if(!acerto){ w.erros++; g.et++; Jg.som('no'); document.getElementById('jg-e').textContent='Erros '+w.erros+' de 6'; } else Jg.som('tick');
+  const ganhou=Array.from(w.ns).every(c=>!/[A-Z]/.test(c)||w.u[c]), perdeu=!ganhou&&w.erros>=6, m=document.getElementById('jg-m'); Jg.forPinta(); if(!ganhou&&!perdeu) return;
+  w.fim=true; document.querySelectorAll('.jg-k').forEach(b=>{ b.disabled=true; });
+  if(ganhou){ g.ac++; g.xp+=6+(6-w.erros); m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Isso: '+UI.esc(w.it.t)+'</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-pal'),12); }
+  else{ g.err.push(w.it); m.className='jg-dica no'; m.textContent='Acabaram as tentativas. Era: '+w.it.t; Jg.forPinta();
+    if(g.s.fc){ const cd=(Store.data.flashcards||{})[w.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
+  clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.forPerg(); },ganhou?1000:2000); };
+Jg.forFim=function(){ const g=Jg.g; if(!g||g.tipo!=='for') return; const n=g.fila.length, xp=g.xp+(n&&g.ac===n?10:0), est=g.ac===n&&g.et<=5?3:g.ac/n>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultF={s:g.s,err:g.err}; Jg.g=null;
+  const nota=g.s.fc?(g.err.length?'Os cartões que você errou voltaram para a fila de Revisar.':'Você acertou todas: a fila de Revisar não mudou.'):g.s.nota;
+  Jg.fimTela({titulo:est===3?'Palavras na ponta da língua':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'for:'+g.s.id,nota:nota,reverT:g.err.length?'Para rever':'',stats:[['acertos',g.ac],['erros de letra',g.et]],
+    rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.t)+'</b><span>'+UI.esc(x.h)+'</span></li>').join(''),
+    extra:(!g.s.fc&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-ff" data-jg="ff">Criar flashcards com o que errei</button>':''}); };
+Jg.forCartoes=function(){ const u=Jg.ultF, b=document.getElementById('jg-ff'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
+  u.err.forEach(x=>Fc.cria('jf_'+u.s.id+'_'+x.k,x.h,x.t,u.s.a||'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-jg]'); if(el) Jg.act(el.dataset.jg); });
 document.addEventListener('keydown',e=>{ if(!document.getElementById('jogo')) return; if(e.key==='Escape'){ Jg.fecha(); return; }
   if(Jg.g&&Jg.g.tipo==='tri'&&/^[1-9]$/.test(e.key)) Jg.triEscolhe(+e.key-1); });
 Screens.jogos={
-  inicio(){ return {body:Jg.hero()+'<div class="jt-grade">'+Jg.tile('mem')+Jg.tile('tri')+Jg.tileOrd()+'</div>'}; },
+  inicio(){ return {body:Jg.hero()+'<div class="jt-grade">'+Jg.tile('mem')+Jg.tile('tri')+Jg.tileOrd()+Jg.tileTer()+Jg.tileQua()+Jg.tileFor()+'</div>'}; },
+  trilha(){ return Jg.trilhaTela(); },
   placar(){ const j=Jg.est(), tem=Object.keys(j.rec).length;
-    return {body:Jg.hero()+'<section class="jr"><h3>Recordes</h3>'+(tem?'<ul>'+['mem','tri','ord'].reduce((a,t)=>a.concat(Jg.lista(t).map(s=>[t,s])),[]).map(([t,s],i)=>'<li><span class="jr-m" aria-hidden="true">'+Jg.mancha(i*13+3,'#5F46E7',.9)+'</span><span class="jr-t"><b>'+UI.esc(s.nome)+'</b><small>'+Jg.NOME[t]+'</small></span><em>'+Jg.recTxt(t,s.id).replace('Melhor: ','').replace('Ainda sem partidas','Sem partidas')+'</em></li>').join('')+'</ul>':
+    return {body:Jg.hero()+'<section class="jr"><h3>Recordes</h3>'+(tem?'<ul>'+['mem','tri','ord','ter','qua','for'].reduce((a,t)=>a.concat(Jg.lista(t).map(s=>[t,s])),[]).map(([t,s],i)=>'<li><span class="jr-m" aria-hidden="true">'+Jg.mancha(i*13+3,'#5F46E7',.9)+'</span><span class="jr-t"><b>'+UI.esc(s.nome)+'</b><small>'+Jg.NOME[t]+'</small></span><em>'+Jg.recTxt(t,s.id).replace('Melhor: ','').replace('Ainda sem partidas','Sem partidas')+'</em></li>').join('')+'</ul>':
         '<p class="jr-v">Nenhuma partida ainda. Jogue uma rodada para registrar o primeiro recorde.</p>')+'<p class="jr-n">'+D.plural(j.n,'partida jogada','partidas jogadas')+' no total.</p></section>'}; }
 };
 
