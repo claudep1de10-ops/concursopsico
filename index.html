@@ -3347,9 +3347,9 @@ Jg.terCartoes=function(){ const u=Jg.ultT, b=document.getElementById('jg-cartao'
   u.err.forEach(x=>Fc.cria('jg_'+u.s.id+'_'+x.k,x.q,x.c,u.s.a||'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
 /* temas prontos do banco de questões: cada assunto vira um tema do Termo certo (a pergunta e duas opções: a certa e uma errada da própria questão) */
 Jg.terBancoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array.isArray(B.questoes)||!Data.eixos) return out; const por={},
-    dep=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|colchetes)\b/i,
+    dep=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i,
     ref=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
-  B.questoes.forEach(x=>{ if(!x||x.tb||!x.a||!Array.isArray(x.alt)||x.alt.length<3||typeof x.e!=='string'||x.e.length>700||dep.test(x.e)) return;
+  B.questoes.forEach(x=>{ if(!x||x.tb||!x.a||!Array.isArray(x.alt)||x.alt.length<3||typeof x.e!=='string'||x.e.length>700||dep.test(x.e)||Jg.DES_NEG.test(x.e)) return;
     const gi='ABCDE'.indexOf(x.g), c=x.alt[gi]; if(gi<0||typeof c!=='string'||!c||c.length>200||ref.test(c)) return;
     const pool=x.alt.filter((a,i)=>i!==gi&&typeof a==='string'&&a&&a.length<=200&&a!==c&&!ref.test(a)); if(!pool.length) return;
     (por[x.a]=por[x.a]||[]).push({q:x.e,c:c,k:x.id,pool:pool}); });
@@ -3596,7 +3596,7 @@ Jg.duePlacar=function(){ const du=Jg.est().duelo||{}, por=du.por||{}; let L=[]; 
 Jg.NOME.des='Deslize';
 Jg._lista0=Jg.lista; Jg.lista=function(t){ return t==='des'?Jg.desSets():Jg._lista0(t); };
 Jg._INI0=Jg.INI; Jg.INI=function(t,s){ return t==='des'?Jg.desIni(s):Jg._INI0(t,s); };
-Jg.DES_NEG=/incorret|exceto|falsa|n[aã]o (?:é|est[aá]|se|ocorre|pode|deve)\b/i;
+Jg.DES_NEG=/incorret|exceto|falsa|falha|n[aã]o (?:é|est[aá]|se|ocorre|pode|deve|apresenta|estabelece|mant[eé]m|corresponde|h[aá]|tem|possui)\b/i;
 Jg.desBase=function(){ return Jg.terBancoSets().filter(s=>s.banco); };
 /* sorteia os cartões em rodízio entre os temas (nunca dois seguidos do mesmo tema, se houver mais de um), dando preferência aos menos vistos */
 Jg.desRod=function(L,n){ const V=Jg.est().dv||{}, F=Jg.shuffle(L.map(s=>Jg.shuffle(s.itens().filter(x=>x.q.length<=450&&!Jg.DES_NEG.test(x.q))).sort((a,b)=>(V[a.k]||0)-(V[b.k]||0)))), out=[];
