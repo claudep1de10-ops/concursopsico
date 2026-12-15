@@ -972,6 +972,15 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 .jt .jt-b>h3{margin:0 0 4px 70px;font-size:20px;font-weight:800;letter-spacing:-.025em}
 .jt .jt-b>p{margin:0 0 14px 70px;font-size:14px;color:var(--txt2d);line-height:1.35;min-height:40px}
 .jt .jt-b ul{gap:0}
+.jt-d>summary{list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;min-height:76px;padding:12px 52px 12px 88px;border-radius:26px}
+.jt-d>summary::-webkit-details-marker{display:none}
+.jt-d>summary .gi{position:absolute;left:18px;top:50%;transform:translateY(-50%)}
+.jt-d>summary h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.025em}
+.jt-d>summary::after{content:"";position:absolute;right:22px;top:50%;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-70%) rotate(45deg);transition:transform .2s;opacity:.55}
+.jt-d[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.jt-d>summary:focus-visible{outline:3px solid #7C66FF;outline-offset:-3px}
+.jt-d>.jt-b{padding:4px 16px 14px 18px}
+.jt-d>.jt-b>p{margin:0 0 12px;min-height:0}
 @media (min-width:1100px){.jt-grade{grid-template-columns:1fr 1fr;align-items:start}}
 /* ===== Jogos: duelo ===== */
 .jt-duelo .jt-art{background:radial-gradient(90% 120% at 100% 100%,rgba(212,242,90,.35),rgba(212,242,90,0) 55%),linear-gradient(135deg,#140D3F,#3A24B8)}
@@ -3758,6 +3767,12 @@ Jg.catalogo=function(){ const f=Jg.est().fav||{}, H={mem:()=>Jg.tile('mem'),tri:
   return ['mem','tri','ord','ter','des','qso','qua','for','cac','duelo'].map(t=>{ let s=String(H[t]()||''); if(!s) return '';
     s=s.replace(/<div class="jt-art"[\s\S]*?<\/div><div class="jt-b">/,Jg.gi(t)+'<div class="jt-b">');
     return s.replace(/<li><button type="button" class="jp" data-jg="abrir:([a-z]+):([^"]+)">([\s\S]*?)<\/button><\/li>/g,(m,tt,id,inn)=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:'+tt+':'+id+'">'+inn+'</button>'+Jg.favBtn(tt,id,f)+'</li>'); }).join(''); };
+/* cada jogo começa fechado, só com ícone e nome; ao tocar, abrem os subtemas (um por vez) */
+Jg._catalogo0=Jg.catalogo;
+Jg.catalogo=function(){ return String(Jg._catalogo0()||'').replace(/<section class="(jt jt-([a-z]+))">([\s\S]*?)<div class="jt-b"><h3>([\s\S]*?)<\/h3>([\s\S]*?)<\/div><\/section>/g,
+  (m,cl,t,gi,nome,resto)=>'<details class="'+cl+' jt-d" data-jt="'+t+'"'+(Jg._ab===t?' open':'')+'><summary>'+gi+'<h3>'+nome+'</h3></summary><div class="jt-b">'+resto+'</div></details>'); };
+document.addEventListener('toggle',e=>{ const d=e.target; if(!d||!d.classList||!d.classList.contains('jt-d')) return; const t=d.dataset.jt;
+  if(d.open){ Jg._ab=t; document.querySelectorAll('details.jt-d[open]').forEach(o=>{ if(o!==d) o.open=false; }); } else if(Jg._ab===t) Jg._ab=''; },true);
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-jg]'); if(el) Jg.act(el.dataset.jg); });
 document.addEventListener('keydown',e=>{ if(!document.getElementById('jogo')) return; if(e.key==='Escape'){ Jg.fecha(); return; }
   if(Jg.g&&Jg.g.tipo==='tri'&&/^[1-9]$/.test(e.key)) Jg.triEscolhe(+e.key-1); });

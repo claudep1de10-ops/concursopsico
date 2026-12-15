@@ -7340,7 +7340,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15e",textos:{
  },
  {
   "id": "p01-01",
-  "e": "No edital deste concurso, há uma indicação das atribuições de cada cargo indicado. O texto a seguir fala das incumbências do advogado.\n“Emitir opiniões legais, redigir pareceres técnico-jurídicos, elaborar e revisar contratos, representar legalmente a organização, proteger seus interesses em processos judiciais ou administrativos, mediar conflitos, participar de negociações, bem como promover a segurança jurídica das atividades e operações da empresa”.\nSobre a organização ou significação dos segmentos desse pequeno texto, assinale a afirmação correta.",
+  "e": "No edital de um concurso, há uma indicação das atribuições de cada cargo indicado. O texto a seguir fala das incumbências do advogado.\n“Emitir opiniões legais, redigir pareceres técnico-jurídicos, elaborar e revisar contratos, representar legalmente a organização, proteger seus interesses em processos judiciais ou administrativos, mediar conflitos, participar de negociações, bem como promover a segurança jurídica das atividades e operações da empresa”.\nSobre a organização ou significação dos segmentos desse pequeno texto, assinale a afirmação correta.",
   "alt": [
    "O termo “bem como”, ao final do texto, possui o valor semântico de comparação.",
    "O texto mostra o uso do paralelismo, pois todas as atribuições indicadas são iniciadas por infinitivo.",
@@ -7360,7 +7360,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15e",textos:{
  },
  {
   "id": "p01-02",
-  "e": "No Edital deste concurso, nas atribuições do pedagogo, o edital informa o seguinte:\n“Avaliar necessidades de aprendizagem, criar materiais didáticos, conduzir atividades educativas que promovam o crescimento profissional, desenvolver e implementar programas educacionais e de treinamento, focado na capacitação e desenvolvimento contínuo dos colaboradores.”\nSobre a organização ou significação dos segmentos desse pequeno texto, avalie as afirmativas a seguir e assinale (V) para a verdadeira e (F) para a falsa.\n( ) Rigorosamente falando, os segmentos textuais mostram preocupação com o paralelismo sintático.\n( ) O primeiro segmento do texto funciona como introdução, resumindo todas as demais atribuições.\n( ) Os adjetivos “didáticos” e “educativas” mostram valor subjetivo, expressando a opinião do autor do texto.\nAs afirmativas são, respectivamente,",
+  "e": "No edital de um concurso, nas atribuições do pedagogo, o edital informa o seguinte:\n“Avaliar necessidades de aprendizagem, criar materiais didáticos, conduzir atividades educativas que promovam o crescimento profissional, desenvolver e implementar programas educacionais e de treinamento, focado na capacitação e desenvolvimento contínuo dos colaboradores.”\nSobre a organização ou significação dos segmentos desse pequeno texto, avalie as afirmativas a seguir e assinale (V) para a verdadeira e (F) para a falsa.\n( ) Rigorosamente falando, os segmentos textuais mostram preocupação com o paralelismo sintático.\n( ) O primeiro segmento do texto funciona como introdução, resumindo todas as demais atribuições.\n( ) Os adjetivos “didáticos” e “educativas” mostram valor subjetivo, expressando a opinião do autor do texto.\nAs afirmativas são, respectivamente,",
   "alt": [
    "V – V – V.",
    "F – V – F.",
