@@ -1533,8 +1533,10 @@ const UI = {
   toast(msg){ const t=document.getElementById('toast'); t.innerHTML='<div class="toast">'+UI.esc(msg)+'</div>'; clearTimeout(UI._tt); UI._tt=setTimeout(()=>{t.innerHTML='';},2000); },
   /* painel inferior (bottom sheet) */
   sheet(o){ const L=document.getElementById('layer'); L.innerHTML='<div class="ov" data-act="close-ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+UI.esc(o.title)+'"><div class="grab"></div><h2>'+UI.esc(o.title)+'</h2>'+o.body+'</div></div>';
-    const f=L.querySelector('textarea,input,select,.btn'), sh=L.querySelector('.sheet'); if(!UI._op||!document.contains(UI._op)) UI._op=document.activeElement; sh.tabIndex=-1; if(f&&o.focus) f.focus(); else sh.focus({preventScroll:true}); },
-  close(){ const L=document.getElementById('layer'), op=UI._op; UI._op=null; L.innerHTML=''; if(op&&op!==document.body&&document.contains(op)){ try{ op.focus({preventScroll:true}); }catch(e){} } },
+    const f=L.querySelector('textarea,input,select,.btn'), sh=L.querySelector('.sheet'); if(!UI._op||!document.contains(UI._op)) UI._op=document.activeElement; sh.tabIndex=-1; if(f&&o.focus) f.focus(); else sh.focus({preventScroll:true});
+    if(!UI._h){ try{ history.pushState(null,'',location.href); UI._h=true; Pos.n=(Pos.n||0)+1; UI._hn=Pos.n; }catch(e){} } },
+  close(){ const L=document.getElementById('layer'), op=UI._op; UI._op=null; L.innerHTML='';
+    if(UI._h){ UI._h=false; setTimeout(()=>{ if(Pos.n===UI._hn){ UI._ign=true; history.back(); } },0); } if(op&&op!==document.body&&document.contains(op)){ try{ op.focus({preventScroll:true}); }catch(e){} } },
   confirm(o){ UI.sheet({title:o.title,body:'<p>'+UI.esc(o.text)+'</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:o.ok,style:o.danger?'danger solid':'primary',act:'confirmed',arg:o.done})+'</div>'}); }
 };
 
@@ -1933,12 +1935,12 @@ semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
       const head='<div class="card"><div class="card-h"><div class="card-t"><h2>Semana '+n+' · '+sm[0]+'</h2></div></div><div class="card-b">'+(sm[1]?'<p>'+UI.tag('warn',sm[1])+'</p>':'')+'<div class="sub">'+k+' de 6 dias marcados</div>'+UI.bar(Math.round(k/6*100))+'</div></div>';
       const dias=Data.dias.map((nome,i)=>{ const t=D.diaSem(n,i), tm=D.tema(t), fer=D.feriado(t), pd=pend[i];
         const ehHoje=D.iso(t)===D.iso(D.today());
-        const tags=(ehHoje?UI.tag('ok','Hoje')+' ':'')+(tm.rot?UI.tag('alta',tm.rot):'')+(fer?' '+UI.tag('warn',fer):'')+(pd?' '+UI.tag('warn','Pendente'):'');
+        const tags=(ehHoje?UI.tag('ok','Hoje')+' ':'')+(tm.rot?UI.tag('alta',tm.rot):'')+(fer?' '+UI.tag('warn',fer):'')+(pd?' '+UI.tag('warn','Pendente'):'')+(DiaD.tem(D.iso(t))?' '+UI.tag('ok','Com registro'):'');
         let txt=tm.itens.map(x=>'<div class="trilha">'+UI.eixoTag(x[0])+'<span>'+UI.esc(x[1])+'</span></div>').join('');
         if(i===5&&!tm.rot) txt+='<div class="note">Estudo de fonte dividido em 55 min de cada.</div>';
         const mot=pd&&pd.motivo?'<div class="note">Motivo: '+UI.esc(pd.motivo)+'</div>':'';
         const acao=pd?UI.btn({label:'Resolvi',act:'resolvi',arg:n+'|'+i,cls:'sm'}):UI.btn({label:'Perdi um dia',act:'perdi',arg:n+'|'+i,cls:'sm'});
-        return '<li'+(ehHoje?' class="dia-hoje"':'')+'><div class="li" style="align-items:flex-start">'+UI.cbx('d'+n+'-'+i,'Marcar '+nome,S.checks['d'+n+'-'+i])+'<div class="grow"><div class="t">'+nome+' · '+D.dm(t)+' '+tags+'</div>'+txt+mot+'</div>'+acao+'</div></li>'; }).join('');
+        return '<li'+(ehHoje?' class="dia-hoje"':'')+'><div class="li" style="align-items:flex-start">'+UI.cbx('d'+n+'-'+i,'Marcar '+nome,S.checks['d'+n+'-'+i])+'<div class="grow"><div class="t">'+nome+' · '+D.dm(t)+' '+tags+'</div>'+txt+mot+'</div>'+UI.btn({label:'Abrir o dia',act:'open-dia',arg:n+'|'+i,cls:'sm'})+acao+'</div></li>'; }).join('');
       det=head+UI.card({id:'r-dias-'+n,title:'Os 6 dias',body:'<ul class="list">'+dias+'</ul>'})+
         UI.card({id:'r-ent-'+n,title:'Entrega da semana',body:'<p>'+UI.esc(w.entrega.join(' '))+'</p>'+UI.ck('ent'+n,'Entrega feita','Marque quando o quadro ou mapa estiver pronto.')+UI.field('Onde guardei a entrega (opcional)',UI.ta('','semanas.'+n+'.entregaObs'))})+
         UI.card({id:'r-intro-'+n,title:'Como ler o roteiro',collapsed:true,body:'<p class="note">'+UI.esc(Data.roteiro.intro)+'</p>'}); }
@@ -1973,7 +1975,7 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
         Data.niveis.map((n,i)=>'<div class="dom-row"><b>'+(i+1)+'. '+n[0]+'</b> <span class="sub">— '+n[1]+'</span><div class="seg" style="margin-top:8px" role="group" aria-label="Nota de '+n[0]+'">'+[0,1,2,3].map(v=>'<button type="button" data-act="dom" data-g="dom:'+id+':'+i+'" data-v="'+v+'" aria-pressed="'+(S.sel['dom:'+id+':'+i]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')})+
       UI.card({id:'a-fazer-'+id,title:'O que você deve conseguir fazer',action:UI.tag('nt','Do guia'),body:'<p>'+UI.esc(c.fazer||'')+'</p>'})+
       UI.card({id:'a-fontes-'+id,title:'Fontes',action:UI.tag('nt','Do guia')+' '+UI.btn({label:'Biblioteca',act:'goto',arg:'biblioteca/fontes',cls:'sm'}),body:'<p>'+UI.esc(c.fontes||'')+'</p>'+Bib.doAssunto(c.fontes||'')+'</p><p class="note" style="margin-top:8px">Links e status de cada fonte: Biblioteca › Fontes.</p>'})+
-      Rev.cardAssunto(id);
+      Rev.cardAssunto(id)+DiaD.hist(id);
 
     primary=pri('Marcar estudado hoje','check','estudei',id); }
   else if(ds==='etapas'){ const fe=Data.etapas.filter((e,i)=>S.checks['et:'+id+':'+i]).length; body=head+UI.card({id:'a-et-'+id,title:'As 6 etapas deste assunto',action:'<span class="tag'+(fe===6?' ok':'')+'">'+fe+' de 6</span>',body:Data.etapas.map((e,i)=>'<div class="dom-row">'+UI.ck('et:'+id+':'+i,'<b>'+(i+1)+'. '+e[0]+'</b>',e[1])+UI.field('Evidência de que foi feito',UI.ta('','etapas.'+id+'.'+i+'.ev'),e[2])+'</div>').join('')});
@@ -2901,10 +2903,14 @@ const App = {
       case 'tab': S.topo=true; if(arg==='ferramentas'){ S.sub.ferramentas='menu'; S.detail.ferramentas=null; } S.tab=arg; App.render(); break;
       case 'sub': S.topo=true; S.sub[S.tab]=arg; S.detail[S.tab]=null; App.render(); break;
       case 'dsub': S.topo=true; S.dsub[S.tab]=arg; App.render(); break;
-      case 'open': S.topo=true; S.detail[S.tab]=arg; if(S.tab==='edital') S.dsub.edital='visao'; App.render(); break;
+      case 'open': S.topo=true; S.detail[S.tab]=arg; if(S.tab==='roteiro') S.dsub.roteiro='visao'; if(S.tab==='edital') S.dsub.edital='visao'; App.render(); break;
       case 'gav': { S.topo=true; if(arg===S.sub.edital&&!S.gavFech) S.gavFech=true; else { S.gavFech=false; if(arg!==S.sub.edital){ S.sub.edital=arg; S.detail.edital=null; } } App.render(); break; }
       case 'open-edital': { S.topo=true; const [k,id]=arg.split('|'); UI.close(); S.gavFech=false; S.tab='edital'; S.sub.edital=k; S.detail.edital=id; S.dsub.edital='visao'; App.render(); break; }
-      case 'back': S.detail[S.tab]=null; App.render(); break;
+      case 'back': { const dm=S.tab==='roteiro'&&/^dia-(\d+)-\d$/.exec(S.detail.roteiro||''); S.detail[S.tab]=dm?'sem-'+dm[1]:null; App.render(); break; }
+      case 'open-dia': { const [n,i]=arg.split('|'); S.topo=true; S.tab='roteiro'; S.sub.roteiro='semanas'; S.detail.roteiro='dia-'+n+'-'+i; S.dsub.roteiro='visao'; UI.close(); App.render(); break; }
+      case 'dia-ass': { const [iso,a]=arg.split('|'), l=DiaD.ass(iso).slice(), k=l.indexOf(a); if(k>=0) l.splice(k,1); else l.push(a); Store.setp(['dias',iso,'diario','ass'],l,true); Store.save(); App.render(true); break; }
+      case 'dia-hum': { const [iso,k,v]=arg.split('|'); Store.setp(['dias',iso,'diario',k],DiaD.reg(iso)[k]===+v?'':+v,true); Store.save(); App.render(true); break; }
+      case 'dia-erro': { const l=DiaD.ass(arg); Err.form('',l[0]||''); break; }
       case 'goto': { S.topo=true; const [t,s]=arg.split('/'); S.detail[t]=null; App.go(t,s); break; }
       case 'fold': { const c=el.closest('.card'); c.classList.toggle('collapsed'); S.collapsed[arg]=c.classList.contains('collapsed'); el.setAttribute('aria-expanded',!c.classList.contains('collapsed')); break; }
       case 'chip': S.sel[el.dataset.g]=el.dataset.v; App.render(true); break;
@@ -2999,7 +3005,7 @@ const App = {
     App.render();
     if(rolagem) requestAnimationFrame(()=>window.scrollTo(0,rolagem));
     window.addEventListener('pagehide',()=>Pos.gravar());
-    window.addEventListener('popstate',()=>{ let h=[]; try{ h=location.hash.slice(1).split('/').map(decodeURIComponent); }catch(e){} const t=Data.tabs.find(x=>x.id===h[0]); if(!t) return; UI.close(); S.tab=t.id; if(t.subs.some(x=>x[0]===h[1])) S.sub[t.id]=h[1]; S.detail[t.id]=h[2]||null; if(h[3]) S.dsub[t.id]=h[3]; Pos.pop=true; App.render(); });
+    window.addEventListener('popstate',()=>{ if(UI._ign){ UI._ign=false; return; } if(UI._h){ UI._h=false; UI.close(); return; } let h=[]; try{ h=location.hash.slice(1).split('/').map(decodeURIComponent); }catch(e){} const t=Data.tabs.find(x=>x.id===h[0]); if(!t) return; UI.close(); S.tab=t.id; if(t.subs.some(x=>x[0]===h[1])) S.sub[t.id]=h[1]; S.detail[t.id]=h[2]||null; if(h[3]) S.dsub[t.id]=h[3]; Pos.pop=true; App.render(); });
   }
 };
 
@@ -3007,7 +3013,7 @@ const App = {
 const Pos={
   gravar(){ const p={t:S.tab,s:S.sub,d:S.detail,ds:S.dsub,tr:S.tr,y:window.scrollY};
     try{ localStorage.setItem('estudo:nav',JSON.stringify(p)); }catch(e){}
-    try{ const h='#'+[S.tab,S.sub[S.tab],S.detail[S.tab]||'',S.dsub[S.tab]||''].map(encodeURIComponent).join('/'); const novo=Pos.ini&&!Pos.pop&&h!==location.hash; Pos.ini=true; Pos.pop=false; history[novo?'pushState':'replaceState'](null,'',h); }catch(e){} },
+    try{ const h='#'+[S.tab,S.sub[S.tab],S.detail[S.tab]||'',S.dsub[S.tab]||''].map(encodeURIComponent).join('/'); const novo=Pos.ini&&!Pos.pop&&h!==location.hash; if(novo) Pos.n=(Pos.n||0)+1; Pos.ini=true; Pos.pop=false; history[novo?'pushState':'replaceState'](null,'',h); }catch(e){} },
   ler(){ let n=null; try{ n=JSON.parse(localStorage.getItem('estudo:nav')); }catch(e){}
     try{ history.scrollRestoration='manual'; }catch(e){}
     const aba=id=>Data.tabs.find(t=>t.id===id), ok=(t,v)=>t.subs.some(x=>x[0]===v);
@@ -3908,6 +3914,60 @@ Screens.jogos={
 };
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+/* ===== Espaço do dia: registro, ficha, caderno, erros e revisão ligados a uma data do Roteiro ===== */
+const DiaD={
+  ABAS:[['visao','Registro'],['ficha','Ficha'],['caderno','Caderno'],['questoes','Questões'],['revisar','Revisar'],['fechar','Fechar o dia']],
+  CAMPOS:['meta','estudei','entendi','duvidas','tres','pend','min'],
+  parse(id){ const m=/^dia-(\d+)-(\d)$/.exec(id||''); if(!m) return null; const n=+m[1], i=+m[2]; if(n<1||n>10) return null; return {n,i,t:D.diaSem(n,i),iso:D.iso(D.diaSem(n,i))}; },
+  reg(iso){ return Dia.get(iso); },
+  tem(iso){ const r=DiaD.reg(iso); return Dia.tem(r)||DiaD.CAMPOS.some(k=>String(r[k]||'').trim())||(r.ass&&r.ass.length>0); },
+  ass(iso){ const a=DiaD.reg(iso).ass; return Array.isArray(a)?a.filter(id=>findAssunto(id)):[]; },
+  /* assuntos sugeridos para a data: os da semana e do eixo do dia */
+  sugeridos(n,tm){ const eixos=new Set(tm.itens.map(x=>x[0])), todos=Object.keys(Data.semAssunto).filter(id=>(Data.semAssunto[id]||[]).indexOf(n)>=0&&findAssunto(id));
+    const dia=todos.filter(id=>eixos.has(findAssunto(id).eixo)); return dia.length?dia:todos; },
+  /* histórico de dias em que o assunto foi estudado (aparece no assunto do Edital) */
+  hist(id){ const d=Store.data.dias||{}, l=Object.keys(d).filter(k=>d[k]&&d[k].diario&&(d[k].diario.ass||[]).indexOf(id)>=0).sort().reverse(); if(!l.length) return '';
+    return UI.card({id:'a-dias-'+id,title:'Dias em que estudei este assunto',action:UI.tag('nt',String(l.length)),body:'<ul class="list">'+l.map(iso=>{ const r=d[iso].diario, nd=DiaD.ondeE(iso), txt=String(r.estudei||r.tres||'').trim();
+      return '<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">'+iso.split('-').reverse().join('/')+'</div>'+(txt?'<div class="note clamp2">'+UI.esc(txt)+'</div>':'')+'</div>'+(nd?UI.btn({label:'Abrir o dia',act:'open-dia',arg:nd,cls:'sm'}):'')+'</div></li>'; }).join('')+'</ul>'}); },
+  ondeE(iso){ for(let n=1;n<=10;n++) for(let i=0;i<6;i++) if(D.iso(D.diaSem(n,i))===iso) return n+'|'+i; return ''; },
+  campo(iso,k,label,ph,hint){ return UI.field(label,UI.ta(ph||'','dias.'+iso+'.diario.'+k),hint); },
+  semAss(msg){ return '<div class="card"><div class="card-b">'+UI.empty({em:'notes',text:msg,label:'Escolher assuntos do dia',act:'dsub',arg:'visao'})+'</div></div>'; },
+  tela(id,base){ const p=DiaD.parse(id); if(!p) return null; const {n,i,t,iso}=p, tm=D.tema(t), fer=D.feriado(t), nome=Data.dias[i];
+    const ds=S.dsub.roteiro||'visao', ass=DiaD.ass(iso), sug=DiaD.sugeridos(n,tm), hoje=iso===D.iso(D.today());
+    const head='<div class="card"><div class="card-h"><div class="card-t"><h2>'+nome+' · '+D.dm(t)+' · Semana '+n+'</h2></div>'+(hoje?UI.tag('ok','Hoje'):'')+'</div><div class="card-b">'+(tm.rot?'<p>'+UI.tag('alta',tm.rot)+(fer?' '+UI.tag('warn',fer):'')+'</p>':'')+
+      tm.itens.map(x=>'<div class="trilha">'+UI.eixoTag(x[0])+'<span>'+UI.esc(x[1])+'</span></div>').join('')+
+      (ass.length?'<div class="sub" style="margin-top:8px">Assuntos do dia: '+ass.map(a=>UI.esc(findAssunto(a).a[1])).join(' · ')+'</div>':'')+'</div></div>';
+    let body='', primary=null;
+    if(ds==='visao'){
+      const chips='<div class="chips" role="group" aria-label="Assuntos estudados neste dia">'+sug.map(a=>'<button type="button" class="chip" data-act="dia-ass" data-arg="'+iso+'|'+a+'" aria-pressed="'+(ass.indexOf(a)>=0)+'">'+UI.esc(findAssunto(a).a[1])+'</button>').join('')+'</div>';
+      const outros=ass.filter(a=>sug.indexOf(a)<0);
+      body=head+UI.card({id:'dia-ass-'+iso,title:'O que vou estudar neste dia',body:'<p class="sub">Toque nos assuntos do edital que você estudou. Eles abrem a ficha, o caderno e as revisões deste dia.</p>'+(sug.length?chips:'<p class="note">Nenhum assunto sugerido para esta semana. Escolha pelo Edital.</p>')+(outros.length?'<p class="note">Também marcados: '+outros.map(a=>UI.esc(findAssunto(a).a[1])).join(' · ')+'</p>':'')})+
+        UI.card({id:'dia-reg-'+iso,title:'Registro do dia',body:
+          DiaD.campo(iso,'meta','Meta do dia (antes de começar)','O que quero sair sabendo hoje?')+
+          DiaD.campo(iso,'estudei','O que estudei','Fonte, capítulo, páginas, o que li ou resolvi')+
+          DiaD.campo(iso,'entendi','O que entendi, com minhas palavras','Explique como se fosse para outra pessoa')+
+          DiaD.campo(iso,'duvidas','Dúvidas e o que ficou confuso','Anote para voltar depois')+
+          UI.field('Tempo estudado (minutos)','<input type="number" inputmode="numeric" min="0" placeholder="'+D.horasDia(iso)+'" data-store="dias.'+iso+'.diario.min" value="'+UI.esc(DiaD.reg(iso).min||'')+'">')+
+          '<div class="di-g">'+['humor','energia'].map(k=>'<div class="field"><span>'+(k==='humor'?'Humor':'Energia')+' (1 a 5)</span><div class="seg" role="group">'+[1,2,3,4,5].map(v=>'<button type="button" data-act="dia-hum" data-arg="'+iso+'|'+k+'|'+v+'" aria-pressed="'+(DiaD.reg(iso)[k]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')+'</div>'}); }
+    else if(ds==='ficha'){ body=head+(ass.length?ass.map(a=>Cad.ficha(a)).join(''):DiaD.semAss('Escolha primeiro os assuntos deste dia, na aba Registro.')); }
+    else if(ds==='caderno'){ body=head+(ass.length?ass.map(a=>UI.card({id:'dia-cad-'+iso+'-'+a,title:'Caderno: '+findAssunto(a).a[1],collapsed:ass.length>1,action:UI.btn({label:'Adicionar bloco',act:'cad',arg:'add:'+a+':end',cls:'sm'}),body:Cad.tela(a)})).join(''):DiaD.semAss('Escolha primeiro os assuntos deste dia, na aba Registro.')); }
+    else if(ds==='questoes'){ const er=Err.lista().filter(e=>e.data===iso);
+      body=head+UI.card({id:'dia-er-'+iso,title:'Erros registrados neste dia',action:er.length?UI.tag('nt',String(er.length)):'',body:er.length?'<ul class="list">'+er.map(Err.item).join('')+'</ul>':UI.empty({em:'notebook',text:'Nenhum erro registrado nesta data.'})})+
+        UI.card({id:'dia-q-'+iso,title:'Praticar',body:'<div class="row-btns">'+UI.btn({label:'Registrar erro',act:'dia-erro',arg:iso,style:'secondary'})+UI.btn({label:'Resolver questões',act:'goto',arg:'treinar/treino',style:'secondary'})+UI.btn({label:'Cronômetro livre',act:'timer',arg:'livre|0',style:'secondary'})+'</div>'}); }
+    else if(ds==='revisar'){ body=head+(ass.length?ass.map(a=>Rev.cardAssunto(a)).join(''):DiaD.semAss('Escolha primeiro os assuntos deste dia, na aba Registro.'))+
+        UI.card({id:'dia-rv-'+iso,title:'Outros recursos',body:'<div class="row-btns">'+UI.btn({label:'Flashcards',act:'goto',arg:'revisar/cards',style:'secondary'})+UI.btn({label:'Fichário de revisões',act:'goto',arg:'revisar/fila',style:'secondary'})+UI.btn({label:'Registrar dúvida',act:'duvida',style:'secondary'})+'</div>'}); }
+    else { const marc=ass.length&&hoje?ass.map(a=>UI.btn({label:'Marcar estudado hoje: '+findAssunto(a).a[1],act:'estudei',arg:a,cls:'sm'})).join(''):'';
+      body=head+UI.card({id:'dia-fe-'+iso,title:'Fechar o dia',body:
+        DiaD.campo(iso,'tres','Resumo em 3 linhas','O que fica deste dia, em poucas palavras')+
+        DiaD.campo(iso,'pend','O que ficou pendente para o próximo dia','')+
+        UI.ck('d'+n+'-'+i,'Marcar este dia no roteiro','Conta no progresso da semana.')+
+        (marc?'<div class="row-btns" style="margin-top:8px">'+marc+'</div>':'<p class="note">'+(ass.length?'As revisões (D+1, D+7, D+30) nascem na data em que você marca “estudado hoje”. Faça isso no próprio dia.':'Escolha os assuntos do dia na aba Registro para marcar como estudado.')+'</p>')}); }
+    return {detail:body, title:nome+' '+D.dm(t)}; }
+};
+(function(){ const base=Screens.roteiro.semanas;
+  Screens.roteiro.semanas=function(){ const r=base.apply(this,arguments), x=DiaD.tela(S.detail.roteiro,r); if(!x) return r;
+    r.md.detail=x.detail; r.md.has=true; r.md.title=x.title; r.md.dseg=DiaD.ABAS; r.primary=null; r.fab=null; return r; }; })();
+
 BANCO_PRONTO.then(()=>{ App.init(); A11y.liga(); Sync.start(); });
 </script>
 </body>
