@@ -1,5 +1,5 @@
 /* Banco fixo de questões. Gerado da planilha. Não edite à mão: envie a planilha atualizada. */
-window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
+window.BANCO_QUESTOES={versao:"2026-12-15e",textos:{
  "p01-t01": {
   "titulo": "Comunicado do controlador de voo",
   "fonte": "FGV, NAV Brasil, 2026",
@@ -5573,7 +5573,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
    "Me deixa tenso a iminência da morte, eu admito!",
    "Eu admito que deixa-me tenso a iminência da morte!",
    "Se concentre no seu objetivo.",
-   "Pois eu não o vou mudar. pcimarkpci MjgwNDo4YzRjOjAwZDI6NDYwMDpiODA1Ojc0YzU6MjlhNjo4N"
+   "Pois eu não o vou mudar."
   ],
   "g": "E",
   "j": "",
@@ -5657,7 +5657,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
    "O diretor foi premiado [por] seu trabalho na administração do parque.",
    "Ficou emocionado [por] ver a flor-de-maio com suas pétalas cor-de-rosa.",
    "É importante que as pessoas se informem [por] algum jornal da cidade.",
-   "Soube que ela fora visitar o Jardim Botânico e ficou feliz [por] ela. pcimarkpci MjgwNDo4YzRjOjAwZDI6NDYwMDpiODA1Ojc0YzU6MjlhNjo4N"
+   "Soube que ela fora visitar o Jardim Botânico e ficou feliz [por] ela."
   ],
   "g": "D",
   "j": "",
@@ -5740,7 +5740,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
    "24,9% das pessoas desempregadas nos países em desenvolvimento, atualmente, são mulheres.",
    "os desequilíbrios de gênero no acesso ao emprego são maiores nos países desenvolvidos.",
    "15% das mulheres que não conseguem emprego nos países em desenvolvimento estão em idade produtiva.",
-   "o novo indicador considera como desempregadas um número maior de pessoas quando comparado a outros indicadores. pcimarkpci MjgwNDo4YzRjOjAwZDI6NDYwMDpiODA1Ojc0YzU6MjlhNjo4N"
+   "o novo indicador considera como desempregadas um número maior de pessoas quando comparado a outros indicadores."
   ],
   "g": "E",
   "j": "",
@@ -5865,7 +5865,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
    "Garantir o piso salarial nacional para os profissionais de saúde, assistência social e educação.",
    "Participar da produção de medicamentos, equipamentos, imunobiológicos, hemoderivados e outros insumos.",
    "Participar da formulação de diretrizes para o desenvolvimento urbano, rural e saneamento básico.",
-   "Fomentar a produção agropecuária e organizar o abastecimento alimentar. pcimarkpci MjgwNDo4YzRjOjAwZDI6NDYwMDpiODA1Ojc0YzU6MjlhNjo4N"
+   "Fomentar a produção agropecuária e organizar o abastecimento alimentar."
   ],
   "g": "C",
   "j": "",
@@ -5965,7 +5965,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
    "Adotar medidas visando o regresso dos trabalhadores à sua cidade de origem.",
    "Auxiliar o Auditor Fiscal do Trabalho na emissão de guias do Seguro Desemprego para os trabalhadores resgatados.",
    "Notificar os casos de pessoas submetidas ao trabalho escravo no Sinan (Sistema Nacional de Agravos de Notificação), na Ficha de Notificação de Violência.",
-   "Promover a ação civil pública para a defesa de interesses coletivos dos trabalhadores submetidos ao trabalho degradante. pcimarkpci MjgwNDo4YzRjOjAwZDI6NDYwMDpiODA1Ojc0YzU6MjlhNjo4N"
+   "Promover a ação civil pública para a defesa de interesses coletivos dos trabalhadores submetidos ao trabalho degradante."
   ],
   "g": "D",
   "j": "",
@@ -6105,7 +6105,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
    "baixa capacidade de introspecção.",
    "quadros de dependência química.",
    "tendências suicidas.",
-   "crises de natureza evolutiva. pcimarkpci MjgwNDo4YzRjOjAwZDI6NDYwMDpiODA1Ojc0YzU6MjlhNjo4N"
+   "crises de natureza evolutiva."
   ],
   "g": "E",
   "j": "",
@@ -6265,7 +6265,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
    "antecipações de perigos com baixa probabilidade de se concretizar.",
    "consequências de pensamentos que o paciente tem a partir de sensações físicas.",
    "resultado do reforçamento positivo desse tipo de sensação.",
-   "estratégias aprendidas de manejo de ansiedade pouco eficientes. pcimarkpci MjgwNDo4YzRjOjAwZDI6NDYwMDpiODA1Ojc0YzU6MjlhNjo4N"
+   "estratégias aprendidas de manejo de ansiedade pouco eficientes."
   ],
   "g": "C",
   "j": "",
@@ -6405,7 +6405,7 @@ window.BANCO_QUESTOES={versao:"2026-12-15d",textos:{
    "ao sentimento de insignificância e invisibilidade social de indivíduos submetidos à exclusão e a marginalização.",
    "à ausência de regras na sociedade, gerando o caos, fazendo com que a normalidade social não seja mantida.",
    "ao contágio social promovido pelas redes sociais que divulgam uma visão contestatória da prática de suicídio.",
-   "à interpretação do suicídio como um dever, a fim de se desembaraçar de uma vida sentida como insuportável. pcimarkpci MjgwNDo4YzRjOjAwZDI6NDYwMDpiODA1Ojc0YzU6MjlhNjo4N"
+   "à interpretação do suicídio como um dever, a fim de se desembaraçar de uma vida sentida como insuportável."
   ],
   "g": "C",
   "j": "",
