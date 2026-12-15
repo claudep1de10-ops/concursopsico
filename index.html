@@ -898,6 +898,38 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 .jtf-s{display:flex;gap:2px;margin-top:2px;font-style:normal}.jtf-s .jg-i{width:16px;height:16px}
 .jt-ter .jt-art{background:radial-gradient(90% 120% at 0% 100%,#5BE3F0,rgba(91,227,240,0) 55%),linear-gradient(135deg,#140D3F,#3A24B8)}
 .jg-q{padding:20px 18px;border-radius:22px;background:rgba(255,255,255,.12);font-size:20px;font-weight:700;line-height:1.35}.jg-q small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-bottom:6px}
+.jd-bq{margin-top:14px}
+.jd-bq summary{min-height:48px;display:flex;align-items:center;padding:0 20px;border-radius:99px;background:#4A35D0;color:#fff;font-weight:800;font-size:15px;cursor:pointer;list-style:none}
+.jd-bq summary::-webkit-details-marker{display:none}
+.jd-bq h4{margin:16px 4px 8px;font-size:14px;font-weight:800;color:var(--txt2d)}
+/* ===== Jogos: caça-palavras ===== */
+.jt-cac .jt-art{background:radial-gradient(90% 120% at 0% 0%,#5BE3F0,rgba(91,227,240,0) 55%),radial-gradient(70% 90% at 100% 100%,rgba(212,242,90,.4),rgba(212,242,90,0) 60%),linear-gradient(135deg,#140D3F,#2B1B8F)}
+.jg-cp{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;width:100%;max-width:560px;margin:0 auto;touch-action:manipulation}
+.jg-ce{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:clamp(14px,3.4vw,22px);font-weight:800;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .12s}
+.jg-ce:active{transform:scale(.94)}
+.jg-ce.sel{background:#D4F25A;color:#140D3F;transform:scale(1.1)}
+.jg-ce.ok{background:var(--c);color:#140D3F}
+.jg-ce.no{background:rgba(255,107,107,.5);animation:jgsh .45s}
+.jg-ce.dc{box-shadow:inset 0 0 0 3px #FFC857}
+/* ===== Jogos: duelo ===== */
+.jt-duelo .jt-art{background:radial-gradient(90% 120% at 100% 100%,rgba(212,242,90,.35),rgba(212,242,90,0) 55%),linear-gradient(135deg,#140D3F,#3A24B8)}
+.jd-sort{width:100%;min-height:52px;margin:0 0 14px;border:0;border-radius:99px;background:#4A35D0;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.jd-sort:active{transform:scale(.98)}
+.jd-mais,.jd-vz{margin:12px 0 0;font-size:13px;color:var(--txt2d)}
+.jd{width:100%;max-width:820px;margin:0 auto;padding:0 18px 8px;display:grid;gap:6px}
+.jd-meta{margin:0;font-size:13px;color:rgba(255,255,255,.85)}
+.jd-r{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:10px;font-size:13px}.jd-l{font-weight:700}
+.jd-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.jd-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8C7BFF,#D4F25A);transition:width .5s linear}
+.jd-r.g .jd-bar i{background:rgba(255,255,255,.7)}
+.jd-r b{min-width:84px;text-align:right;font-weight:800}
+.jd-st{margin:0;min-height:18px;font-size:13px;font-weight:700;color:#D4F25A}
+.jd-fim{width:100%;max-width:460px;text-align:left;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:grid;gap:8px}
+.jd-fim.ven{border-color:#D4F25A;background:rgba(212,242,90,.14)}.jd-fim.der{border-color:#FF6B6B;background:rgba(255,107,107,.14)}
+.jd-fim p{margin:0;font-size:14px}.jd-fim .ln{font-size:15px;font-weight:800}
+.jd-sp{width:100%;height:auto;display:block}.jd-sp polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.jd-sp .v{stroke:#D4F25A;stroke-width:3}.jd-sp .g{stroke:rgba(255,255,255,.7);stroke-width:2.5;stroke-dasharray:5 5}
+.jd-fim .jd-lg{display:flex;gap:16px;font-size:12px;font-weight:700}
+.jd-lg span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:#D4F25A}.jd-lg .g::before{background:rgba(255,255,255,.7)}
 .jg-tb{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.jg-tb i{display:block;height:100%;width:100%;background:#D4F25A;transition:width .1s linear}
 .jg-ot{display:grid;gap:2px}.jg-ot b{font-size:16px;font-weight:750;line-height:1.25}.jg-ot small{font-size:13px;opacity:.8;line-height:1.3}
 </style>
@@ -2997,7 +3029,7 @@ const Jg = {
     let n=0; while(dias[D.iso(d)]&&n<1000){ n++; d.setDate(d.getDate()-1); } return n; },
   grava(id,valor,menor,xp){ const j=Jg.est(), h=D.iso(D.today()); j.xp+=xp; j.n++; j.dias[h]=(j.dias[h]||0)+1;
     const r=j.rec[id]; const novo=!r||(menor?valor<r.v:valor>r.v); if(novo) j.rec[id]={v:valor,menor:!!menor}; Store.save(); return novo&&!!r; },
-  recTxt(tipo,id){ const r=Jg.est().rec[id]; if(!r) return 'Ainda sem partidas'; return 'Melhor: '+(tipo==='tri'||tipo==='ter'||tipo==='for'?D.plural(r.v,'acerto','acertos'):D.plural(r.v,'erro','erros')); },
+  recTxt(tipo,id){ if(tipo==='duelo') return Jg.dueTxt(id); const r=Jg.est().rec[id]; if(!r) return 'Ainda sem partidas'; return 'Melhor: '+(tipo==='tri'||tipo==='ter'||tipo==='for'?D.plural(r.v,'acerto','acertos'):D.plural(r.v,'erro','erros')); },
 
   /* mancha de tinta: metade esquerda sorteada e espelhada */
   mancha(seed,fill,op,at){ let s=(seed*7919+13)%233280||1; const r=()=>{ s=(s*9301+49297)%233280; return s/233280; }, n=7, pts=[];
@@ -3047,7 +3079,7 @@ const Jg = {
     else if(c==='c') Jg.memVira(+p[1]);
     else if(c==='b') Jg.triEscolhe(+p[1]);
     else if(c==='o') Jg.ordToca(+p[1]); else if(c==='conf') Jg.ordConfere(); else if(c==='nota') Jg.ordNota(); else if(c==='t') Jg.terResp(+p[1]); else if(c==='cartao') Jg.terCartoes();
-    else if(c==='p') Jg.quaPick(+p[1]); else if(c==='s') Jg.quaSlot(+p[1]); else if(c==='qc') Jg.quaConfere(); else if(c==='qf') Jg.quaCartoes(); else if(c==='irq') App.go('ferramentas','quadros'); else if(c==='l') Jg.forTecla(p[1]); else if(c==='ff') Jg.forCartoes(); },
+    else if(c==='p') Jg.quaPick(+p[1]); else if(c==='s') Jg.quaSlot(+p[1]); else if(c==='qc') Jg.quaConfere(); else if(c==='qf') Jg.quaCartoes(); else if(c==='irq') App.go('ferramentas','quadros'); else if(c==='l') Jg.forTecla(p[1]); else if(c==='ff') Jg.forCartoes(); else if(c==='dsort') Jg.dueSorteio(); else if(c==='kc') Jg.cacCel(+p[1]); else if(c==='kd') Jg.cacDica(); else if(c==='cc') Jg.cacCartoes(); },
   /* tela final comum: estrelas, XP animado, barra de nível, o que rever */
   fimTela(o){ try{ const j=Jg.est(), k=String(o.de).split(':')[1]; j.est=j.est||{}; if(k&&(j.est[k]||0)<o.est){ j.est[k]=o.est; Store.save(); } }catch(e){} const nvD=Jg.nivel(), A=o.antes, mesmo=A.n===nvD.n; Jg.som('fim');
     Jg.tela('<div class="jg-fim"><div class="jg-est" role="img" aria-label="'+o.est+' de 3 estrelas">'+[1,2,3].map(n=>'<span class="'+(n<=o.est?'on':'')+'" style="--d:'+(n*240)+'ms">'+Jg.svg('star')+'</span>').join('')+'</div>'+
@@ -3121,9 +3153,9 @@ const Jg = {
       rever:g.err.map(it=>{ const bi=bins.findIndex(b=>b.id===it.b); return '<li style="--c:'+Jg.COR[bi%4]+'"><b>'+UI.esc(it.t)+'</b><span>'+UI.esc(bins[bi].t)+'</span></li>'; }).join('')}); }
 };
 /* ===== ORDEM CERTA: toque em dois itens para trocá-los; o que está no lugar fica travado ===== */
-Jg.NOME={mem:'Memória',tri:'Triagem',ord:'Ordem certa',ter:'Termo certo',qua:'Quebra-cabeça',for:'Forca do edital'};
-Jg.lista=function(t){ return t==='ord'?Jg.ordSets():t==='ter'?Jg.terSets():t==='qua'?Jg.quaSets():t==='for'?Jg.forSets():Jg.SETS[t]; };
-Jg.INI=function(t,s){ return ({mem:Jg.memIni,tri:Jg.triIni,ord:Jg.ordIni,ter:Jg.terIni,qua:Jg.quaIni,for:Jg.forIni})[t](s); };
+Jg.NOME={mem:'Memória',tri:'Triagem',ord:'Ordem certa',ter:'Termo certo',qua:'Quebra-cabeça',for:'Forca do edital',cac:'Caça-palavras',duelo:'Duelo'};
+Jg.lista=function(t){ return t==='duelo'?Jg.dueSets():t==='cac'?Jg.cacSets():t==='ord'?Jg.ordSets():t==='ter'?Jg.terSets():t==='qua'?Jg.quaSets():t==='for'?Jg.forSets():Jg.SETS[t]; };
+Jg.INI=function(t,s){ return ({mem:Jg.memIni,tri:Jg.triIni,ord:Jg.ordIni,ter:Jg.terIni,qua:Jg.quaIni,for:Jg.forIni,cac:Jg.cacIni,duelo:Jg.dueIni})[t](s); };
 Jg.ORD=[
   {id:'o-etapas',nome:'As seis etapas do estudo',desc:'A sequência do método do guia, da fonte à revisão.',nota:'Fonte: guia, seção 2 (as seis etapas).',a:'',itens:()=>Data.etapas.map(e=>({t:e[0],d:e[1]}))},
   {id:'o-niveis',nome:'Níveis de domínio',desc:'Do mais simples ao mais exigente.',nota:'Fonte: guia, seção 9 (quatro níveis de domínio).',a:'',itens:()=>Data.niveis.map(e=>({t:e[0],d:e[1]}))},
@@ -3165,24 +3197,25 @@ Jg.TERA={'m-abord':'esp-abordagens','m-obra':'','m-norma':'pol-marcos'};
 Jg.terSets=function(){ const L=Jg.SETS.mem.map(s=>({id:'q-'+s.id,nome:s.nome,desc:'Dois termos parecidos para cada definição. Base: '+s.nome.toLowerCase()+'.',nota:s.nota,a:Jg.TERA[s.id]||'',itens:()=>s.pares.map((p,k)=>({q:p[1],c:p[0],k:k,pool:s.pares.map(x=>x[0])}))}));
   try{ const F=Fc.todos().filter(c=>c.f&&c.v&&c.f.length<=140&&c.v.length<=70);
     if(F.length>=4) L.push({id:'q-fc',nome:'Meus flashcards',desc:'A frente do cartão, com o verso certo e um parecido. Os erros voltam para Revisar.',nota:'',a:'',fc:true,itens:()=>F.map((c,k)=>({q:c.f,c:c.v,k:k,fid:c.id,pool:F.filter(x=>x.id!==c.id).sort((a,b)=>(b.a===c.a)-(a.a===c.a)).map(x=>x.v)}))}); }catch(e){}
+  try{ Jg.terBancoSets().forEach(x=>L.push(x)); }catch(e){}
   return L; };
 Jg.tileTer=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><rect x="70" y="14" width="180" height="40" rx="14" fill="#fff" opacity=".95"/><rect x="88" y="30" width="110" height="8" rx="4" fill="#140D3F" opacity=".7"/><g transform="rotate(-4 100 100)"><rect x="34" y="78" width="120" height="44" rx="14" fill="#D4F25A"/><path d="M52 100l8 8 14-16" fill="none" stroke="#140D3F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(4 220 100)"><rect x="166" y="78" width="120" height="44" rx="14" fill="#8C7BFF"/><rect x="184" y="96" width="70" height="8" rx="4" fill="#fff" opacity=".8"/></g></svg>';
-  return '<section class="jt jt-ter"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Termo certo</h3><p>Uma definição aparece e você escolhe entre dois termos parecidos, com tempo curto. Seus flashcards curtos entram aqui.</p><ul>'+
-    Jg.terSets().map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul></div></section>'; };
+  return '<section class="jt jt-ter"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Termo certo</h3><p>Uma definição aparece e você escolhe entre dois termos parecidos, com tempo curto. Seus flashcards curtos entram aqui, e há questões de provas anteriores por assunto.</p><ul>'+
+    Jg.terSets().filter(s=>!s.banco).map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'+Jg.terBanco()+'</div></section>'; };
 Jg.terIni=function(s){ const fila=Jg.shuffle(s.itens().slice()).slice(0,10); Jg.g={tipo:'ter',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),rest:0,lock:false}; Jg.terPerg(); };
 Jg.terPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; if(g.i>=g.fila.length) return Jg.terFim(); const it=g.fila[g.i], cand=it.pool.filter(x=>x!==it.c);
   if(!cand.length){ g.i++; return Jg.terPerg(); }
-  const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.rest=9000;
+  const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.tot=g.rest=(g.s.banco?Math.min(60,Math.max(9,8+Math.ceil((it.q.length+it.c.length+d.length)/20))):9)*1000;
   Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">Pergunta '+(g.i+1)+' de '+g.fila.length+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div><div class="jg-tb" aria-hidden="true"><i id="jg-tb"></i></div>'+
-    '<div class="jg-q"><small>Escolha a opção certa</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Você tem 9 segundos.</p>'+
+    '<div class="jg-q"><small>Escolha a opção certa</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Você tem '+Math.round(g.rest/1000)+' segundos.</p>'+
     '<ul class="jg-ord">'+op.map((t,k)=>'<li><button type="button" class="jg-oi" id="jg-op'+k+'" data-jg="t:'+k+'"><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>');
-  clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const q=Jg.g; if(!q||q.tipo!=='ter'||q.lock) return; q.rest-=100; const b=document.getElementById('jg-tb'); if(b) b.style.width=Math.max(0,q.rest/90)+'%'; if(q.rest<=0) Jg.terResp(-1); },100); };
+  clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const q=Jg.g; if(!q||q.tipo!=='ter'||q.lock) return; q.rest-=100; const b=document.getElementById('jg-tb'); if(b) b.style.width=Math.max(0,q.rest/(q.tot/100))+'%'; if(q.rest<=0) Jg.terResp(-1); },100); };
 Jg.terResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='ter'||g.lock) return; g.lock=true; clearInterval(Jg._iv); const c=g.cur, ok=k===c.ok, m=document.getElementById('jg-m');
   [0,1].forEach(j=>{ const e=document.getElementById('jg-op'+j); if(!e) return; e.disabled=true; if(j===c.ok) e.classList.add('ok'); else if(j===k) e.classList.add('no'); });
   if(ok){ g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo.</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-op'+k),10); document.getElementById('jg-a').textContent=D.plural(g.ac,'acerto','acertos'); }
   else{ g.err.push(c.it); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Não é essa. ')+'O certo é: '+c.it.c; Jg.som('no');
     if(g.s.fc){ const cd=(Store.data.flashcards||{})[c.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
-  clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.terPerg(); },ok?900:1800); };
+  clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.i++; Jg.terPerg(); },ok?900:(g.s.banco?Math.min(6000,2500+c.it.c.length*30):1800)); };
 Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval(Jg._iv); const n=g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultT={s:g.s,err:g.err}; Jg.g=null;
   const nota=g.s.fc?(g.err.length?'Os cartões que você errou voltaram para a fila de Revisar.':'Você acertou todos: a fila de Revisar não mudou.'):g.s.nota;
   Jg.fimTela({titulo:est===3?'Termo na ponta da língua':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'ter:'+g.s.id,nota:nota,reverT:g.err.length?'Para rever':'',
@@ -3191,16 +3224,31 @@ Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval
     extra:(!g.s.fc&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-cartao" data-jg="cartao">Criar flashcards com o que errei</button>':''}); };
 Jg.terCartoes=function(){ const u=Jg.ultT, b=document.getElementById('jg-cartao'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
   u.err.forEach(x=>Fc.cria('jg_'+u.s.id+'_'+x.k,x.q,x.c,u.s.a||'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
+/* temas prontos do banco de questões: cada assunto vira um tema do Termo certo (a pergunta e duas opções: a certa e uma errada da própria questão) */
+Jg.terBancoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array.isArray(B.questoes)||!Data.eixos) return out; const por={},
+    dep=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|colchetes)\b/i,
+    ref=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
+  B.questoes.forEach(x=>{ if(!x||x.tb||!x.a||!Array.isArray(x.alt)||x.alt.length<3||typeof x.e!=='string'||x.e.length>700||dep.test(x.e)) return;
+    const gi='ABCDE'.indexOf(x.g), c=x.alt[gi]; if(gi<0||typeof c!=='string'||!c||c.length>200||ref.test(c)) return;
+    const pool=x.alt.filter((a,i)=>i!==gi&&typeof a==='string'&&a&&a.length<=200&&a!==c&&!ref.test(a)); if(!pool.length) return;
+    (por[x.a]=por[x.a]||[]).push({q:x.e,c:c,k:x.id,pool:pool}); });
+  ['esp','pol','por'].forEach(e=>{ if(!Data.eixos[e]) return; Data.eixos[e].assuntos.forEach(a=>{ const it=por[a[0]]; if(it&&it.length>=4)
+    out.push({id:'q-b-'+a[0],nome:a[1],desc:D.plural(it.length,'questão','questões')+' de provas anteriores. Escolha entre a resposta certa e uma errada.',nota:'Vem do banco de questões da plataforma. O gabarito é o do banco: em caso de dúvida, confira na prova original.',a:a[0],banco:true,eixo:e,itens:()=>it,n:it.length}); }); });
+  return out; };
+Jg.terBanco=function(){ const L=Jg.terSets().filter(s=>s.banco); if(!L.length) return ''; const g={}; L.forEach(s=>{ (g[s.eixo]=g[s.eixo]||[]).push(s); });
+  return '<details class="jd-bq"><summary>Questões do banco, por assunto ('+L.length+' temas)</summary>'+Object.keys(g).map(k=>'<h4>'+UI.esc(Data.eixos[k].curto)+'</h4><ul>'+g[k].map(s=>'<li><button type="button" class="jp" data-jg="abrir:ter:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('ter',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>').join('')+'</details>'; };
 /* ===== TRILHA: fases em sequência; concluir uma (qualquer nota) libera a próxima ===== */
 Jg.IC.lock='<rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>';
 Jg.fases=function(){ const ids=[['ord','o-etapas'],['ord','o-niveis'],['mem','m-abord'],['ter','q-m-abord'],['for','f-m-abord'],['tri','t-eixo'],['mem','m-obra'],['ter','q-m-obra'],['for','f-m-obra'],['tri','t-obra'],['mem','m-norma'],['ter','q-m-norma'],['for','f-m-norma'],['tri','t-norma'],['ord','o-marcos']], usado={}, out=[];
   ids.forEach(x=>{ const s=Jg.achar(x[0],x[1]); if(s){ usado[x[1]]=1; out.push({t:x[0],s:s}); } });
   ['mem','tri'].forEach(t=>Jg.SETS[t].forEach(s=>{ if(!usado[s.id]&&/^[mt]-(abord|obra|norma|eixo)$/.test(s.id)) out.push({t:t,s:s}); }));
+  const dk=Jg.achar('cac','c-m-abord'); if(dk) out.push({t:'cac',s:dk});
+  const dt=Jg.achar('tri','t-eixo'); if(dt) out.push({t:'duelo',s:Jg.dueSet('tri',dt,true)});
   return out; };
-Jg.bonus=function(){ return Jg.ordSets().filter(s=>s.user).map(s=>({t:'ord',s:s})).concat(Jg.terSets().filter(s=>s.fc).map(s=>({t:'ter',s:s}))).concat(Jg.quaSets().map(s=>({t:'qua',s:s}))).concat(Jg.forSets().filter(s=>s.fc).map(s=>({t:'for',s:s}))); };
+Jg.bonus=function(){ return Jg.ordSets().filter(s=>s.user).map(s=>({t:'ord',s:s})).concat(Jg.terSets().filter(s=>s.fc).map(s=>({t:'ter',s:s}))).concat(Jg.quaSets().map(s=>({t:'qua',s:s}))).concat(Jg.forSets().filter(s=>s.fc).map(s=>({t:'for',s:s}))).concat(Jg.cacSets().filter(s=>s.fc).map(s=>({t:'cac',s:s}))).concat(Jg.dueSets().filter(s=>s.user&&!s.fixo).map(s=>({t:'duelo',s:s}))); };
 Jg.trilhaTela=function(){ const E=Jg.est().est||{}, F=Jg.fases(), B=Jg.bonus(), feitas=F.filter(f=>E[f.s.id]).length, prox=F.findIndex(f=>!E[f.s.id]);
   const li=(f,n,st)=>{ const e=E[f.s.id]||0, on=st!=='lock';
-    return '<li class="jtf '+st+'"><span class="jtf-n" aria-hidden="true">'+(st==='done'?Jg.svg('check'):st==='lock'?Jg.svg('lock'):n)+'</span><button type="button" class="jp" '+(on?'data-jg="abrir:'+f.t+':'+f.s.id+'"':'disabled')+'><span class="jp-t"><b>'+UI.esc(f.s.nome)+'</b><small>'+Jg.NOME[f.t]+(st==='lock'?' · conclua a fase anterior':'')+'</small><em class="jtf-s" role="img" aria-label="'+e+' de 3 estrelas">'+[1,2,3].map(k=>'<span style="color:'+(k<=e?'#F5B800':'#CFC9EE')+'">'+Jg.svg('star')+'</span>').join('')+'</em></span>'+(on?'<span class="jp-go">'+Jg.svg('play')+'</span>':'')+'</button></li>'; };
+    return '<li class="jtf '+st+'"><span class="jtf-n" aria-hidden="true">'+(st==='done'?Jg.svg('check'):st==='lock'?Jg.svg('lock'):n)+'</span><button type="button" class="jp" '+(on?'data-jg="abrir:'+f.t+':'+f.s.id+'"':'disabled')+'><span class="jp-t"><b>'+UI.esc(f.s.nome)+'</b><small>'+(f.t==='duelo'?'Duelo · '+Jg.NOME[f.s.t]:Jg.NOME[f.t])+(st==='lock'?' · conclua a fase anterior':'')+'</small><em class="jtf-s" role="img" aria-label="'+e+' de 3 estrelas">'+[1,2,3].map(k=>'<span style="color:'+(k<=e?'#F5B800':'#CFC9EE')+'">'+Jg.svg('star')+'</span>').join('')+'</em></span>'+(on?'<span class="jp-go">'+Jg.svg('play')+'</span>':'')+'</button></li>'; };
   const pct=F.length?Math.round(feitas*100/F.length):0;
   return {body:Jg.hero()+'<section class="jtr-h"><h3>Trilha do edital</h3><p>'+(feitas>=F.length&&F.length?'Trilha completa. Jogue de novo para buscar mais estrelas.':D.plural(feitas,'fase concluída','fases concluídas')+' de '+F.length+'. Concluir uma fase, com qualquer nota, libera a próxima.')+'</p><div class="jtr-bar" role="img" aria-label="'+pct+'% da trilha"><i style="width:'+pct+'%"></i></div></section>'+
     '<ol class="jtr">'+F.map((f,i)=>li(f,i+1,E[f.s.id]?'done':i===prox?'next':'lock')).join('')+'</ol>'+
@@ -3270,15 +3318,167 @@ Jg.forFim=function(){ const g=Jg.g; if(!g||g.tipo!=='for') return; const n=g.fil
     extra:(!g.s.fc&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-ff" data-jg="ff">Criar flashcards com o que errei</button>':''}); };
 Jg.forCartoes=function(){ const u=Jg.ultF, b=document.getElementById('jg-ff'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
   u.err.forEach(x=>Fc.cria('jf_'+u.s.id+'_'+x.k,x.h,x.t,u.s.a||'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
+/* ===== CAÇA-PALAVRAS TEMÁTICO: ache no quadro os termos de um assunto, guiada pelas dicas ===== */
+Jg.CACD=[[0,1],[1,0],[1,1],[-1,1]];
+Jg.cacNorm=function(t){ return Jg.forNorm(t).replace(/[^A-Z0-9]/g,''); };
+Jg.cacOk=function(t){ const n=Jg.cacNorm(t).length; return n>=4&&n<=12&&String(t).length<=28; };
+Jg.cacSets=function(){ const L=Jg.SETS.mem.map(s=>{ const it=[]; s.pares.forEach((p,i)=>[[p[0],p[1]],[p[1],p[0]]].forEach((x,d)=>{ if(Jg.cacOk(x[0])&&x[1].length<=160&&x[0]!==x[1]) it.push({t:x[0],h:x[1],k:i*2+d,par:i}); }));
+    return {id:'c-'+s.id,nome:s.nome,desc:'Ache no quadro os termos pelas dicas. Base: '+s.nome.toLowerCase()+'.',nota:s.nota,a:Jg.TERA[s.id]||'',itens:()=>it,n:it.length}; }).filter(s=>s.n>=5);
+  try{ const F=Fc.todos().filter(c=>c.f&&c.v&&c.f.length<=160&&Jg.cacOk(c.v)); if(F.length>=5) L.push({id:'c-fc',nome:'Meus flashcards',desc:'O verso do cartão é o termo escondido; a frente é a dica. Os cartões que pedirem dica voltam para Revisar.',nota:'',a:'',fc:true,n:F.length,itens:()=>F.map((c,k)=>({t:c.v,h:c.f,k:k,par:k,fid:c.id}))}); }catch(e){}
+  return L; };
+/* monta o quadro: até 6 termos, 4 direções (sem palavras de trás para frente), cruzando letras iguais */
+Jg.cacGera=function(pool){ let melhor=null;
+  for(let t=0;t<40;t++){ const esc=[], usados=[];
+    Jg.shuffle(pool.slice()).forEach(it=>{ const w=Jg.cacNorm(it.t), h=Jg.cacNorm(it.h); if(esc.length>=6||esc.some(e=>e.it.par===it.par||Jg.cacNorm(e.it.h)===w||e.w===h)||usados.some(u=>u.indexOf(w)>=0||w.indexOf(u)>=0)) return; usados.push(w); esc.push({it:it,w:w}); });
+    if(esc.length<4) return null;
+    const n=Math.min(12,Math.max(9,esc.reduce((m,x)=>Math.max(m,x.w.length),0))), G=Array.from({length:n},()=>Array(n).fill('')), ws=[];
+    esc.slice().sort((a,b)=>b.w.length-a.w.length).forEach(x=>{ const L=x.w.length;
+      for(let k=0;k<150;k++){ const d=Jg.CACD[Math.floor(Math.random()*4)], dr=d[0], dc=d[1];
+        const r0=dr===0?Math.floor(Math.random()*n):dr===1?Math.floor(Math.random()*(n-L+1)):L-1+Math.floor(Math.random()*(n-L+1)), c0=Math.floor(Math.random()*(n-L+1)), cells=[]; let ok=true;
+        for(let i=0;i<L&&ok;i++){ const r=r0+dr*i, c=c0+dc*i, v=G[r][c]; if(v&&v!==x.w[i]) ok=false; else cells.push(r*n+c); }
+        if(ok){ cells.forEach((q,i)=>{ G[Math.floor(q/n)][q%n]=x.w[i]; }); ws.push({it:x.it,w:x.w,sol:cells,ok:false,dica:false}); return; } } });
+    if(!melhor||ws.length>melhor.ws.length) melhor={n:n,G:G,ws:ws};
+    if(ws.length===esc.length) break; }
+  if(!melhor||melhor.ws.length<4) return null;
+  const dig=melhor.ws.some(x=>/\d/.test(x.w)), AB='AAAAEEEEIIIOOOUUSSRRTTNNLLCCDDMMPPVBGFHQJXZ'+(dig?'0123456789':'');
+  melhor.G=melhor.G.map(l=>l.map(v=>v||AB[Math.floor(Math.random()*AB.length)])); Jg.shuffle(melhor.ws); return melhor; };
+Jg.tileCac=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><g font-family="Inter,sans-serif" font-weight="800" font-size="20" fill="#fff" opacity=".9" text-anchor="middle">'+
+    [0,1,2,3,4,5].map(c=>[0,1,2,3].map(r=>'<text x="'+(70+c*36)+'" y="'+(40+r*30)+'">'+'ASRTEOMNLPCDBIUG'[(c*5+r*3)%16]+'</text>').join('')).join('')+'</g><rect x="52" y="52" width="216" height="26" rx="13" fill="#D4F25A" opacity=".55" transform="rotate(0)"/></svg>', L=Jg.cacSets();
+  return '<section class="jt jt-cac"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Caça-palavras temático</h3><p>Leia a dica e ache o termo no quadro, na horizontal, na vertical ou na diagonal: toque na primeira letra e depois na última. Seus flashcards curtos também entram.</p><ul>'+
+    L.map(s=>'<li><button type="button" class="jp" data-jg="abrir:cac:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('cac',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul></div></section>'; };
+Jg.cacIni=function(s){ const R=Jg.cacGera(s.itens());
+  if(!R){ Jg.tela('<p class="jg-dica no">Há poucos termos neste assunto para montar o quadro.</p><div class="jg-bt"><button type="button" class="jg-btn g" data-foco data-jg="x">Voltar aos jogos</button></div>'); return; }
+  Jg.g={tipo:'cac',s:s,n:R.n,G:R.G,ws:R.ws,sel:-1,erros:0,ach:0,cor:{},mal:null,trava:false,t0:Date.now(),antes:Jg.nivel()};
+  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-t">0 erros</span><span class="jg-chip" id="jg-a"></span><span class="jg-chip" id="jg-tm">0:00</span></div>'+
+    '<p class="jg-dica" id="jg-m" role="status" aria-live="polite">Toque na primeira letra do termo e depois na última. Termos de mais de uma palavra aparecem sem espaços.</p>'+
+    '<div class="jg-cp" id="jg-cp" style="--n:'+R.n+'" role="group" aria-label="Quadro de letras"></div>'+
+    '<div class="jg-bt"><button type="button" class="jg-btn g" data-jg="kd">Dica: marcar uma inicial (conta como um erro)</button></div>'+
+    '<h3 class="jg-st">Termos para achar</h3><ul class="jg-rv" id="jg-cl"></ul>');
+  clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const g=Jg.g, e=document.getElementById('jg-tm'); if(!g||g.tipo!=='cac'||!e) return; const q=Math.floor((Date.now()-g.t0)/1000); e.textContent=Jg.dueTempo(q); },1000);
+  Jg.cacPinta(); };
+Jg.cacPinta=function(){ const g=Jg.g, e=document.getElementById('jg-cp'), l=document.getElementById('jg-cl'); if(!g||g.tipo!=='cac'||!e||!l) return; const n=g.n, dc={};
+  g.ws.forEach(w=>{ if(w.dica&&!w.ok) dc[w.sol[0]]=1; });
+  e.innerHTML=g.G.map((lin,r)=>lin.map((ch,c)=>{ const i=r*n+c, ok=g.cor[i]!==undefined, mal=g.mal&&g.mal.indexOf(i)>=0;
+    return '<button type="button" class="jg-ce'+(ok?' ok':'')+(g.sel===i?' sel':'')+(mal?' no':'')+(dc[i]?' dc':'')+'" data-jg="kc:'+i+'"'+(ok?' style="--c:'+g.cor[i]+'"':'')+' aria-label="Linha '+(r+1)+', coluna '+(c+1)+', '+ch+(ok?', parte de um termo achado':g.sel===i?', início selecionado':dc[i]?', inicial de um termo, dica':'')+'">'+ch+'</button>'; }).join('')).join('');
+  l.innerHTML=g.ws.map((w,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(w.ok?w.it.t:w.it.h)+'</b><span>'+(w.ok?UI.esc(w.it.h):w.w.length+(/\d/.test(w.w)?' caracteres':' letras'))+(w.ok?'':(w.dica?' · inicial marcada':''))+'</span></li>').join('');
+  document.getElementById('jg-t').textContent=D.plural(g.erros,'erro','erros'); document.getElementById('jg-a').textContent=g.ach+' de '+g.ws.length+' achados'; };
+Jg.cacCel=function(i){ const g=Jg.g; if(!g||g.tipo!=='cac'||g.trava||i<0||i>=g.n*g.n) return; const n=g.n;
+  if(g.sel<0){ g.sel=i; Jg.som('tick'); return Jg.cacPinta(); }
+  if(g.sel===i){ g.sel=-1; return Jg.cacPinta(); }
+  const r0=Math.floor(g.sel/n), c0=g.sel%n, dr=Math.floor(i/n)-r0, dc=i%n-c0;
+  if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))){ g.sel=i; Jg.som('tick'); return Jg.cacPinta(); }
+  const L=Math.max(Math.abs(dr),Math.abs(dc))+1, sr=Math.sign(dr), sc=Math.sign(dc), cel=[]; let t='';
+  for(let k=0;k<L;k++){ const q=(r0+sr*k)*n+(c0+sc*k); cel.push(q); t+=g.G[Math.floor(q/n)][q%n]; }
+  const rv=t.split('').reverse().join(''), w=g.ws.find(x=>!x.ok&&(x.w===t||x.w===rv)), m=document.getElementById('jg-m'); g.sel=-1;
+  if(w){ w.ok=true; g.ach++; const cor=Jg.COR[g.ws.indexOf(w)%4]; cel.forEach(q=>{ g.cor[q]=cor; }); Jg.cacPinta();
+    m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span><b>'+UI.esc(w.it.t)+'</b> = '+UI.esc(w.it.h)+'</span>'; Jg.som('ok'); Jg.burst(document.querySelector('.jg-ce[data-jg="kc:'+i+'"]'),10);
+    if(g.ach===g.ws.length) Jg._to=setTimeout(Jg.cacFim,1100); return; }
+  g.erros++; g.mal=cel; g.trava=true; Jg.cacPinta(); m.className='jg-dica no'; m.textContent='Essas letras não formam nenhum dos termos. Tente de novo.'; Jg.som('no');
+  clearTimeout(Jg._to); Jg._to=setTimeout(()=>{ if(Jg.g!==g) return; g.mal=null; g.trava=false; Jg.cacPinta(); },800); };
+Jg.cacDica=function(){ const g=Jg.g; if(!g||g.tipo!=='cac'||g.trava) return; const R=g.ws.filter(x=>!x.ok), w=Jg.shuffle(R.filter(x=>!x.dica))[0]||R[0]; if(!w) return; const m=document.getElementById('jg-m');
+  if(!w.dica){ w.dica=true; g.erros++; if(g.s.fc){ const cd=(Store.data.flashcards||{})[w.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
+  g.sel=-1; Jg.cacPinta(); m.className='jg-dica'; m.textContent='A primeira letra do termo desta dica está marcada em amarelo: '+w.it.h; Jg.som('tick'); };
+Jg.cacFim=function(){ const g=Jg.g; if(!g||g.tipo!=='cac') return; clearInterval(Jg._iv); const n=g.ws.length, er=g.erros, xp=10+n*5+Math.max(0,15-3*er), est=er===0?3:er<=3?2:1, rec=Jg.grava(g.s.id,er,true,xp), seg=Math.round((Date.now()-g.t0)/1000), err=g.ws.filter(x=>x.dica).map(x=>x.it);
+  Jg.ultC={s:g.s,err:err}; Jg.g=null; const nota=g.s.fc?(err.length?'Os cartões em que você pediu dica voltaram para a fila de Revisar.':'Você não precisou de dicas: a fila de Revisar não mudou.'):g.s.nota;
+  Jg.fimTela({titulo:est===3?'Olhar afiado':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'cac:'+g.s.id,nota:nota,reverT:'Os termos do quadro',stats:[['erros',er],['termos',n],['tempo',Jg.dueTempo(seg)]],
+    rever:g.ws.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.it.t)+'</b><span>'+UI.esc(x.it.h)+'</span></li>').join(''),
+    extra:(!g.s.fc&&err.length)?'<button type="button" class="jg-btn g" id="jg-cc" data-jg="cc">Criar flashcards com o que errei</button>':''}); };
+Jg.cacCartoes=function(){ const u=Jg.ultC, b=document.getElementById('jg-cc'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
+  u.err.forEach(x=>Fc.cria('jc_'+u.s.id+'_'+x.k,x.h,x.t,u.s.a||'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
+/* ===== DUELO CONTRA SI MESMA: enfrenta o recorde de qualquer jogo, com o fantasma do ritmo da última partida ===== */
+Jg.DUE_TIPOS=['mem','tri','ord','ter','qua','for','cac'];
+Jg.DUE_MENOR={mem:1,ord:1,qua:1,cac:1};
+Jg.dueVt=function(men,v){ return men?D.plural(v,'erro','erros'):D.plural(v,'acerto','acertos'); };
+Jg.dueTempo=function(s){ s=Math.round(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+Jg.dueSet=function(t,b,fixo){ return {id:'du-'+t+'-'+b.id,nome:b.nome,desc:'Enfrente o seu recorde em '+Jg.NOME[t]+'.',nota:b.nota||'',t:t,base:b,user:!!(b.user||b.fc||b.qid),fixo:!!fixo}; };
+Jg.dueSets=function(){ const j=Jg.est(), rit=j.rit||{}, L=[];
+  Jg.DUE_TIPOS.forEach(t=>{ (Jg.lista(t)||[]).forEach(b=>{ const fx=t==='tri'&&b.id==='t-eixo'; if(j.rec[b.id]||fx) L.push(Jg.dueSet(t,b,fx)); }); });
+  return L.sort((a,b)=>((rit[b.base.id]||{}).em||0)-((rit[a.base.id]||{}).em||0)); };
+Jg.dueTxt=function(id){ const j=Jg.est(), r=j.rec[id.slice(7)], p=((j.duelo||{}).por||{})[id], U={ven:'vitória',emp:'empate',der:'derrota',ini:'primeiro recorde'};
+  return (r?'Recorde a vencer: '+Jg.dueVt(r.menor,r.v):'Sem recorde: esta partida será o primeiro')+(p&&U[p.u]?' · último duelo: '+U[p.u]:''); };
+Jg.dueComRec=function(){ const r=Jg.est().rec; return Jg.dueSets().filter(s=>r[s.base.id]); };
+Jg.dueSorteio=function(){ const L=Jg.dueComRec(); if(L.length) Jg.act('abrir:duelo:'+L[Math.floor(Math.random()*L.length)].id); };
+Jg.dueIni=function(s){ const j=Jg.est(), r=j.rec[s.base.id], f=(j.rit||{})[s.base.id];
+  Jg.duelo={id:s.id,t:s.t,bid:s.base.id,alvo:r?{v:r.v,menor:!!r.menor}:null,fan:(f&&Array.isArray(f.p)&&f.p.length>1)?{t:f.t,v:f.v,p:f.p}:null};
+  Jg.INI(s.t,s.base); };
+/* estado comum dos jogos: progresso (0 a 1) e pontuação na mesma unidade do recorde */
+Jg.dueEstado=function(){ const g=Jg.g; if(!g) return null; let p=0, v=0;
+  if(g.tipo==='mem'){ p=g.feitas/g.pares.length; v=Math.max(0,g.tent-g.feitas); }
+  else if(g.tipo==='tri'){ p=g.i/g.fila.length; v=g.ac; }
+  else if(g.tipo==='ord'){ const k=g.o.filter(x=>x.ok).length; p=k/g.o.length; v=Math.max(0,g.tent-(k===g.o.length?1:0)); }
+  else if(g.tipo==='ter'){ p=g.i/g.fila.length; v=g.ac; }
+  else if(g.tipo==='qua'){ p=g.slots.filter(x=>x.ok).length/g.slots.length; v=g.erros; }
+  else if(g.tipo==='for'){ p=(g.i+(g.w&&g.w.fim?1:0))/g.fila.length; v=g.ac; }
+  else if(g.tipo==='cac'){ p=g.ach/g.ws.length; v=g.erros; }
+  else return null;
+  return {p:Math.min(1,Math.max(0,p)),v:v}; };
+Jg.fanEm=function(f,s){ const P=f.p; if(s>=f.t) return {p:100,v:f.v}; let a=P[0], b=P[P.length-1];
+  for(let i=0;i<P.length;i++){ if(P[i][0]<=s) a=P[i]; else{ b=P[i]; break; } }
+  const d=b[0]-a[0], k=d>0?Math.min(1,(s-a[0])/d):0; return {p:a[1]+(b[1]-a[1])*k,v:a[2]}; };
+/* gravação do ritmo: toda partida grava, para virar o fantasma da próxima */
+Jg.recIni=function(t,s){ clearInterval(Jg._ivR); Jg.recG={bid:s.id,t:t,t0:Date.now(),pts:[[0,0,0]],k:1,n:0}; Jg.duePainel(); Jg._ivR=setInterval(Jg.recTick,500); };
+Jg.recTick=function(){ const R=Jg.recG, g=Jg.g; if(!R||!g||g.tipo!==R.t) return; const e=Jg.dueEstado(); if(!e) return; const sg=(Date.now()-R.t0)/1000; R.n++;
+  if(R.n%(2*R.k)===0){ R.pts.push([Math.round(sg),Math.round(e.p*100),e.v]); if(R.pts.length>240){ R.pts=R.pts.filter((x,i)=>i%2===0); R.k*=2; } }
+  Jg.dueDesenha(sg,e); };
+Jg.duePainel=function(){ const d=Jg.duelo, o=document.getElementById('jogo'); if(!d||!o||document.getElementById('jd')) return; const A=d.alvo, F=d.fan, men=!!Jg.DUE_MENOR[d.t];
+  const meta=(A?'Recorde a vencer: '+Jg.dueVt(A.menor,A.v)+'.':'Sem recorde ainda: esta partida será o primeiro.')+(F?' Fantasma: '+Jg.dueTempo(F.t)+'.':' Sem fantasma ainda: esta partida grava o ritmo para o próximo duelo.');
+  const h=document.createElement('div'); h.id='jd'; h.className='jd';
+  h.innerHTML='<p class="jd-meta">'+UI.esc(meta)+'</p><div class="jd-r"><span class="jd-l">Você</span><div class="jd-bar" aria-hidden="true"><i id="jd-v"></i></div><b id="jd-vv" aria-hidden="true">'+Jg.dueVt(men,0)+'</b></div>'+
+    (F?'<div class="jd-r g"><span class="jd-l">Fantasma</span><div class="jd-bar" aria-hidden="true"><i id="jd-g"></i></div><b id="jd-gv" aria-hidden="true">'+Jg.dueVt(men,0)+'</b></div>':'')+'<p class="jd-st" id="jd-st" role="status" aria-live="polite"></p>';
+  const hd=o.querySelector('.jg-h'); if(hd) hd.insertAdjacentElement('afterend',h); };
+Jg.dueDesenha=function(sg,e){ const d=Jg.duelo, bv=document.getElementById('jd-v'); if(!d||!bv) return; const men=!!Jg.DUE_MENOR[d.t];
+  bv.style.width=(e.p*100).toFixed(1)+'%'; document.getElementById('jd-vv').textContent=Jg.dueVt(men,e.v); if(!d.fan) return;
+  const f=Jg.fanEm(d.fan,sg), bg=document.getElementById('jd-g'); if(!bg) return; bg.style.width=f.p.toFixed(1)+'%'; document.getElementById('jd-gv').textContent=Jg.dueVt(men,f.v);
+  const dp=e.p*100-f.p, k=dp>3?'a':dp<-3?'b':'e', st=document.getElementById('jd-st'); if(st&&st.dataset.k!==k){ st.dataset.k=k; st.textContent=k==='a'?'Você está à frente do fantasma.':k==='b'?'O fantasma está à frente.':'Vocês estão emparelhados.'; } };
+(function(){
+  const I0=Jg.INI; Jg.INI=function(t,s){ if(t==='duelo') return I0(t,s); const r=I0(t,s); Jg.recIni(t,s); return r; };
+  const F0=Jg.fecha; Jg.fecha=function(sil){ clearInterval(Jg._ivR); Jg.recG=null; Jg.duelo=null; return F0.call(Jg,sil); };
+  const G0=Jg.grava; Jg.grava=function(id,valor,menor,xp){ Jg._ult={id:id,valor:valor,menor:!!menor}; return G0.apply(Jg,arguments); };
+  const T0=Jg.fimTela; Jg.fimTela=function(o){ let r=null; try{ r=Jg.dueFecha(o); }catch(e){ r=null; } T0.call(Jg,o); try{ Jg.dueMostra(r); }catch(e){} };
+})();
+/* fim da partida: grava o ritmo (novo fantasma) e, se for duelo, decide o resultado */
+Jg.dueFecha=function(o){ clearInterval(Jg._ivR); const R=Jg.recG, U=Jg._ult, k=String(o.de).split(':')[1], d=Jg.duelo; Jg.recG=null; Jg._ult=null;
+  if(!R||!U||R.bid!==k||U.id!==k) return null;
+  const j=Jg.est(), T=Math.round((Date.now()-R.t0)/1000), pts=(R.pts[R.pts.length-1][0]>=T?R.pts.slice(0,-1):R.pts).concat([[T,100,U.valor]]), duelo=!!(d&&d.bid===k), fan=duelo?d.fan:null, alvo=duelo?d.alvo:null; let r=null;
+  if(duelo){ const men=!!U.menor; let u, est, bonus, df=0, rap=null;
+    if(!alvo){ u='ini'; est=2; bonus=5; }
+    else{ df=men?alvo.v-U.valor:U.valor-alvo.v; rap=fan?T<fan.t:null;
+      if(df>0||(df===0&&rap)){ u='ven'; est=3; bonus=15; } else if(df===0){ u='emp'; est=2; bonus=5; } else{ u='der'; est=1; bonus=0; } }
+    const du=j.duelo=(j.duelo&&typeof j.duelo==='object'&&!Array.isArray(j.duelo))?j.duelo:{}; du.v=du.v||0; du.e=du.e||0; du.d=du.d||0; du.seq=du.seq||0; du.ms=du.ms||0; du.por=du.por||{};
+    const pi=du.por[d.id]=du.por[d.id]||{n:0,v:0}; pi.n++; pi.u=u;
+    if(u==='ven'){ du.v++; pi.v++; du.seq++; du.ms=Math.max(du.ms,du.seq); } else if(u==='emp'){ du.e++; du.seq=0; } else if(u==='der'){ du.d++; du.seq=0; }
+    j.est=j.est||{}; if((j.est[d.id]||0)<est) j.est[d.id]=est;
+    j.xp+=bonus; o.xp+=bonus;
+    r={u:u,df:df,rap:rap,alvo:alvo,fan:fan,men:men,valor:U.valor,T:T,pts:pts,bonus:bonus,id:d.id}; }
+  j.rit=(j.rit&&typeof j.rit==='object'&&!Array.isArray(j.rit))?j.rit:{}; j.rit[k]={t:T,v:U.valor,p:pts,em:Date.now()}; Store.save(); return r; };
+Jg.dueMostra=function(r){ if(!r) return; const fim=document.querySelector('.jg-fim'); if(!fim) return; const men=r.men, f=r.fan;
+  const TI={ven:'Vitória no duelo',emp:'Empate com o recorde',der:'O recorde ganhou desta vez',ini:'Primeiro recorde registrado'};
+  const PQ=r.u==='ini'?'Você ainda não tinha recorde neste jogo: esta partida passa a ser o primeiro.':r.u==='ven'?(r.df>0?'Você superou o recorde.':'Você igualou o recorde e terminou antes do fantasma.'):r.u==='emp'?(f?'Você igualou o recorde, mas não terminou antes do fantasma.':'Você igualou o recorde. Sem fantasma, o empate não se desfaz.'):'Ficou abaixo do recorde. Tente de novo: o ritmo desta partida será o novo fantasma.';
+  const L1=r.alvo?'Recorde: '+Jg.dueVt(men,r.alvo.v)+' · Você: '+Jg.dueVt(men,r.valor):'Você: '+Jg.dueVt(men,r.valor);
+  const L2=f?'Fantasma: '+Jg.dueTempo(f.t)+' · Você: '+Jg.dueTempo(r.T)+' ('+(r.T<f.t?(f.t-r.T)+' s mais rápido':r.T>f.t?(r.T-f.t)+' s mais lento':'mesmo tempo')+')':'Sem fantasma nesta partida. O ritmo dela ficou gravado para o próximo duelo.';
+  const TT=Math.max(r.T,f?f.t:0,1), pl=a=>a.map(q=>(q[0]/TT*300).toFixed(1)+','+(62-q[1]/100*56).toFixed(1)).join(' ');
+  const sv='<svg class="jd-sp" viewBox="0 0 300 68" role="img" aria-label="Seu ritmo comparado ao do fantasma, do início ao fim da partida">'+(f?'<polyline class="g" points="'+pl(f.p)+'"/>':'')+'<polyline class="v" points="'+pl(r.pts)+'"/></svg>';
+  const h='<section class="jd-fim '+r.u+'" aria-label="Resultado do duelo"><p class="ln">'+UI.esc(PQ)+'</p><p>'+UI.esc(L1)+'</p><p>'+UI.esc(L2)+'</p>'+sv+'<p class="jd-lg"><span>Você</span>'+(f?'<span class="g">Fantasma</span>':'')+'</p>'+(r.bonus?'<p>+'+r.bonus+' XP de bônus do duelo.</p>':'')+'</section>';
+  const t=fim.querySelector('.jg-ft'); if(t) t.textContent=TI[r.u]; const st=fim.querySelector('.jg-sts'); if(st) st.insertAdjacentHTML('beforebegin',h);
+  const b=fim.querySelector('[data-foco]'); if(b){ b.dataset.jg='ini:duelo:'+r.id; b.textContent='Novo duelo'; } };
+/* cartão da aba Jogar e bloco do Placar */
+Jg.tileDuelo=function(){ const L=Jg.dueComRec(), art='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><rect x="30" y="36" width="260" height="22" rx="11" fill="#fff" opacity=".16"/><rect x="30" y="36" width="168" height="22" rx="11" fill="#fff" opacity=".5"/><circle cx="198" cy="47" r="14" fill="#fff" opacity=".8"/><rect x="30" y="92" width="260" height="22" rx="11" fill="#fff" opacity=".16"/><rect x="30" y="92" width="212" height="22" rx="11" fill="#D4F25A"/><circle cx="242" cy="103" r="14" fill="#D4F25A" stroke="#140D3F" stroke-width="3"/></svg>';
+  return '<section class="jt jt-duelo"><div class="jt-art" aria-hidden="true">'+art+'</div><div class="jt-b"><h3>Duelo contra si mesma</h3><p>Escolha um jogo que você já jogou e enfrente o seu recorde, com um fantasma que repete o ritmo da última partida. Vence quem fizer melhor; no empate, quem terminar antes.</p>'+
+    (L.length?'<button type="button" class="jd-sort" data-jg="dsort">Sortear um duelo</button><ul>'+L.slice(0,8).map(s=>'<li><button type="button" class="jp" data-jg="abrir:duelo:'+s.id+'"><span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(Jg.NOME[s.t])+'</small><em>'+UI.esc(Jg.dueTxt(s.id))+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'+(L.length>8?'<p class="jd-mais">Mostrando os 8 jogos mais recentes, de '+L.length+'.</p>':''):
+      '<p class="jd-vz">Jogue qualquer jogo uma vez. O recorde dele passa a aparecer aqui para você enfrentar.</p>')+'</div></section>'; };
+Jg.duePlacar=function(){ const du=Jg.est().duelo||{}, por=du.por||{}; let L=[]; try{ L=Jg.dueSets().filter(s=>por[s.id]&&por[s.id].n); }catch(e){}
+  return '<section class="jr"><h3>Duelos</h3>'+(L.length?'<ul>'+L.map((s,i)=>'<li><span class="jr-m" aria-hidden="true">'+Jg.mancha(i*17+5,'#5F46E7',.9)+'</span><span class="jr-t"><b>'+UI.esc(s.nome)+'</b><small>Duelo · '+UI.esc(Jg.NOME[s.t])+'</small></span><em>'+D.plural(por[s.id].v||0,'vitória','vitórias')+' em '+D.plural(por[s.id].n,'duelo','duelos')+'</em></li>').join('')+'</ul>'+
+    '<p class="jr-n">'+D.plural(du.v||0,'vitória','vitórias')+', '+D.plural(du.e||0,'empate','empates')+' e '+D.plural(du.d||0,'derrota','derrotas')+'. Sequência de vitórias: '+(du.seq||0)+' (maior: '+(du.ms||0)+').</p>':
+    '<p class="jr-v">Nenhum duelo ainda. Na aba Jogar, escolha um jogo e enfrente o seu recorde.</p>')+'</section>'; };
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-jg]'); if(el) Jg.act(el.dataset.jg); });
 document.addEventListener('keydown',e=>{ if(!document.getElementById('jogo')) return; if(e.key==='Escape'){ Jg.fecha(); return; }
   if(Jg.g&&Jg.g.tipo==='tri'&&/^[1-9]$/.test(e.key)) Jg.triEscolhe(+e.key-1); });
 Screens.jogos={
-  inicio(){ return {body:Jg.hero()+'<div class="jt-grade">'+Jg.tile('mem')+Jg.tile('tri')+Jg.tileOrd()+Jg.tileTer()+Jg.tileQua()+Jg.tileFor()+'</div>'}; },
+  inicio(){ return {body:Jg.hero()+'<div class="jt-grade">'+Jg.tile('mem')+Jg.tile('tri')+Jg.tileOrd()+Jg.tileTer()+Jg.tileQua()+Jg.tileFor()+Jg.tileCac()+Jg.tileDuelo()+'</div>'}; },
   trilha(){ return Jg.trilhaTela(); },
   placar(){ const j=Jg.est(), tem=Object.keys(j.rec).length;
-    return {body:Jg.hero()+'<section class="jr"><h3>Recordes</h3>'+(tem?'<ul>'+['mem','tri','ord','ter','qua','for'].reduce((a,t)=>a.concat(Jg.lista(t).map(s=>[t,s])),[]).map(([t,s],i)=>'<li><span class="jr-m" aria-hidden="true">'+Jg.mancha(i*13+3,'#5F46E7',.9)+'</span><span class="jr-t"><b>'+UI.esc(s.nome)+'</b><small>'+Jg.NOME[t]+'</small></span><em>'+Jg.recTxt(t,s.id).replace('Melhor: ','').replace('Ainda sem partidas','Sem partidas')+'</em></li>').join('')+'</ul>':
-        '<p class="jr-v">Nenhuma partida ainda. Jogue uma rodada para registrar o primeiro recorde.</p>')+'<p class="jr-n">'+D.plural(j.n,'partida jogada','partidas jogadas')+' no total.</p></section>'}; }
+    return {body:Jg.hero()+'<section class="jr"><h3>Recordes</h3>'+(tem?'<ul>'+['mem','tri','ord','ter','qua','for','cac'].reduce((a,t)=>a.concat(Jg.lista(t).filter(s=>!s.banco||Jg.est().rec[s.id]).map(s=>[t,s])),[]).map(([t,s],i)=>'<li><span class="jr-m" aria-hidden="true">'+Jg.mancha(i*13+3,'#5F46E7',.9)+'</span><span class="jr-t"><b>'+UI.esc(s.nome)+'</b><small>'+Jg.NOME[t]+'</small></span><em>'+Jg.recTxt(t,s.id).replace('Melhor: ','').replace('Ainda sem partidas','Sem partidas')+'</em></li>').join('')+'</ul>':
+        '<p class="jr-v">Nenhuma partida ainda. Jogue uma rodada para registrar o primeiro recorde.</p>')+'<p class="jr-n">'+D.plural(j.n,'partida jogada','partidas jogadas')+' no total.</p></section>'+Jg.duePlacar()}; }
 };
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
