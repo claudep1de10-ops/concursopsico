@@ -507,6 +507,25 @@ Screens.hoje={
       primary:paid?pri('Inscrição paga','check','toggle','inscricao-paga',{done:true}):pri('Marcar inscrição paga','check','toggle','inscricao-paga')}; }
 };
 
+/* ---------- visual do roteiro ---------- */
+(function(){ const e=document.createElement('style'); e.textContent=
+ '.rd-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}'+
+ '.rd{display:flex;gap:6px;align-items:flex-start;padding:12px 12px 12px 6px;border:1px solid rgba(127,127,140,.22);border-radius:16px}'+
+ '.rd-hoje{border:2px solid #6a52e0;background:rgba(106,82,224,.10)}'+
+ '.rd-corpo{flex:1;min-width:0}'+
+ '.rd-abrir{display:flex;flex-direction:column;gap:10px;width:100%;padding:8px 0 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}'+
+ '.rd-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}'+
+ '.rd-seta{margin-left:auto;display:flex;opacity:.45}.rd-seta svg{width:18px;height:18px}'+
+ '.rd-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px}'+
+ '.rd-txt{line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'+
+ '.rd-hoje .rd-txt{-webkit-line-clamp:unset}'+
+ '.rd-nota{font-size:.85em;opacity:.7}'+
+ '.rd-acoes{margin-top:12px}'+
+ '.rd-feito .rd-item{flex-direction:row;opacity:.6}.rd-feito .rd-item .tag{display:none}.rd-feito .rd-txt{-webkit-line-clamp:1}'+
+ '.trail .tr-st:not(.tr-cur):not(.on) .tr-s{-webkit-line-clamp:1}'+
+ '.trail .tr-next:not(.on) .tr-dots,.trail .tr-next:not(.on) .tr-f{display:none}';
+ document.head.appendChild(e); })();
+
 /* ---------- ROTEIRO ---------- */
 Screens.roteiro={
 semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
@@ -522,13 +541,18 @@ semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
       const head='<div class="card"><div class="card-h"><div class="card-t"><h2>Semana '+n+' · '+sm[0]+'</h2></div></div><div class="card-b">'+(sm[1]?'<p>'+UI.tag('warn',sm[1])+'</p>':'')+'<div class="sub">'+k+' de 6 dias marcados</div>'+UI.bar(Math.round(k/6*100))+'</div></div>';
       const dias=Data.dias.map((nome,i)=>{ const t=D.diaSem(n,i), tm=D.tema(t), fer=D.feriado(t), pd=pend[i];
         const ehHoje=D.iso(t)===D.iso(D.today());
-        const tags=(ehHoje?UI.tag('ok','Hoje')+' ':'')+(tm.rot?UI.tag('alta',tm.rot):'')+(fer?' '+UI.tag('warn',fer):'')+(pd?' '+UI.tag('warn','Pendente'):'')+(DiaD.tem(D.iso(t))?' '+UI.tag('ok','Com registro'):'');
-        let txt=tm.itens.map(x=>'<div class="trilha">'+UI.eixoTag(x[0])+'<span>'+UI.esc(x[1])+'</span></div>').join('');
-        if(i===5&&!tm.rot) txt+='<div class="note">Estudo de fonte dividido em 55 min de cada.</div>';
-        const mot=pd&&pd.motivo?'<div class="note">Motivo: '+UI.esc(pd.motivo)+'</div>':'';
-        const acao=pd?UI.btn({label:'Resolvi',act:'resolvi',arg:n+'|'+i,cls:'sm'}):UI.btn({label:'Perdi um dia',act:'perdi',arg:n+'|'+i,cls:'sm'});
-        return '<li'+(ehHoje?' class="dia-hoje"':'')+'><div class="li" style="align-items:flex-start">'+UI.cbx('d'+n+'-'+i,'Marcar '+nome,S.checks['d'+n+'-'+i])+'<div class="grow"><div class="t">'+nome+' · '+D.dm(t)+' '+tags+'</div>'+txt+mot+'<div class="row-btns" style="margin-top:8px">'+UI.btn({label:'Abrir o dia',act:'open-dia',arg:n+'|'+i,cls:'sm'})+acao+'</div></div></div></li>'; }).join('');
-      det=head+UI.card({id:'r-dias-'+n,title:'Os 6 dias',body:'<ul class="list">'+dias+'</ul>'})+
+        const feito=!!S.checks['d'+n+'-'+i], passou=D.iso(t)<D.iso(D.today());
+        const extras=(ehHoje?UI.tag('ok','Hoje'):'')+(tm.rot?UI.tag('alta',tm.rot):'')+(fer?UI.tag('warn',fer):'')+(pd?UI.tag('warn','Pendente'):'');
+        let txt=tm.itens.map(x=>'<span class="rd-item">'+UI.eixoTag(x[0])+'<span class="rd-txt">'+UI.esc(x[1].replace(/^Seg \d\d\/\d\d: (.)/,(m,c)=>c.toUpperCase()))+'</span></span>').join('');
+        if(i===5&&!tm.rot) txt+='<span class="rd-nota">Estudo de fonte dividido em 55 min de cada.</span>';
+        if(pd&&pd.motivo) txt+='<span class="rd-nota">Motivo: '+UI.esc(pd.motivo)+'</span>';
+        if(DiaD.tem(D.iso(t))) txt+='<span class="rd-nota">Com registro</span>';
+        /* botões só onde há o que fazer: hoje, dia atrasado ou pendente */
+        let acao=ehHoje?UI.btn({label:'Abrir o dia',style:'primary',act:'open-dia',arg:n+'|'+i,cls:'sm'}):'';
+        if(pd) acao+=UI.btn({label:'Resolvi',act:'resolvi',arg:n+'|'+i,cls:'sm'});
+        else if(ehHoje||(passou&&!feito)) acao+=UI.btn({label:'Perdi um dia',act:'perdi',arg:n+'|'+i,cls:'sm'});
+        return '<li class="rd'+(ehHoje?' rd-hoje':'')+(feito&&!ehHoje?' rd-feito':'')+'">'+UI.cbx('d'+n+'-'+i,'Marcar '+nome,feito)+'<div class="rd-corpo"><button type="button" class="rd-abrir" data-act="open-dia" data-arg="'+n+'|'+i+'"><span class="rd-top"><b>'+nome+' · '+D.dm(t)+'</b>'+extras+'<span class="rd-seta">'+UI.ic('go')+'</span></span>'+txt+'</button>'+(acao?'<div class="row-btns rd-acoes">'+acao+'</div>':'')+'</div></li>'; }).join('');
+      det=head+UI.card({id:'r-dias-'+n,title:'Os 6 dias',body:'<ul class="rd-lista">'+dias+'</ul>'})+
         UI.card({id:'r-ent-'+n,title:'Entrega da semana',body:'<p>'+UI.esc(w.entrega.join(' '))+'</p>'+UI.ck('ent'+n,'Entrega feita','Marque quando o quadro ou mapa estiver pronto.')+UI.field('Onde guardei a entrega (opcional)',UI.ta('','semanas.'+n+'.entregaObs'))})+
         UI.card({id:'r-intro-'+n,title:'Como ler o roteiro',collapsed:true,body:'<p class="note">'+UI.esc(Data.roteiro.intro)+'</p>'}); }
     else det='<div class="card"><div class="card-b">'+UI.empty({em:'notes',text:'Escolha uma semana para ver os 6 dias e a entrega.'})+'</div></div>';
@@ -1443,7 +1467,7 @@ const App = {
   tabDef:()=>Data.tabs.find(t=>t.id===S.tab),
   viewKey(){ return S.tab+'/'+S.sub[S.tab]+'/'+(S.detail[S.tab]||'')+'/'+(S.detail[S.tab]?(S.dsub[S.tab]||''):''); },
   render(keep){
-    const prevKey=App.key, wide=App.wide();
+    const prevKey=App.key, wide=App.wide()&&!(S.tab==='roteiro'&&window.innerWidth<1100); /* roteiro só divide em duas colunas com espaço de sobra */
     if(prevKey) S.scroll[prevKey]=window.scrollY;
     if(S.tab==='treinar'){ if(S.tr) S.sub.treinar='treino'; else if(Sim.atual()) S.sub.treinar='simulado'; }
     const tab=App.tabDef(), sub=S.sub[S.tab], fn=Screens[S.tab][sub], r=fn();
@@ -1648,6 +1672,7 @@ const App = {
       if(e.key==='Tab'){ const d=document.querySelector('#layer [role=dialog]'); if(!d) return; const f=[...d.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.getBoundingClientRect().width>0); if(!f.length) return; const a=document.activeElement, i=f.indexOf(a);
         if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&(i===f.length-1||!d.contains(a))){ e.preventDefault(); f[0].focus(); } } });
     window.matchMedia('(min-width:900px)').addEventListener('change',()=>App.render(true));
+    window.matchMedia('(min-width:1100px)').addEventListener('change',()=>App.render(true));
     const rolagem=Pos.ler();
     App.render();
     if(rolagem) requestAnimationFrame(()=>window.scrollTo(0,rolagem));
