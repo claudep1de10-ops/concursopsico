@@ -97,7 +97,7 @@ const UI = {
   sheet(o){ const L=document.getElementById('layer'); L.innerHTML='<div class="ov" data-act="close-ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+UI.esc(o.title)+'"><div class="grab"></div><h2>'+UI.esc(o.title)+'</h2>'+o.body+'</div></div>';
     const f=L.querySelector('textarea,input,select,.btn'), sh=L.querySelector('.sheet'); if(!UI._op||!document.contains(UI._op)) UI._op=document.activeElement; sh.tabIndex=-1; if(f&&o.focus) f.focus(); else sh.focus({preventScroll:true});
     if(!UI._h){ try{ history.pushState(null,'',location.href); UI._h=true; Pos.n=(Pos.n||0)+1; UI._hn=Pos.n; }catch(e){} } },
-  close(){ const L=document.getElementById('layer'), op=UI._op; UI._op=null; L.innerHTML='';
+  close(){ const L=document.getElementById('layer'), op=UI._op; UI._op=null; const ficha=!!L.querySelector('.fch-g'); L.innerHTML=''; if(ficha) App.render(true);
     if(UI._h){ UI._h=false; setTimeout(()=>{ if(Pos.n===UI._hn){ UI._ign=true; history.back(); } },0); } if(op&&op!==document.body&&document.contains(op)){ try{ op.focus({preventScroll:true}); }catch(e){} } },
   confirm(o){ UI.sheet({title:o.title,body:'<p>'+UI.esc(o.text)+'</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:o.ok,style:o.danger?'danger solid':'primary',act:'confirmed',arg:o.done})+'</div>'}); }
 };
@@ -712,10 +712,13 @@ const Cad={
   tela(id){ const l=Cad.blocos(id), cor=Cad.cor[findAssunto(id).eixo];
     return (Cad.lixo&&Cad.lixo.id===id?Cad.bt('Desfazer apagar','volta:'+id):'')+l.map((b,i)=>{ const a=id+':'+i;
       return '<div class="blk cad" style="border-left:5px solid '+cor+'"><div class="cad-h"><b>'+UI.esc(b.h||Cad.T[b.t])+'</b>'+Cad.bt(b.fechado?'Abrir':'Recolher','fecha:'+a)+Cad.bt('Mais','mais:'+a).replace('<button','<button aria-label="Mais ações do bloco: '+UI.esc(b.h||Cad.T[b.t])+'"')+'</div>'+(b.fechado?'':Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i))+'</div>'+Cad.bt('+ Inserir aqui','add:'+id+':'+(i+1),'ins-c'); }).join(''); },
-  ficha(id){ const r=Rev.doAssunto(id).filter(x=>!x.feita);
-    return UI.card({id:'f-'+id,title:'Ficha: '+findAssunto(id).a[1],body:'<div class="aviso info"><div><b>Nota de domínio: '+avgTxt(avgOf(id))+'</b>Próximas revisões: '+(r.length?r.map(x=>Rev.nome[x.tag]+' '+Rev.dm(x.prox)).join(' · '):'nenhuma')+'.</div></div><p class="note"><b>Quando preencher:</b> depois de ler a fonte, com ela fechada. Os campos de questões e erros, só depois de resolver as questões.</p><div class="fch-g">'+
-      Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?'':UI.field(f,UI.ta('','fichas.'+id+'.'+i))).join('')+'</div>'}); },
+  ficha(id){ const campos=Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?-1:i).filter(i=>i>=0), v=(Store.data.fichas||{})[id]||{}, n=campos.filter(i=>String(v[i]||'').trim()).length;
+    return UI.card({id:'f-'+id,title:'Ficha: '+findAssunto(id).a[1],body:'<p class="sub">'+n+' de '+campos.length+' campos preenchidos.</p>'+UI.btn({label:n?'Continuar a ficha':'Preencher ficha',act:'cad',arg:'fw:'+id,style:'primary'})}); },
+  fichaJanela(id){ const r=Rev.doAssunto(id).filter(x=>!x.feita);
+    UI.sheet({title:'Ficha: '+findAssunto(id).a[1],body:'<div class="aviso info"><div><b>Nota de domínio: '+avgTxt(avgOf(id))+'</b>Próximas revisões: '+(r.length?r.map(x=>Rev.nome[x.tag]+' '+Rev.dm(x.prox)).join(' · '):'nenhuma')+'.</div></div><p class="note"><b>Quando preencher:</b> depois de ler a fonte, com ela fechada. Os campos de questões e erros, só depois de resolver as questões.</p><div class="fch-g">'+
+      Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?'':UI.field(f,UI.ta('','fichas.'+id+'.'+i))).join('')+'</div><p class="note">O texto é salvo enquanto você digita.</p><div class="row-btns">'+UI.btn({label:'Concluir',act:'close',style:'primary'})+'</div>'}); },
   act(arg){ const [op,id,i0,n]=arg.split(':'), i=+i0;
+    if(op==='fw') return Cad.fichaJanela(id);
     if(op==='add') return UI.sheet({title:'Inserir bloco',body:'<div class="chips">'+Object.entries(Cad.T).map(([k,v])=>Cad.bt(v,'ins:'+id+':'+i0+':'+k)).join('')+'</div>'});
     if(op==='mais'){ const t=Cad.blocos(id)[i], bt2=(l,x,cl)=>UI.btn({label:l,act:'cad',arg:x+':'+id+':'+i0,style:cl||'sec'}); return UI.sheet({title:'Ações do bloco: '+(t.h||Cad.T[t.t]),body:'<div class="row-btns">'+bt2('Subir','sobe')+bt2('Descer','desce')+bt2('Duplicar','dup')+bt2('Apagar','del','danger')+'</div>'}); }
     if(/^(sobe|desce|dup|del)$/.test(op)) UI.close();
