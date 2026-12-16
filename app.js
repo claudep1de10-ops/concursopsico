@@ -62,7 +62,7 @@ const Store = {
     if(id==='sons') return ['config','sons'];
     return null; },
   /* nota de domínio: quatro notas (0 a 3) e a data da última mudança */
-  setDom(id,i,v){ const d=this.data.dominio[id]||(this.data.dominio[id]={notas:[null,null,null,null],data:''}); d.notas[i]=v; if(i===2) d.auto2=false; d.data=D.iso(D.today()); this.save(); }
+  setDom(){ /* as notas de domínio são calculadas pelo app (Auto.dom); não há mais gravação manual */ }
 };
 
 /* =========================================================
@@ -604,15 +604,14 @@ semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
 /* ---------- EDITAL ---------- */
 function avgOf(id){ const v=[0,1,2,3].map(i=>S.sel['dom:'+id+':'+i]).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }
 function avgCls(a){ return a==null?'n':a<1?'r':a<2?'y':'g'; }
-function avgTxt(a){ return a==null?'sem nota':(a.toFixed(1).replace('.',','))+(a<1?' · fraco':a<2?' · em construção':' · firme'); }
+function avgTxt(a){ return a==null?'sem dados suficientes':(a.toFixed(1).replace('.',','))+(a<1?' · fraco':a<2?' · em construção':' · firme'); }
 function findAssunto(id){ for(const k in Data.eixos){ const a=Data.eixos[k].assuntos.find(x=>x[0]===id); if(a) return {eixo:k,a}; } return null; }
 function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',primary:null}; const ex=Data.eixos[f.eixo]; const ds=S.dsub.edital||'visao'; let body='',primary=null,fab=null;
   const head='<div class="card accent-'+f.eixo+'"><div class="card-b" style="padding-top:12px"><div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(f.a[2]==='Alta'?'alta':'media','Prioridade '+f.a[2])+'<span class="avg '+avgCls(avgOf(id))+'">Domínio: '+avgTxt(avgOf(id))+'</span></div><h2 style="margin-top:8px;font-size:20px">'+f.a[1]+'</h2></div></div>';
   if(ds==='visao'){ const a=avgOf(id);
     const c=Data.conteudo[id]||{};
     body=head+UI.card({id:'a-edital-'+id,title:'O que o edital pede',body:'<span class="ed-l">O edital diz</span>'+(c.edital||[]).map(q=>'<p class="ed-q">'+UI.esc(q)+'</p>').join('')+(c.complemento?'<div class="gu-b"><span class="ed-l">Complemento do guia</span><p>'+UI.esc(c.complemento)+'</p></div>':'<p class="sub">O guia não traz complemento para este assunto.</p>')})+
-      UI.card({id:'a-dom-'+id,title:'Nota de domínio',action:'<span class="avg '+avgCls(a)+'" style="margin-right:8px">'+avgTxt(a)+'</span>',body:'<p class="note"><b>Quando preencher:</b> no fim do estudo do assunto, depois das questões, sem consultar nada. Refaça a cada revisão. Antes de estudar, deixe em branco.</p><p class="sub">'+Data.escala.join(' · ')+'</p>'+
-        Data.niveis.map((n,i)=>'<div class="dom-row"><b>'+(i+1)+'. '+n[0]+'</b> <span class="sub">— '+n[1]+'</span><div class="seg" style="margin-top:8px" role="group" aria-label="Nota de '+n[0]+'">'+[0,1,2,3].map(v=>'<button type="button" data-act="dom" data-g="dom:'+id+':'+i+'" data-v="'+v+'" aria-pressed="'+(S.sel['dom:'+id+':'+i]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')})+
+      UI.card({id:'a-dom-'+id,title:'Nota de domínio',action:'<span class="avg '+avgCls(a)+'" style="margin-right:8px">'+avgTxt(a)+'</span>',body:'<p class="note">As quatro notas são calculadas pelas suas respostas. Cada uma precisa de '+Auto.MIN+' respostas no assunto; antes disso aparece “sem dados suficientes”.</p><p class="sub">Recordar: flashcards e revisões · Diferenciar: Termo certo, Forca e Ordem certa · Aplicar: questões e simulados · Transferir: questões novas e simulados. Nota 0 = menos de 40% de acerto; 1 = 40% a 59%; 2 = 60% a 79%; 3 = 80% ou mais.</p>'+Auto.linhas(id)})+
       UI.card({id:'a-fazer-'+id,title:'O que você deve conseguir fazer',action:UI.tag('nt','Do guia'),body:'<p>'+UI.esc(c.fazer||'')+'</p>'})+
       UI.card({id:'a-fontes-'+id,title:'Fontes',action:UI.tag('nt','Do guia')+' '+UI.btn({label:'Biblioteca',act:'goto',arg:'biblioteca/fontes',cls:'sm'}),body:'<p>'+UI.esc(c.fontes||'')+'</p>'+Bib.doAssunto(c.fontes||'')+'</p><p class="note" style="margin-top:8px">Links e status de cada fonte: Biblioteca › Fontes.</p>'})+
       Rev.cardAssunto(id)+DiaD.hist(id);
@@ -627,7 +626,7 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
   return {body,primary,fab,dseg:dsegItems,title:f.a[1],crumbExtra:ex.curto}; }
 ['esp','pol','por'].forEach(k=>{ Screens.edital=Screens.edital||{}; Screens.edital[k]=function(){ const ex=Data.eixos[k]; const id=S.detail.edital;
   const gd=a=>{ const v=avgOf(a[0]); return v==null?'v':v<2?'m':'c'; };
-  const gl=a=>{ const c=gd(a); return '<span class="gl gl-'+c+'" role="img" aria-label="'+(c==='v'?'sem nota':c==='m'?'em construção':'firme')+'"></span>'; };
+  const gl=a=>{ const c=gd(a); return '<span class="gl gl-'+c+'" role="img" aria-label="'+(c==='v'?'sem dados suficientes':c==='m'?'em construção':'firme')+'"></span>'; };
   const gav=Object.keys(Data.eixos).map(kk=>{ const e=Data.eixos[kk], n=e.assuntos.length, c=e.assuntos.filter(a=>gd(a)==='c').length, m=e.assuntos.filter(a=>gd(a)==='m').length, pc=Math.round(c/n*100), pm=Math.round(m/n*100), on=!S.gavFech&&kk===k;
     const body=on?'<div class="gv-b"><ul class="list sel">'+e.assuntos.map(a=>'<li data-edli="'+a[0]+'" class="'+(id===a[0]?'on':'')+'"><button type="button" class="li" data-act="open" data-arg="'+a[0]+'">'+gl(a)+'<div class="grow"><div class="t">'+a[1]+'</div><div class="s">'+UI.tag(a[2]==='Alta'?'alta':'media',a[2])+' <span class="avg '+avgCls(avgOf(a[0]))+'" style="margin-left:4px">'+avgTxt(avgOf(a[0]))+'</span></div></div>'+UI.ic('go','go')+'</button></li>').join('')+'</ul></div>':'';
     return '<section class="gv gv-'+kk+(on?' on':'')+'"><button type="button" class="gv-h" data-act="gav" data-arg="'+kk+'" aria-expanded="'+on+'"><span class="gv-ring" style="--p:'+pc+'" aria-hidden="true"><b>'+pc+'%</b></span><span class="gv-t"><b>'+e.nome+'</b><span>'+n+' assuntos · '+e.q+' questões</span><span class="gv-seg" aria-hidden="true"><i class="c" style="width:'+pc+'%"></i><i class="m" style="width:'+pm+'%"></i></span><span class="gv-cnt" role="img" aria-label="'+c+' firmes, '+m+' em construção, '+(n-c-m)+' sem nota"><span class="p"><i class="gl gl-c"></i>'+c+'</span><span class="p"><i class="gl gl-m"></i>'+m+'</span><span class="p"><i class="gl gl-v"></i>'+(n-c-m)+'</span></span></span>'+UI.ic('chev','gv-ch')+'</button>'+body+'</section>'; }).join('');
@@ -699,7 +698,7 @@ Screens.treinar={
 /* ---------- FERRAMENTAS ---------- */
 Screens.ferramentas={
   fichas(){ const id=S.detail.ferramentas; const list='<ul class="list sel"><li class="'+(id==='ficha-modelo'?'on':'')+'"><button type="button" class="li" data-act="open" data-arg="ficha-modelo"><div class="grow"><div class="t">Modelo de ficha (vazio)</div><div class="s">Campos do guia</div></div>'+UI.ic('go','go')+'</button></li></ul>';
-    const det=id?UI.card({id:'f-form',title:'Ficha de estudo',body:Data.ficha.map(f=>UI.field(f,UI.ta())).join('')+'<div class="field"><span>Nota de domínio (0 a 3)</span><div class="sub">Recordar · Diferenciar · Aplicar · Transferir</div></div>'+UI.field('Próximas revisões','<div class="two"><input type="text" placeholder="D+1" aria-label="D+1"><input type="text" placeholder="D+7" aria-label="D+7"></div>','D+30 só para conteúdos das semanas 1 a 5.')}):
+    const det=id?UI.card({id:'f-form',title:'Ficha de estudo',body:Data.ficha.map(f=>UI.field(f,UI.ta())).join('')+'<div class="field"><span>Nota de domínio (0 a 3)</span><div class="sub">Calculada pelas suas respostas. Veja em Visão geral.</div></div>'+UI.field('Próximas revisões','<div class="two"><input type="text" placeholder="D+1" aria-label="D+1"><input type="text" placeholder="D+7" aria-label="D+7"></div>','D+30 só para conteúdos das semanas 1 a 5.')}):
       '<div class="card"><div class="card-b">'+UI.empty({em:'notes',text:'Abra o modelo para ver os campos da ficha.'})+'</div></div>';
     return {md:{list:UI.card({id:'f-list',title:'Minhas fichas',body:list}),detail:det,has:!!id,title:'Ficha de estudo'},fab:pri('Nova ficha','plus','novo','ficha')}; },
   quadros(){ return {body:UI.card({id:'q-modelos',title:'Modelos prontos',body:'<div class="chips">'+Data.modelos.map(m=>'<button type="button" class="chip" data-act="soon" data-arg="Os modelos entram na versão 2.">'+m+'</button>').join('')+'</div>'})+
@@ -984,7 +983,7 @@ Screens.treinar.treino=Qz.treino;
 /* ===== AUTOMAÇÕES (aplicam sozinhas; cada uma tem botão "Desfazer") =====
    1. erro com assunto  -> revisões D+1, D+7 e D+30 (as mesmas regras de semana do roteiro)
    2. erro com "o que corrigir" -> flashcard
-   3. questões do banco (treino e simulado) -> nota "Aplicar" do assunto, se você ainda não deu essa nota
+   3. respostas (questões, simulados, flashcards, revisões e jogos) -> as 4 notas de domínio do assunto, com mínimo de respostas
    4. cópia de segurança diária neste aparelho (as 3 últimas)
    O registro do que foi feito fica em Store.data.auto.log. */
 const Auto={ SK:'estudo:v1:snap',
@@ -1010,21 +1009,47 @@ const Auto={ SK:'estudo:v1:snap',
     if(old){ if(old.v!==e.fcv||(old.f===f&&old.v===v)) return; Auto.log({k:'fc:'+fid,tipo:'fc',txt:'Flashcard do seu erro em “'+nome+'” criado',und:{eid:id,fid:fid,antes:{f:old.f,v:old.v}}}); }
     else Auto.log({k:'fc:'+fid,tipo:'fc',txt:'Flashcard criado a partir do seu erro em “'+nome+'”',und:{eid:id,fid:fid,novo:true}});
     Fc.cria(fid,f,v,e.a); e.fcv=v; Store.save(); },
-  /* 3: nota "Aplicar" (a 3ª das 4 notas de domínio) a partir das questões do banco */
+  /* 3: as quatro notas de domínio (Recordar, Diferenciar, Aplicar, Transferir) saem das respostas feitas no app.
+     Com menos de MIN respostas no assunto, a nota fica ausente ("sem dados suficientes"): não entra em média e não vale zero. */
+  MIN:10,
   aSim(x){ const o={}; if(x&&x.qs) for(const k in x.qs){ const b=Qz.todas().find(z=>z.e===x.qs[k].e); if(b&&b.a) o[b.a]=1; } return Object.keys(o); },
-  desemp(aid){ let n=0, ac=0;
-    Qz.todas().filter(q=>q.a===aid).forEach(q=>{ (q.hist||[]).forEach(h=>{ n++; if(h.ok) ac++; }); });
-    Sim.feitos().forEach(x=>{ if(!x.qs) return; for(const k in x.qs){ if(!x.g[k]) continue; const b=Qz.todas().find(z=>z.e===x.qs[k].e); if(b&&b.a===aid){ n++; if(x.r[k]&&x.r[k]===x.g[k]) ac+=(x.m&&x.m[k])?0.5:1; } } });
-    return {n:n,ac:ac}; },
-  dom(ids){ let mud=false; (ids||[]).forEach(aid=>{ if(!aid||!findAssunto(aid)) return; const d0=Auto.desemp(aid); if(d0.n<3) return;
-      const p=d0.ac/d0.n, nota=p<0.4?0:p<0.6?1:p<0.8?2:3, dm=Store.data.dominio=Store.data.dominio||{}, D0=dm[aid]||(dm[aid]={notas:[null,null,null,null],data:''});
-      if(D0.noauto||!Array.isArray(D0.notas)) return; const atual=D0.notas[2]; if(atual!=null&&!D0.auto2) return; if(atual===nota&&D0.auto2) return;
-      Auto.log({k:'dom:'+aid,upd:true,tipo:'dom',txt:'Nota “Aplicar” de “'+findAssunto(aid).a[1]+'”: '+(atual==null?'sem nota':atual)+' → '+nota+' ('+(Math.round(d0.ac*10)/10).toString().replace('.',',')+' de '+d0.n+' questões)',und:{aid:aid,antes:atual==null?null:atual}});
-      D0.notas[2]=nota; D0.auto2=true; D0.data=D.iso(D.today()); mud=true; });
+  todosIds(){ const l=[]; for(const k in Data.eixos) Data.eixos[k].assuntos.forEach(a=>l.push(a[0])); return l; },
+  /* respostas por assunto: [n, acertos] para cada uma das quatro notas */
+  contagem(){ const R={}, ok=a=>a&&findAssunto(a), z=a=>R[a]||(R[a]=[[0,0],[0,0],[0,0],[0,0]]), emap={};
+    /* Aplicar = todas as respostas a questões (treino e simulado). Transferir = 1ª resposta de cada questão do treino (questão nova) + simulados */
+    Qz.todas().forEach(q=>{ if(q.a) emap[q.e]=q.a; if(!ok(q.a)) return; (q.hist||[]).forEach((h,i)=>{ const c=z(q.a); c[2][0]++; if(h.ok) c[2][1]++; if(i===0){ c[3][0]++; if(h.ok) c[3][1]++; } }); });
+    Sim.feitos().forEach(x=>{ if(!x.qs) return; for(const k in x.qs){ if(!x.g[k]) continue; const a=emap[x.qs[k].e]; if(!ok(a)) continue; const c=z(a), v=(x.r[k]&&x.r[k]===x.g[k])?((x.m&&x.m[k])?0.5:1):0; c[2][0]++; c[2][1]+=v; c[3][0]++; c[3][1]+=v; } });
+    /* Recordar = flashcards e revisões (D+1, D+7, D+30); "com dúvida" vale meio acerto */
+    const hit=r=>r==='acertei'?1:r==='duvida'?0.5:0;
+    Object.values(Store.data.flashcards||{}).forEach(c=>{ if(!c||!ok(c.a)) return; (c.hist||[]).forEach(h=>{ const t=z(c.a)[0]; t[0]++; t[1]+=hit(h.r); }); });
+    Object.values(Store.data.revisoes||{}).forEach(x=>{ if(!x||!ok(x.a)) return; (x.hist||[]).forEach(h=>{ const t=z(x.a)[0]; t[0]++; t[1]+=hit(h.r); }); });
+    /* Diferenciar = Termo certo, Forca e Ordem certa (gravados em jogos.resp ao fim de cada partida) */
+    const J=(Store.data.jogos||{}).resp||{}; for(const a in J){ if(!ok(a)) continue; const t=z(a)[1]; ['ter','for','ord'].forEach(k=>{ const v=J[a][k]; if(v){ t[0]+=v[0]; t[1]+=v[1]; } }); }
+    return R; },
+  nota(c){ if(!c||c[0]<Auto.MIN) return null; const p=c[1]/c[0]; return p<0.4?0:p<0.6?1:p<0.8?2:3; },
+  fx(D0,i){ return ((D0&&D0.fx)||[]).indexOf(i)>=0||(i===2&&!!(D0&&D0.noauto)); },
+  fmt(x){ return (Math.round(x*10)/10).toString().replace('.',','); },
+  dom(ids,quiet){ const C=Auto.contagem(), dm=Store.data.dominio=Store.data.dominio||{}; let mud=false;
+    (ids||Auto.todosIds()).forEach(aid=>{ if(!aid||!findAssunto(aid)) return; const cs=C[aid]||[[0,0],[0,0],[0,0],[0,0]]; let D0=dm[aid];
+      if(!D0){ if(!cs.some(c=>c[0])) return; D0=dm[aid]={notas:[null,null,null,null],data:''}; }
+      if(!Array.isArray(D0.notas)) D0.notas=[null,null,null,null];
+      if(!D0.auto){ D0.auto=true; if(D0.notas.some(x=>x!=null)&&!D0.legado) D0.legado={notas:D0.notas.slice(),data:D0.data||''}; }
+      const cc=cs.map(c=>[c[0],Math.round(c[1]*10)/10]); if(JSON.stringify(D0.c)!==JSON.stringify(cc)){ D0.c=cc; mud=true; }
+      for(let i=0;i<4;i++){ if(Auto.fx(D0,i)) continue; const nova=Auto.nota(cs[i]), atual=D0.notas[i]==null?null:D0.notas[i]; if(nova===atual) continue;
+        if(!quiet) Auto.log({k:'dom:'+aid+':'+i,upd:true,tipo:'dom',txt:'Nota “'+Data.niveis[i][0]+'” de “'+findAssunto(aid).a[1]+'”: '+(atual==null?'sem nota':atual)+' → '+(nova==null?'sem dados suficientes':nova)+' ('+Auto.fmt(cs[i][1])+' de '+cs[i][0]+' respostas)',und:{aid:aid,i:i,antes:atual}});
+        D0.notas[i]=nova; D0.data=D.iso(D.today()); mud=true; } });
     if(mud) Store.save(); },
+  /* as quatro linhas do cartão "Nota de domínio" de um assunto */
+  linhas(id){ const D0=(Store.data.dominio||{})[id]||{}, c=D0.c||[[0,0],[0,0],[0,0],[0,0]];
+    return Data.niveis.map((n,i)=>{ const nota=(D0.notas||[])[i], tot=c[i][0], frz=Auto.fx(D0,i); let t;
+      if(frz) t=(nota!=null?'Nota '+nota:'Sem nota')+' · desfeita por você, o app não calcula mais';
+      else if(nota!=null) t='<b>Nota '+nota+'</b> · '+D.plural(tot,'resposta','respostas');
+      else t='sem dados suficientes · '+Math.min(tot,Auto.MIN)+' de '+Auto.MIN+' respostas';
+      return '<div class="dom-row"><b>'+(i+1)+'. '+n[0]+'</b> <span class="sub">— '+n[1]+'</span><div class="sub" style="margin-top:6px">'+t+'</div>'+(frz?'<div style="margin-top:6px">'+UI.btn({label:'Voltar ao automático',act:'auto',arg:'reativa:'+id+'|'+i,cls:'sm'})+'</div>':'')+'</div>'; }).join(''); },
   /* desfazer */
   act(arg){ const [op,id]=String(arg).split(':');
     if(op==='undo') Auto.undo(id);
+    else if(op==='reativa'){ const p=String(id).split('|'), a=p[0], i=+p[1], D0=(Store.data.dominio||{})[a]; if(D0){ D0.fx=(D0.fx||[]).filter(x=>x!==i); if(i===2) D0.noauto=false; Auto.dom([a],true); Store.save(); } UI.toast('A nota voltou a ser calculada'); }
     else if(op==='rest'){ const l=Auto.snaps(), z=l[+id]; if(!z) return; return UI.sheet({title:'Restaurar esta cópia?',body:'<p>Os dados atuais serão trocados pela cópia de '+Auto.dm(z.d)+'. Antes disso o app guarda uma cópia do estado atual.</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Restaurar',style:'danger solid',act:'auto',arg:'restok:'+id})+'</div>'}); }
     else if(op==='restok'){ const l=Auto.snaps(), z=l[+id]; if(!z) return; let o=null; try{ o=JSON.parse(z.j); }catch(e){} if(!o) return UI.toast('Essa cópia não pôde ser lida');
       Auto.snap(true); Store.data=Store.migrate(o); Qz.carregaFixas(); Store.save(); UI.close(); UI.toast('Cópia restaurada'); }
@@ -1036,7 +1061,7 @@ const Auto={ SK:'estudo:v1:snap',
       if(c&&u.novo&&c.hist&&c.hist.length) return UI.toast('Você já respondeu este flashcard. Apague-o em Revisar › Flashcards se quiser.');
       if(c&&u.novo) delete Store.data.flashcards[u.fid]; else if(c&&u.antes){ c.f=u.antes.f; c.v=u.antes.v; if(e) e.fcv=u.antes.v; }
       if(e) e.noauto=Object.assign({},e.noauto,{fc:true}); UI.toast('Flashcard desfeito'); }
-    else if(z.tipo==='dom'){ const D0=(Store.data.dominio||{})[u.aid]; if(D0&&Array.isArray(D0.notas)){ D0.notas[2]=u.antes; D0.auto2=false; D0.noauto=true; } UI.toast('Nota desfeita. O app não muda mais a nota deste assunto.'); }
+    else if(z.tipo==='dom'){ const i=u.i==null?2:u.i, D0=(Store.data.dominio||{})[u.aid]; if(D0&&Array.isArray(D0.notas)){ D0.notas[i]=u.antes; D0.fx=(D0.fx||[]).filter(x=>x!==i).concat(i); if(i===2) D0.auto2=false; } UI.toast('Nota desfeita. O app não muda mais esta nota neste assunto.'); }
     z.feito=true; Store.save(); },
   /* 4: cópia de segurança diária */
   dm(iso){ const a=D.parse(iso); return a?D.dm(D.mk(a)):''; },
@@ -1690,7 +1715,7 @@ const App = {
   tour(i){ S.tour=i; const p=Data.tourPassos[i]; if(!p){ UI.close(); Store.data.config.tourVisto=true; Store.save(); return; }
     UI.sheet({title:p[1],body:'<div class="dots" aria-hidden="true">'+Data.tourPassos.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div><p style="font-size:16px"><span aria-hidden="true" class="tour-i">'+UI.ic(p[0])+'</span><br>'+UI.esc(p[2])+'</p><p class="sub">Passo '+(i+1)+' de 5</p><div class="row-btns">'+UI.btn({label:'Pular tour',act:'tour-skip'})+UI.btn({label:i===4?'Começar':'Próximo',style:'primary',act:'tour-next'})+'</div>'}); },
   init(){
-    Store.load(); Qz.carregaFixas(); Auto.snap(false); Sim.backfill(); Err.backfill(); UI.banner();
+    Store.load(); Qz.carregaFixas(); Auto.snap(false); Sim.backfill(); Err.backfill(); try{ Auto.dom(undefined,true); }catch(e){} UI.banner();
     document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; if(el.classList.contains('ov')&&e.target!==el) return; App.act(el.dataset.act,el.dataset.arg,el); });
     const gravaCampo=c=>{ const s=c.dataset.store; Store.setp(s.split('.'),c.value,/^(config|retificacao)\./.test(s)); };
     document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.sel){ S.sel[c.dataset.sel]=c.value; App.render(true); return; } if(c.id==='er-t'){ const n=document.getElementById('er-sug'); if(n) n.textContent=Err.sug(c.value); return; } if(c.dataset.chk){ S.checks[c.dataset.chk]=c.checked; if(/^(d\d+-\d+|ent\d+|blk\d+|et:[^:]+:\d+|pz-\w+|inscricao-paga)$/.test(c.dataset.chk)&&!(/^et:/.test(c.dataset.chk)&&c.closest('#layer'))) App.render(true); } if(c.dataset.store){ gravaCampo(c); if(c.dataset.store==='config.dataTeste') App.render(true); else if(/^links\./.test(c.dataset.store)) Bib.fAtualiza(); } });
@@ -2745,16 +2770,19 @@ const Reg={
     const atual=Dia.get(iso)[k]; el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(atual===+b.dataset.arg.split('|')[1]))); }
 };
 const Mar={ tmp:null,
-  abrir(id){ const f=findAssunto(id); if(!f) return;
-    Mar.tmp={id:id,v:[0,1,2,3].map(i=>{ const x=S.sel['dom:'+id+':'+i]; return x==null?null:x; })};
-    UI.sheet({title:'Marcar estudado: '+f.a[1],body:'<p class="note"><b>Nota de domínio:</b> preencha só se já fez as questões, sem consultar nada. Pode deixar em branco.</p><p class="sub">'+Data.escala.join(' · ')+'</p>'+
-      Data.niveis.map((n,i)=>'<div class="dom-row"><b>'+(i+1)+'. '+n[0]+'</b> <span class="sub">— '+n[1]+'</span><div class="seg" style="margin-top:8px" role="group" aria-label="Nota de '+n[0]+'">'+[0,1,2,3].map(v=>'<button type="button" data-act="mar-seg" data-arg="'+i+'|'+v+'" aria-pressed="'+(Mar.tmp.v[i]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')+
-      '<div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Marcar estudado',style:'primary',act:'mar-ok'})+'</div>'}); },
-  seg(el,arg){ if(!Mar.tmp) return; const [i,v]=arg.split('|').map(Number); Mar.tmp.v[i]=Mar.tmp.v[i]===v?null:v;
-    el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Mar.tmp.v[i]===+b.dataset.arg.split('|')[1]))); },
+  abrir(id){ if(!findAssunto(id)) return; Mar.tmp={id:id}; Mar.ok(); },
+  seg(){},
   ok(){ const t=Mar.tmp; if(!t) return UI.close(); Mar.tmp=null;
-    t.v.forEach((v,i)=>{ if(v!=null&&S.sel['dom:'+t.id+':'+i]!==v) S.sel['dom:'+t.id+':'+i]=v; });
     const r=Rev.marcar(t.id); UI.close(); UI.toast(r.novos?'Marcado. '+D.plural(r.novos,'revisão criada','revisões criadas'):'Já marcado hoje'); App.render(true); }
 };
+
+/* ===== notas de domínio: recalculam a cada resposta ===== */
+Fc.responder=(function(f){ return function(c){ const r=f.apply(this,arguments); try{ if(c&&c.a) Auto.dom([c.a]); }catch(e){} return r; }; })(Fc.responder);
+Rev.responder=(function(f){ return function(key){ const r=f.apply(this,arguments); try{ const x=Store.getp(['revisoes',key]); if(x&&x.a) Auto.dom([x.a]); }catch(e){} return r; }; })(Rev.responder);
+/* jogos de Diferenciar: no fim da partida, soma as respostas do assunto (a partida de flashcards pessoais já conta em Recordar) */
+Jg.regResp=function(k,a,n,ac){ if(!a||!findAssunto(a)||!(n>0)) return; const j=Jg.est(); j.resp=j.resp||{}; const o=j.resp[a]=j.resp[a]||{}, t=o[k]=o[k]||[0,0]; t[0]+=n; t[1]+=ac; Store.save(); Auto.dom([a]); };
+[['terFim','ter'],['forFim','for'],['ordFim','ord']].forEach(([f,k])=>{ const F=Jg[f]; Jg[f]=function(){ const g=Jg.g; let reg=null;
+  try{ if(g&&g.tipo===k&&g.s&&!g.s.fc&&g.s.a){ if(k==='ord'){ const n=g.o.length; reg=[g.s.a,n,Math.max(0,n-Math.max(0,g.tent-1))]; } else reg=[g.s.a,g.nb||g.fila.length,g.ac]; } }catch(e){}
+  const r=F.apply(this,arguments); try{ if(reg) Jg.regResp(k,reg[0],reg[1],reg[2]); }catch(e){} return r; }; });
 BANCO_PRONTO.then(()=>{ App.init(); App.tmRestore(); A11y.liga(); Sync.start(); });
 
