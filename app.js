@@ -523,7 +523,16 @@ Screens.hoje={
  '.rd-acoes{margin-top:12px}'+
  '.rd-feito .rd-item{flex-direction:row;opacity:.6}.rd-feito .rd-item .tag{display:none}.rd-feito .rd-txt{-webkit-line-clamp:1}'+
  '.trail .tr-st:not(.tr-cur):not(.on) .tr-s{-webkit-line-clamp:1}'+
- '.trail .tr-next:not(.on) .tr-dots,.trail .tr-next:not(.on) .tr-f{display:none}';
+ '.trail .tr-next:not(.on) .tr-dots,.trail .tr-next:not(.on) .tr-f{display:none}'+
+ '.md.md-rail{display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:start}'+
+ '.md-rail>.md-list{width:auto;max-width:none;min-width:0;position:sticky;top:12px}'+
+ '.rail{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}'+
+ '.rail li{margin:0}'+
+ '.rail-b{width:48px;height:48px;padding:0;border-radius:50%;border:2px solid rgba(127,127,140,.35);background:transparent;color:inherit;font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}'+
+ '.rail-b svg{width:20px;height:20px}'+
+ '.rail-done .rail-b{background:rgba(106,82,224,.14);border-color:#6a52e0}'+
+ '.rail-cur .rail-b{box-shadow:0 0 0 3px rgba(106,82,224,.30)}'+
+ '.rail-on .rail-b{background:#4A35D0;border-color:#4A35D0;color:#fff}';
  document.head.appendChild(e); })();
 
 /* ---------- ROTEIRO ---------- */
@@ -556,7 +565,9 @@ semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
         UI.card({id:'r-ent-'+n,title:'Entrega da semana',body:'<p>'+UI.esc(w.entrega.join(' '))+'</p>'+UI.ck('ent'+n,'Entrega feita','Marque quando o quadro ou mapa estiver pronto.')+UI.field('Onde guardei a entrega (opcional)',UI.ta('','semanas.'+n+'.entregaObs'))})+
         UI.card({id:'r-intro-'+n,title:'Como ler o roteiro',collapsed:true,body:'<p class="note">'+UI.esc(Data.roteiro.intro)+'</p>'}); }
     else det='<div class="card"><div class="card-b">'+UI.empty({em:'notes',text:'Escolha uma semana para ver os 6 dias e a entrega.'})+'</div></div>';
-    return {md:{list,detail:det,has:!!w,title:'Semana '+n}, primary:w?pri('Fechar a semana','check','fechar-sem',String(n)):pri('Ir para a semana atual','go','open','sem-'+cur)}; },
+    const isSem=/^sem-/.test(id||'')&&!!w;
+    const rail='<ol class="rail" aria-label="Semanas">'+Data.roteiro.semanas.map((x,i)=>{ const m=i+1, k=D.progSem(m); return '<li class="'+(k===6?'rail-done ':'')+(m===cur?'rail-cur ':'')+(m===n?'rail-on':'')+'"><button type="button" class="rail-b" data-act="open" data-arg="sem-'+m+'" aria-label="Semana '+m+', '+k+' de 6 dias"'+(m===n?' aria-current="true"':'')+' title="Semana '+m+'">'+((k===6&&m!==n)?UI.ic('check'):m)+'</button></li>'; }).join('')+'</ol>';
+    return {md:{list:isSem?rail:list,rail:isSem,detail:det,has:!!w,title:'Semana '+n}, primary:w?pri('Fechar a semana','check','fechar-sem',String(n)):pri('Ir para a semana atual','go','open','sem-'+cur)}; },
   ajustes(){ const pd=D.pendentes();
     const lista=pd.length?'<ul class="list">'+pd.map(p=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">Semana '+p.n+' · '+Data.dias[p.i]+' '+D.dm(p.t)+'</div>'+(p.m?'<div class="s">'+UI.esc(p.m)+'</div>':'')+'</div>'+UI.btn({label:'Abrir semana',act:'open-sem',arg:String(p.n),cls:'sm'})+UI.btn({label:'Resolvi',act:'resolvi',arg:p.n+'|'+p.i,cls:'sm'})+'</div></li>').join('')+'</ul>':UI.empty({em:'leaf',text:'Nenhum dia pendente. Se perder um dia, registre aqui: nada é comprimido.'});
     return {body:UI.card({id:'r-pend',title:'Dias pendentes',body:lista})+UI.card({id:'r-aj',title:'Regras de ajuste do guia',body:'<ul class="list">'+Data.ajustes.map(a=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">'+a[0]+'</div><div class="note">'+a[1]+'</div></div></div></li>').join('')+'</ul>'}),
@@ -1489,7 +1500,7 @@ const App = {
       '<div class="subtabs" role="tablist" aria-label="Sub-abas">'+tabsHTML+'</div></header>';
     let content;
     if(r.md){ let det=r.md.detail; if(wide&&hasD&&r.md.dseg){ det='<div class="subtabs" role="tablist" aria-label="Sub-abas do assunto" style="padding:0;margin:0 0 12px">'+r.md.dseg.map(([id,l])=>'<button role="tab" type="button" data-act="dsub" data-arg="'+id+'" aria-selected="'+((S.dsub[S.tab]||'visao')===id)+'">'+l+'</button>').join('')+'</div>'+det; }
-      content=wide?'<div class="md'+(r.md.full?' md-full':'')+'"><aside class="md-list">'+r.md.list+'</aside><section class="md-detail">'+det+'</section></div>':(hasD?det:r.md.list); }
+      content=wide?'<div class="md'+(r.md.full?' md-full':'')+(r.md.rail?' md-rail':'')+'"><aside class="md-list">'+r.md.list+'</aside><section class="md-detail">'+det+'</section></div>':(hasD?det:r.md.list); }
     else content=r.body;
     if(!im) content=(r.first||'')+Guia.topo(r)+content+(S.tab==='biblioteca'?Meus.card():'');
     document.getElementById('main').innerHTML=head+'<div class="lay"><div class="page'+(keep?'':' enter')+'">'+content+'</div>'+(S.tab==='hoje'?App.rail():'')+'</div>';
