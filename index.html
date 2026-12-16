@@ -1634,6 +1634,7 @@ const Rev = {
     Rev.tipos(id).forEach(tag=>{ const k=id+'|'+base+'|'+tag; if(Store.getp(['revisoes',k])) return;
       Store.setp(['revisoes',k],{a:id,base:base,tag:tag,prox:Rev.mais(t,Rev.dias[tag]),feita:'',hist:[]},true); novos++; });
     return {novos}; },
+  hojeOk(id){ const base=D.iso(D.today()), r=Store.data.revisoes||{}; for(const k in r) if(r[k]&&r[k].a===id&&r[k].base===base) return true; return false; },
   desfazer(id){ const base=D.iso(D.today()), r=Store.data.revisoes; let n=0;
     for(const k in r){ if(r[k]&&r[k].a===id&&r[k].base===base&&!(r[k].hist&&r[k].hist.length)){ delete r[k]; n++; } }
     Store.save(); return n; },
@@ -1919,15 +1920,15 @@ Screens.hoje={
     const feitos=Data.blocos.filter((b,i)=>S.checks['blk'+i]).length;
     const red=(Foco.cansaco(iso)==='sim'&&[1,2].indexOf(Foco.energia(iso))>=0)?Foco.RED:null;
     const nx=Data.blocos.findIndex((b,i)=>!S.checks['blk'+i]&&(!red||red.indexOf(i)>=0));
-    const blocos=UI.card({id:'h-blocos',collapsed:true,sum:feitos+' de '+Data.blocos.length+' blocos feitos',title:'Blocos do dia · 240 min',action:'<span class="tag">'+feitos+' de '+Data.blocos.length+'</span> '+UI.btn({label:'Concluir o dia',act:'concluir',cls:'sm'}),
+    const dia=(Store.data.dias[iso]||{});
+    const blocos=UI.card({id:'h-blocos',collapsed:true,sum:feitos+' de '+Data.blocos.length+' blocos feitos',title:'Blocos do dia · 240 min',action:'<span class="tag">'+feitos+' de '+Data.blocos.length+'</span> '+(dia.concluido?UI.tag('ok','Dia concluído')+' ':'')+UI.btn({label:dia.concluido?'Reabrir o dia':'Concluir o dia',act:'concluir',cls:'sm'}),
       body:'<div class="bgrid">'+Data.blocos.map((b,i)=>{ const ok=S.checks['blk'+i];
         return '<div class="bcard'+(ok?' ok':'')+(i===nx?' next':'')+'"><div class="bt">'+UI.cbx('blk'+i,'Marcar '+b[0],ok)+'<div class="grow"><div class="t">'+b[0]+'</div><div class="s">'+b[1]+' min'+(ok?' · feito':'')+'</div></div>'+(i===nx?UI.tag('ok','Próximo'):'')+'</div>'+
           '<p class="sub">'+UI.esc(b[2])+'</p>'+UI.bar(ok?100:0,'teal')+UI.btn({label:ok?'Refazer bloco':'Iniciar bloco',icon:'play',act:'timer',arg:'bloco|'+i,cls:'sm'})+'</div>'; }).join('')+'</div>'});
-    const dia=(Store.data.dias[iso]||{});
     /* mesa do dia: uma coisa de cada vez; o resto fica recolhido */
     const atual=nx>=0?Data.blocos[nx]:null, depois=nx>=0?Data.blocos.slice(nx+1).find((b,k)=>!S.checks['blk'+(nx+1+k)]):null;
     const mesa='<section class="mesa" aria-label="Mesa do dia"><div class="passos" role="list" aria-label="Blocos do dia">'+Data.blocos.map((b,i)=>'<span role="listitem" class="passo'+(S.checks['blk'+i]?' ok':i===nx?' now':'')+'" aria-label="Bloco '+(i+1)+(S.checks['blk'+i]?', feito':i===nx?', agora':'')+'">'+(S.checks['blk'+i]?'✓':(i+1))+'</span>').join('')+'</div>'+
-      (atual?'<div class="mesa-k">Agora · '+atual[1]+' min</div><h2 class="mesa-t">'+UI.esc(atual[0])+'</h2><p class="mesa-d">'+UI.esc(atual[2])+'</p>'+(depois?'<p class="mesa-n">Depois: '+UI.esc(depois[0])+'</p>':'<p class="mesa-n">Este é o último bloco.</p>'):'<div class="mesa-k">Dia completo</div><h2 class="mesa-t">Tudo feito por hoje</h2><p class="mesa-d">Conclua o dia ou faça uma revisão leve.</p>')+'</section>';
+      (dia.concluido?'<div class="mesa-k">Dia concluído</div><h2 class="mesa-t">Dia concluído e salvo</h2><p class="mesa-d">'+(dia.pendencia?'Pendência anotada: '+UI.esc(dia.pendencia):'Bom descanso. Amanhã você retoma.')+'</p>':atual?'<div class="mesa-k">Agora · '+atual[1]+' min</div><h2 class="mesa-t">'+UI.esc(atual[0])+'</h2><p class="mesa-d">'+UI.esc(atual[2])+'</p>'+(depois?'<p class="mesa-n">Depois: '+UI.esc(depois[0])+'</p>':'<p class="mesa-n">Este é o último bloco.</p>'):'<div class="mesa-k">Dia completo</div><h2 class="mesa-t">Tudo feito por hoje</h2><p class="mesa-d">Conclua o dia ou faça uma revisão leve.</p>')+'</section>';
     return {first:hero, body:Bib.lembrete()+retif+avisos+mesa+plano+blocos+minis, primary:!Sim.feitos().some(f=>f.modo==='diag')?pri('Fazer o diagnóstico','play','goto','treinar/simulado'):dia.concluido?pri('Reabrir o dia','check','concluir'):(nx>=0?pri('Iniciar: '+Data.blocos[nx][0],'play','timer','bloco|'+nx):pri('Concluir o dia','check','concluir'))}; },
   revisoes(){ return {body:UI.card({id:'h-rev',title:'Revisões de hoje',action:Rev.vencidas().length?'':UI.btn({label:'Ir ao Edital',act:'goto',arg:'edital/esp',cls:'sm'}),
       body:Rev.cardBody('hoje')})+Rev.integradaCard()+
@@ -2005,11 +2006,11 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
       UI.card({id:'a-fontes-'+id,title:'Fontes',action:UI.tag('nt','Do guia')+' '+UI.btn({label:'Biblioteca',act:'goto',arg:'biblioteca/fontes',cls:'sm'}),body:'<p>'+UI.esc(c.fontes||'')+'</p>'+Bib.doAssunto(c.fontes||'')+'</p><p class="note" style="margin-top:8px">Links e status de cada fonte: Biblioteca › Fontes.</p>'})+
       Rev.cardAssunto(id)+DiaD.hist(id);
 
-    primary=pri('Marcar estudado hoje','check','estudei',id); }
+    primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
   else if(ds==='etapas'){ const fe=Data.etapas.filter((e,i)=>S.checks['et:'+id+':'+i]).length; body=head+UI.card({id:'a-et-'+id,title:'As 6 etapas deste assunto',action:'<span class="tag'+(fe===6?' ok':'')+'">'+fe+' de 6</span>',body:Data.etapas.map((e,i)=>'<div class="dom-row">'+UI.ck('et:'+id+':'+i,'<b>'+(i+1)+'. '+e[0]+'</b>',e[1])+UI.field('Evidência de que foi feito',UI.ta('','etapas.'+id+'.'+i+'.ev'),e[2])+'</div>').join('')});
-    primary=pri('Marcar estudado hoje','check','estudei',id); }
+    primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
   else if(ds==='caderno'){ body=head+Cad.tela(id); fab=pri('Adicionar bloco','plus','cad','add:'+id+':end'); }
-    else if(ds==='fichas'){ body=head+Cad.ficha(id); primary=pri('Marcar estudado hoje','check','estudei',id); }
+    else if(ds==='fichas'){ body=head+Cad.ficha(id); primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
     else { const el=Err.lista().filter(e=>e.a===id); body=head+UI.card({id:'a-er-'+id,title:'Erros ligados a este assunto',action:el.length?'<span class="tag nt" style="margin-right:12px">'+el.length+'</span>':'',body:el.length?'<ul class="list">'+el.map(Err.item).join('')+'</ul>':UI.empty({em:'notebook',text:'Nenhum erro deste assunto. Quando errar uma questão, registre aqui.'})}); fab=pri('Registrar erro','plus','novo','erro'); }
   const dsegItems=[['visao','Visão geral'],['etapas','Etapas'],['caderno','Caderno'],['fichas','Fichas'],['erros','Erros']];
   return {body,primary,fab,dseg:dsegItems,title:f.a[1],crumbExtra:ex.curto}; }
@@ -3017,7 +3018,7 @@ const App = {
       case 'duvida': Nt.form('','duvida'); break;
       case 'nt': Nt.act(arg); break;
       case 'close': case 'close-ov': UI.close(); break;
-      case 'concluir': { const i=D.iso(D.today()); UI.sheet({title:'Concluir o dia',focus:1,body:'<p>O que ficou pendente hoje?</p>'+UI.field('Pendências','<textarea data-store="dias.'+i+'.pendencia" placeholder="Escreva aqui (opcional)">'+UI.esc(Store.getp(['dias',i,'pendencia'])||'')+'</textarea>')+'<div class="row-btns">'+UI.btn({label:'Voltar',act:'close'})+UI.btn({label:'Salvar e concluir',style:'primary',act:'concluir-ok'})+'</div>'}); break; }
+      case 'concluir': { const i=D.iso(D.today()); if(Store.getp(['dias',i,'concluido'])){ Store.setp(['dias',i,'concluido'],false); UI.toast('Dia reaberto'); App.render(true); break; } UI.sheet({title:'Concluir o dia',focus:1,body:'<p>O que ficou pendente hoje?</p>'+UI.field('Pendências','<textarea data-store="dias.'+i+'.pendencia" placeholder="Escreva aqui (opcional)">'+UI.esc(Store.getp(['dias',i,'pendencia'])||'')+'</textarea>')+'<div class="row-btns">'+UI.btn({label:'Voltar',act:'close'})+UI.btn({label:'Salvar e concluir',style:'primary',act:'concluir-ok'})+'</div>'}); break; }
       case 'perdi': { const t=D.today(); let n=D.semAtual(), i=Math.max(0,Math.min(5,(t.getDay()+6)%7)); if(arg){ const q=arg.split('|'); n=+q[0]; i=+q[1]; }
         UI.sheet({title:'Perdi um dia',focus:1,body:'<p>O dia fica como pendente e o resto do plano não muda. O pendente aparece nas revisões diárias.</p><div class="two">'+
           UI.field('Semana','<select id="pd-s">'+[1,2,3,4,5,6,7,8,9,10].map(k=>'<option value="'+k+'"'+(k===n?' selected':'')+'>Semana '+k+'</option>').join('')+'</select>')+
@@ -4027,7 +4028,7 @@ const DiaD={
         UI.card({id:'dia-q-'+iso,title:'Praticar',body:'<div class="row-btns">'+UI.btn({label:'Registrar erro',act:'dia-erro',arg:iso,style:'secondary'})+UI.btn({label:'Resolver questões',act:'goto',arg:'treinar/treino',style:'secondary'})+UI.btn({label:'Cronômetro livre',act:'timer',arg:'livre|0',style:'secondary'})+'</div>'}); }
     else if(ds==='revisar'){ body=head+(ass.length?ass.map(a=>Rev.cardAssunto(a)).join(''):DiaD.semAss('Escolha primeiro os assuntos deste dia, na aba Registro.'))+
         UI.card({id:'dia-rv-'+iso,title:'Outros recursos',body:'<div class="row-btns">'+UI.btn({label:'Flashcards',act:'goto',arg:'revisar/cards',style:'secondary'})+UI.btn({label:'Fichário de revisões',act:'goto',arg:'revisar/fila',style:'secondary'})+UI.btn({label:'Registrar dúvida',act:'duvida',style:'secondary'})+'</div>'}); }
-    else { const marc=ass.length&&hoje?ass.map(a=>UI.btn({label:'Marcar estudado hoje: '+findAssunto(a).a[1],act:'estudei',arg:a,cls:'sm'})).join(''):'';
+    else { const marc=ass.length&&hoje?ass.map(a=>Rev.hojeOk(a)?UI.tag('ok','Estudado hoje: '+findAssunto(a).a[1])+' '+UI.btn({label:'Desfazer',act:'desmarcar',arg:a,cls:'sm'}):UI.btn({label:'Marcar estudado hoje: '+findAssunto(a).a[1],act:'estudei',arg:a,cls:'sm'})).join(''):'';
       body=head+UI.card({id:'dia-fe-'+iso,title:'Fechar o dia',body:
         DiaD.campo(iso,'tres','Resumo em 3 linhas','O que fica deste dia, em poucas palavras')+
         DiaD.campo(iso,'pend','O que ficou pendente para o próximo dia','')+
