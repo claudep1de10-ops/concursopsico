@@ -335,7 +335,9 @@ const Sim={
   dia:i=>i.split('-').reverse().slice(0,2).join('/'),
   calc(x){ const p={esp:0,por:0,pol:0}, erros=[]; let ac=0;
     Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let n=a;n<=b;n++){ if(x.r[n]&&x.r[n]===x.g[n]){p[k]++;ac++;} else erros.push([n,k]); } });
-    const eq=Math.round(ac*50/Sim.total(x.modo)); return {p,ac,erros,eq,nota:eq*2}; },
+    /* projeção em 50: cada eixo com o peso que tem na prova real (25/15/10) */
+    let sm=0,w=0; Sim.areas(x.modo).forEach(([k,a,b])=>{ if(b>=a){ sm+=p[k]/(b-a+1)*Dz.W[k]; w+=Dz.W[k]; } });
+    const eq=w?Math.round(sm*50/w):0; return {p,ac,erros,eq,nota:eq*2}; },
   media(){ const f=Sim.feitos(); return f.length?Math.round(f.reduce((a,x)=>a+Sim.calc(x).eq,0)/f.length):null; },
   tempo(){ const x=Sim.atual(); if(!x) return ''; const e=Sim.seg(x), lim=Sim.MIN[x.modo]*60, q=Math.min(Sim.total(x.modo),Math.floor(e/216)+1);
     return '<div class="sim-tm">'+Sim.hms(lim-e)+'</div><p class="sub">'+(e>=lim?'Tempo esgotado. Encerre a prova.':'No ritmo de 3 min 36 s, você estaria na questão '+q+'.')+(x.ini?'':' Cronômetro pausado.')+'</p>'; },
@@ -357,12 +359,12 @@ const Sim={
   resultado(){ const f=Sim.feitos(); if(!f.length) return '';
     const x=f.find(v=>v.id===S.sel.sim)||f[f.length-1], c=Sim.calc(x), curto=Sim.total(x.modo)<50;
     const li=(t,d)=>'<li><div class="li"><div class="grow">'+t+'</div>'+d+'</div></li>';
-    return UI.card({id:'res-um',title:Sim.nome(x.modo)+' de '+Sim.dia(x.data),body:'<p><b>'+c.ac+' de '+Sim.total(x.modo)+' acertos</b> · nota '+(curto?'estimada ':'')+c.nota+'</p><div class="chips" style="gap:6px;margin:0 0 8px">'+UI.tag('ok',c.ac+(c.ac===1?' acerto':' acertos'))+UI.tag('alta',c.erros.length+(c.erros.length===1?' erro':' erros'))+UI.tag('warn',Object.keys(x.m||{}).filter(q=>x.m[q]).length+' com dúvida')+'</div>'+(curto?'<p class="sub">Estimativa em 50 questões: '+c.eq+' acertos.</p>':'')+
-        '<p class="sub">Mínimo 25: '+(c.eq>=25?'alcançado':'faltam '+(25-c.eq))+'. Meta 35: '+(c.eq>=35?'alcançada':'faltam '+(35-c.eq))+'.</p><ul class="list">'+
-        Sim.areas(x.modo).map(([k,a,b])=>li(Sim.N[k]+'<div class="s">tempo '+Sim.hms(x.t[k])+'</div>'+UI.bar(Math.round(c.p[k]/(b-a+1)*100),k),'<b>'+c.p[k]+' de '+(b-a+1)+'</b>')).join('')+li('Tempo total',Sim.hms(x.seg))+'</ul>'})+
+    const br=c.erros.filter(([n])=>!x.r[n]).length, dv=Object.keys(x.m||{}).filter(q=>x.m[q]), seg=dv.filter(n=>x.r[n]&&x.r[n]===x.g[n]).length;
+    return UI.card({id:'res-um',title:Sim.nome(x.modo)+' de '+Sim.dia(x.data),body:'<div class="dz-kpis">'+Dz.kpi(c.ac+'/'+Sim.total(x.modo),'acertos','ok')+Dz.kpi(c.erros.length-br,'erradas','bad')+Dz.kpi(br,'em branco','mid')+Dz.kpi(seg,'acertos com dúvida','mid')+'</div>'+
+        Sim.areas(x.modo).filter(([k,a,b])=>b>=a).map(([k,a,b])=>{ const n=b-a+1, t=x.t[k]/n; return Dz.linha(k,c.p[k]+' de '+n,c.p[k]/n,Data.eixos[k].meta/Data.eixos[k].q,t?Math.floor(t/60)+' min '+Math.round(t%60)+' s por questão'+(t>216?', acima do ritmo de 3 min 36 s':''):'tempo não registrado'); }).join('')+
+        '<p class="note">Tempo total: '+Sim.hms(x.seg)+(curto?'. Prova curta: a projeção em 50 é uma estimativa.':'.')+'</p>'})+
       UI.card({id:'res-err',title:'Erros deste simulado',collapsed:c.erros.length>5,sum:D.plural(c.erros.length,'erro','erros')+'. Já estão no caderno de erros.',body:(c.erros.length?'<p class="note">Estes erros entraram sozinhos em Revisar › Erros. Falta só classificar o tipo de cada um, quando você puder.</p><ul class="list">'+c.erros.map(([n,k])=>{ const eid=Sim.eid(x,n), e=eid&&Store.getp(['erros',eid]); return li('Questão '+n+(Sim.cod(x,n)?' ('+Sim.cod(x,n)+')':'')+' · '+Sim.N[k]+'<div class="s">sua resposta '+(x.r[n]||'em branco')+' · gabarito '+x.g[n]+(x.m[n]?' · com dúvida':'')+'</div>',e?Sim.bt(Err.cl(e)?'Editar':'Classificar','erro:'+x.id+':'+n):Sim.bt('Registrar','reg:'+x.id+':'+n)); }).join('')+'</ul>':'<p>Nenhum erro neste simulado.</p>')+(function(){ const dc=[]; Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let q=a;q<=b;q++) if(x.m&&x.m[q]&&x.r[q]&&x.r[q]===x.g[q]) dc.push(q); }); if(!dc.length) return '';
         const falta=dc.filter(q=>!Sim.eid(x,q)).length; return '<p class="sub" style="margin-top:14px"><b>Acertou com dúvida:</b> questão'+(dc.length>1?'s ':' ')+dc.join(', ')+'. O guia manda tratar acerto sem segurança como erro (T5).</p>'+(falta?'<div class="row-btns">'+Sim.bt('Registrar como T5','chutes:'+x.id)+'</div>':'<p class="note">Já registradas no caderno.</p>'); })()})+
-      UI.card({id:'res-graf',title:'Evolução (acertos em 50)',body:Sim.grafico(f)})+
       UI.card({id:'res-hist',title:'Histórico',body:'<ul class="list">'+f.slice().reverse().map(v=>li(Sim.nome(v.modo)+' · '+Sim.dia(v.data)+'<div class="s">'+Sim.calc(v).ac+' de '+Sim.total(v.modo)+'</div>',Sim.bt('Ver','ver:'+v.id)+Sim.bt('Apagar','apagar:'+v.id,'danger'))).join('')+'</ul>'}); },
   act(arg){ const [a,b,c]=String(arg).split(':'), x=Sim.atual(), o=x&&Store.data.simulados[x.id];
     const pergunta=(titulo,texto,ok,acao)=>UI.sheet({title:titulo,body:'<p>'+texto+'</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+Sim.bt(ok,acao,'danger solid')+'</div>'});
@@ -374,6 +376,7 @@ const Sim={
     else if(a==='reg'){ const v=Store.data.simulados[b]; if(v){ Sim.registra(Object.assign({id:b},v),{so:+c}); UI.toast('Erro registrado no caderno'); } }
     else if(a==='chutes'){ const v=Store.data.simulados[b]; if(v){ const n=Sim.registra(Object.assign({id:b},v),{chutes:true}); UI.toast(n?D.plural(n,'questão registrada','questões registradas')+' como T5':'Nada novo para registrar'); } }
     else if(a==='tela'){ Sim.cheia(!S.full); }
+    else if(a==='serie') S.sel.serie=b;
     else if(!o) return;
     else if(a==='r'||a==='g'){ if(a==='r') Sim.conta(o,+b); if(o[a][b]===c) delete o[a][b]; else o[a][b]=c; }
     else if(a==='m'){ Sim.conta(o,+b); o.m[b]=!o.m[b]; }
@@ -387,6 +390,55 @@ const Sim={
     else if(a==='fim'){ Sim.cheia(false); o.fase='fim'; S.sel.sim=x.id; Sim.registra(Object.assign({id:x.id},o)); o.reg=true; Auto.dom(Auto.aSim(Object.assign({id:x.id},o))); Store.save(); App.go('treinar','resultados'); return; }
     Store.save(); App.render(a!=='iniciar'&&a!=='encerrar'); }
 };
+/* ===== DESEMPENHO (Treinar › Resultados) ===== */
+const Dz={
+  W:{esp:25,por:15,pol:10},
+  cor:v=>v>=35?'ok':v>=25?'mid':'bad',
+  kpi:(v,l,c)=>'<div class="dz-k '+(c||'')+'"><b>'+v+'</b><span>'+l+'</span></div>',
+  linha(k,val,p,meta,sub){ return '<div class="dz-l dz-'+k+'"><div><b>'+Sim.N[k]+'</b><strong>'+val+'</strong></div><div class="dz-bar"><i style="width:'+Math.round(p*100)+'%"></i><em style="left:'+Math.round(meta*100)+'%"></em></div><small>'+sub+'</small></div>'; },
+  /* todas as respostas: treino (histórico de cada questão) + simulados com questões do banco; em branco conta como erro */
+  respostas(){ const L=[];
+    Object.values(Store.data.questoes||{}).forEach(q=>(q.hist||[]).forEach(h=>L.push({d:h.d,ok:!!h.ok,a:q.a,k:Qz.eixo(q),t:1})));
+    Sim.feitos().forEach(x=>{ if(x.qs) Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let n=a;n<=b;n++){ const q=Sim.bq(x.qs[n]); if(q) L.push({d:x.data,ok:!!x.r[n]&&x.r[n]===x.g[n],a:q.a,k}); } }); });
+    return L; },
+  pct:L=>L.length?Math.round(L.filter(r=>r.ok).length*100/L.length):null,
+  dias:n=>D.iso(new Date(D.today().getTime()-n*864e5)),
+  grafico(f){ const s=S.sel.serie||'tot';
+    const pts=f.map(x=>{ const c=Sim.calc(x); if(s==='tot') return {x,v:c.eq}; const a=Sim.areas(x.modo).find(a=>a[0]===s), n=a[2]-a[1]+1; return n>0?{x,v:Math.round(c.p[s]*100/n)}:null; }).filter(Boolean).slice(-8);
+    const max=s==='tot'?50:100, meta=s==='tot'?35:Math.round(Data.eixos[s].meta*100/Data.eixos[s].q), min=s==='tot'?25:null;
+    const X=i=>pts.length<2?185:44+i*280/(pts.length-1), Y=v=>170-v*150/max;
+    const zona=(a,b,c)=>'<rect class="z-'+c+'" x="28" y="'+Y(b)+'" width="312" height="'+(Y(a)-Y(b))+'"/>';
+    const marca=(v,t)=>'<line x1="28" x2="340" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="24" y="'+(Y(v)+4)+'" text-anchor="end">'+t+'</text>';
+    return '<div class="dz-chips">'+[['tot','Total']].concat(Object.entries(Sim.N)).map(([k,l])=>'<button type="button" class="dz-'+k+(k===s?' on':'')+'" aria-pressed="'+(k===s)+'" data-act="sim" data-arg="serie:'+k+'">'+l+'</button>').join('')+'</div>'+
+      '<svg class="dz-svg dz-'+s+'" viewBox="0 0 350 196" role="img" aria-label="Evolução: '+pts.map(p=>Sim.dia(p.x.data)+' '+p.v).join(', ')+'">'+(min?zona(0,min,'bad')+zona(min,meta,'mid')+zona(meta,max,'ok')+marca(min,min):zona(0,meta,'mid')+zona(meta,max,'ok'))+marca(meta,meta)+
+      '<polyline points="'+pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')+'"/>'+pts.map((p,i)=>'<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="6"/><text class="v" x="'+X(i)+'" y="'+(Y(p.v)-10)+'" text-anchor="middle">'+p.v+'</text><text x="'+X(i)+'" y="190" text-anchor="middle">'+Sim.dia(p.x.data)+'</text>').join('')+'</svg>'+
+      '<p class="note">'+(s==='tot'?'Acertos projetados em 50. Linhas: mínimo 25 e meta 35.':'% de acerto no eixo. Linha: meta de '+meta+'%.')+(f.length>8?' Últimos 8 simulados.':'')+'</p>'; },
+  painel(){ const f=Sim.feitos(), R=Dz.respostas(); let h='';
+    if(f.length){ const v=f.map(x=>Sim.calc(x).eq), u=v[v.length-1], d=v.length>1?u-v[v.length-2]:null, ult=v.slice(-3), m=Math.round(ult.reduce((a,b)=>a+b)/ult.length), c=Dz.cor(u);
+      h+=UI.card({id:'dz-hoje',title:'Onde você está',body:'<div class="dz-hero '+c+'"><b>'+u+'<small>/50</small></b><span>'+(u>=35?'Acima da meta de segurança':u>=25?'Habilitada; faltam '+(35-u)+' para a meta':'Faltam '+(25-u)+' para o mínimo')+'</span></div><div class="dz-bar dz-escala '+c+'"><i style="width:'+u*2+'%"></i><em style="left:50%"></em><em style="left:70%"></em></div><div class="dz-kpis">'+
+        Dz.kpi(d===null?'—':(d>0?'+':'')+d,'desde o anterior',d>0?'ok':d<0?'bad':'')+Dz.kpi(m,'média dos últimos '+ult.length,Dz.cor(m))+Dz.kpi(Math.max(...v),'melhor resultado',Dz.cor(Math.max(...v)))+'</div><p class="note">Último simulado, projetado com os pesos da prova (25, 15 e 10 questões).</p>'});
+      h+=UI.card({id:'dz-evo',title:'Evolução nos simulados',body:Dz.grafico(f)});
+    } else h+=UI.card({id:'t-res',title:'Evolução por simulado',body:UI.empty({em:'trend',text:'Faça o primeiro simulado para ver sua projeção de nota e a evolução.'})});
+    /* por eixo: últimos 3 simulados; sem simulado, usa o treino */
+    const E=Object.keys(Sim.N).map(k=>{ let ac=0,n=0; f.slice(-3).forEach(x=>{ const a=Sim.areas(x.modo).find(a=>a[0]===k); ac+=Sim.calc(x).p[k]; n+=a[2]-a[1]+1; });
+      const tr=R.filter(r=>r.t&&r.k===k), sim=n?ac/n:null, p=sim!==null?sim:(tr.length?Dz.pct(tr)/100:null);
+      return {k,p,tr,sim,falta:p===null?0:Math.max(0,Data.eixos[k].meta-p*Data.eixos[k].q)}; });
+    const foco=E.slice().sort((a,b)=>b.falta-a.falta)[0];
+    h+=UI.card({id:'dz-eixos',title:'Por eixo',body:(foco.falta>=.5?'<p class="dz-foco dz-'+foco.k+'">Priorize <b>'+Sim.N[foco.k]+'</b>: faltam cerca de '+Math.ceil(foco.falta)+' acertos para a meta.</p>':'')+
+      E.map(e=>Dz.linha(e.k,e.p===null?'sem dados':Math.round(e.p*100)+'%',e.p||0,Data.eixos[e.k].meta/Data.eixos[e.k].q,'Meta '+Data.eixos[e.k].meta+' de '+Data.eixos[e.k].q+' · '+(e.sim!==null?'simulados':'treino')+(e.sim!==null&&e.tr.length?' · no treino: '+Dz.pct(e.tr)+'% em '+e.tr.length:''))).join('')+'<p class="note">O traço na barra é a meta sugerida pelo guia.</p>'});
+    const T=R.filter(r=>r.t);
+    if(T.length){ const a=T.filter(r=>r.d>Dz.dias(14)), b=T.filter(r=>r.d<=Dz.dias(14)&&r.d>Dz.dias(28)), pa=Dz.pct(a), pb=Dz.pct(b);
+      const sem=[5,4,3,2,1,0].map(i=>{ const l=T.filter(r=>r.d>Dz.dias(7*i+7)&&r.d<=Dz.dias(7*i)); return {l,ok:l.filter(r=>r.ok).length,r:i?Sim.dia(Dz.dias(7*i)):'hoje'}; }), mx=Math.max(1,...sem.map(s=>s.l.length));
+      h+=UI.card({id:'dz-treino',title:'Treino de questões',body:'<div class="dz-kpis">'+Dz.kpi(T.length,'respostas no total')+Dz.kpi(pa===null?'—':pa+'%','acerto em 14 dias')+Dz.kpi(pa===null||pb===null?'—':(pa>pb?'+':'')+(pa-pb),'pontos vs. 14 dias antes',pa>pb&&pb!==null?'ok':pb!==null&&pa!==null&&pa<pb?'bad':'')+'</div><div class="dz-sem">'+
+        sem.map(s=>'<div aria-label="'+s.r+': '+s.ok+' acertos em '+s.l.length+'"><b>'+(s.l.length||'')+'</b><span><i class="bad" style="height:'+(s.l.length-s.ok)*90/mx+'px"></i><i class="ok" style="height:'+s.ok*90/mx+'px"></i></span><small>'+s.r+'</small></div>').join('')+'</div><p class="note">Respostas em blocos de 7 dias (data final): verde acertos, vermelho erros.</p>'}); }
+    const M={}; R.forEach(r=>{ if(findAssunto(r.a)) (M[r.a]=M[r.a]||[]).push(r); });
+    const fr=Object.entries(M).filter(([a,l])=>l.length>=3&&Dz.pct(l)<70).sort((a,b)=>Dz.pct(a[1])-Dz.pct(b[1])).slice(0,5);
+    const er=Data.erros.map((t,i)=>[t[0],Err.lista().filter(e=>e.tipo!==''&&+e.tipo===i).length]).filter(t=>t[1]).sort((a,b)=>b[1]-a[1]), tot=er.reduce((s,t)=>s+t[1],0);
+    if(fr.length||er.length) h+=UI.card({id:'dz-fracos',title:'O que reforçar',body:(fr.length?'<h3>Assuntos com menor acerto</h3>'+fr.map(([a,l])=>{ const p=Dz.pct(l); return '<div class="dz-l '+(p<50?'bad':'mid')+'"><div><b>'+UI.esc(findAssunto(a).a[1])+'</b><strong>'+p+'%</strong></div><div class="dz-bar"><i style="width:'+p+'%"></i></div><small>'+l.length+' respostas</small></div>'; }).join(''):'')+
+      (er.length?'<h3>Por que você erra</h3>'+er.map(([n,q],i)=>'<div class="dz-l c'+i%5+'"><div><b>'+UI.esc(n)+'</b><strong>'+q+'</strong></div><div class="dz-bar"><i style="width:'+q*100/tot+'%"></i></div></div>').join(''):'')});
+    return h; }
+};
+
 /* tempo por área automático: o intervalo desde a última marcação vai para a área da questão marcada */
 Sim.conta=function(o,n){ if(o.fase!=='prova') return; const ar=Sim.areas(o.modo).find(([k,a,b])=>n>=a&&n<=b); if(!ar) return; const run=o.ini; o.area=ar[0]; Sim.fecha(o); if(run) o.ini=Date.now(); };
 /* erros do simulado vão sozinhos para o caderno de erros (Revisar › Erros), sem preencher nada na hora */
@@ -689,9 +741,7 @@ Screens.treinar={
       '<p class="note" style="margin-top:8px">Ritmo: 3 min 36 s por questão. Sem questões suas, o simulado vira uma folha de respostas em branco com cronômetro.</p>'})+
       UI.card({id:'t-cal',title:'Calendário dos simulados do guia',body:'<ul class="list">'+Data.simulados.map(s=>'<li><div class="li"><div class="grow"><div class="t">'+s[0]+'</div><div class="s">'+s[1]+'</div></div></div></li>').join('')+'</ul>'}),
       primary:pri('Iniciar simulado','play','sim','iniciar')}; },
-  resultados(){ return {body:(Sim.resultado()||UI.card({id:'t-res',title:'Evolução por simulado',body:UI.empty({em:'trend',text:'Ainda não há simulados. Faça o primeiro para ver acertos por eixo, nota e evolução.'})}))+
-      UI.card({id:'t-metas',title:'Metas por eixo',body:'<ul class="list">'+Object.keys(Data.eixos).map(k=>'<li><div class="li"><div class="grow">'+UI.eixoTag(k)+'<div class="s">'+Data.eixos[k].q+' questões</div></div><b>meta '+Data.eixos[k].meta+' acertos</b></div></li>').join('')+'<li><div class="li"><div class="grow"><b>Total</b><div class="s">Mínimo 25 acertos (50 pontos) · meta 35 (70 pontos)</div></div></div></li></ul>'+
-        '<p class="note">As metas por eixo são sugestão do guia. Ajuste depois do simulado diagnóstico.</p>'}),
+  resultados(){ return {body:'<div class="dz">'+Dz.painel()+Sim.resultado()+'</div>',
       primary:pri('Fazer um simulado','treinar','goto','treinar/simulado')}; }
 };
 
