@@ -565,7 +565,7 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
       Rev.cardAssunto(id)+DiaD.hist(id);
 
     primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
-  else if(ds==='etapas'){ const fe=Data.etapas.filter((e,i)=>S.checks['et:'+id+':'+i]).length; body=head+UI.card({id:'a-et-'+id,title:'As 6 etapas deste assunto',action:'<span class="tag'+(fe===6?' ok':'')+'">'+fe+' de 6</span>',body:Data.etapas.map((e,i)=>'<div class="dom-row">'+UI.ck('et:'+id+':'+i,'<b>'+(i+1)+'. '+e[0]+'</b>',e[1])+UI.field('Evidência de que foi feito',UI.ta('','etapas.'+id+'.'+i+'.ev'),e[2])+'</div>').join('')});
+  else if(ds==='etapas'){ body=head+Cad.etapas(id);
     primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
   else if(ds==='caderno'){ body=head+Cad.tela(id); fab=pri('Adicionar bloco','plus','cad','add:'+id+':end'); }
     else if(ds==='fichas'){ body=head+Cad.ficha(id); primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
@@ -709,16 +709,34 @@ const Cad={
     if(b.t==='lista') return b.itens.map((it,n)=>'<div class="lin">'+Cad.bt(it.ok?'✓':'','ok:'+a+':'+n,'chk'+(it.ok?' on':''))+Cad.inp(p+'itens.'+n+'.x',it.x,'Item')+Cad.bt('×','tira:'+a+':'+n)+'</div>').join('')+Cad.bt('+ Item','item:'+a);
     if(b.t==='quadro') return '<div class="tb"><table>'+b.cel.map((r,y)=>'<tr>'+r.map((v,x)=>'<td>'+Cad.inp(p+'cel.'+y+'.'+x,v,'Célula')+'</td>').join('')+'</tr>').join('')+'</table></div>'+[['+ Linha','l+'],['− Linha','l-'],['+ Coluna','c+'],['− Coluna','c-']].map(q=>Cad.bt(q[0],q[1]+':'+a)).join('');
     const e=Err.lista().filter(e=>e.a===id); return e.length?'<ul class="list">'+e.map(Err.item).join('')+'</ul>':'<p class="sub">Nenhum erro deste assunto.</p>'; },
+  resumo(b,id){ const t=s=>{ s=String(s||'').replace(/\s+/g,' ').trim(); return s.length>90?s.slice(0,90)+'…':s; };
+    if(b.t==='lista'){ const n=(b.itens||[]).filter(x=>x.ok).length; return n+' de '+(b.itens||[]).length+' itens marcados'; }
+    if(b.t==='quadro') return (b.cel||[]).length+' linhas × '+((b.cel||[])[0]||[]).length+' colunas';
+    if(b.t==='fonte') return t(b.x||b.url);
+    if(b.t==='erros'){ const n=Err.lista().filter(e=>e.a===id).length; return n?n+(n===1?' erro ligado':' erros ligados'):'Nenhum erro deste assunto'; }
+    return t(b.x); },
   tela(id){ const l=Cad.blocos(id), cor=Cad.cor[findAssunto(id).eixo];
-    return (Cad.lixo&&Cad.lixo.id===id?Cad.bt('Desfazer apagar','volta:'+id):'')+l.map((b,i)=>{ const a=id+':'+i;
-      return '<div class="blk cad" style="border-left:5px solid '+cor+'"><div class="cad-h"><b>'+UI.esc(b.h||Cad.T[b.t])+'</b>'+Cad.bt(b.fechado?'Abrir':'Recolher','fecha:'+a)+Cad.bt('Mais','mais:'+a).replace('<button','<button aria-label="Mais ações do bloco: '+UI.esc(b.h||Cad.T[b.t])+'"')+'</div>'+(b.fechado?'':Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i))+'</div>'+Cad.bt('+ Inserir aqui','add:'+id+':'+(i+1),'ins-c'); }).join(''); },
+    return (Cad.lixo&&Cad.lixo.id===id?Cad.bt('Desfazer apagar','volta:'+id):'')+l.map((b,i)=>{ const a=id+':'+i, nome=UI.esc(b.h||Cad.T[b.t]), mais=Cad.bt('Mais','mais:'+a).replace('<button','<button aria-label="Mais ações do bloco: '+nome+'"');
+      if(b.t==='desenho') return '<div class="blk cad" style="border-left:5px solid '+cor+'"><div class="cad-h"><b>'+nome+'</b>'+Cad.bt(b.fechado?'Abrir':'Recolher','fecha:'+a)+mais+'</div>'+(b.fechado?'':Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i))+'</div>'+Cad.bt('+ Inserir aqui','add:'+id+':'+(i+1),'ins-c');
+      const r=Cad.resumo(b,id);
+      return '<div class="blk cad" style="border-left:5px solid '+cor+'"><div class="cad-h"><b>'+nome+'</b>'+Cad.bt('Abrir','bl:'+a).replace('<button','<button aria-label="Abrir o bloco: '+nome+'"')+mais+'</div>'+(r?'<p class="sub">'+UI.esc(r)+'</p>':'<p class="sub">Vazio. Toque em Abrir para escrever.</p>')+'</div>'+Cad.bt('+ Inserir aqui','add:'+id+':'+(i+1),'ins-c'); }).join(''); },
+  blocoJanela(id,i){ const b=Cad.blocos(id)[i]; if(!b) return;
+    UI.sheet({title:b.h||Cad.T[b.t],body:'<div data-rr="1"><div data-cb="'+id+':'+i+'">'+Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i)+'</div></div><p class="note">O texto é salvo enquanto você digita.</p><div class="row-btns">'+UI.btn({label:'Concluir',act:'close',style:'primary'})+'</div>'}); },
   ficha(id){ const campos=Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?-1:i).filter(i=>i>=0), v=(Store.data.fichas||{})[id]||{}, n=campos.filter(i=>String(v[i]||'').trim()).length;
     return UI.card({id:'f-'+id,title:'Ficha: '+findAssunto(id).a[1],body:'<p class="sub">'+n+' de '+campos.length+' campos preenchidos.</p>'+UI.btn({label:n?'Continuar a ficha':'Preencher ficha',act:'cad',arg:'fw:'+id,style:'primary'})}); },
   fichaJanela(id){ const r=Rev.doAssunto(id).filter(x=>!x.feita);
     UI.sheet({title:'Ficha: '+findAssunto(id).a[1],body:'<div class="aviso info"><div><b>Nota de domínio: '+avgTxt(avgOf(id))+'</b>Próximas revisões: '+(r.length?r.map(x=>Rev.nome[x.tag]+' '+Rev.dm(x.prox)).join(' · '):'nenhuma')+'.</div></div><p class="note"><b>Quando preencher:</b> depois de ler a fonte, com ela fechada. Os campos de questões e erros, só depois de resolver as questões.</p><div class="fch-g">'+
       Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?'':UI.field(f,UI.ta('','fichas.'+id+'.'+i))).join('')+'</div><p class="note">O texto é salvo enquanto você digita.</p><div class="row-btns">'+UI.btn({label:'Concluir',act:'close',style:'primary'})+'</div>'}); },
+  etapas(id){ const ok=i=>!!S.checks['et:'+id+':'+i], fe=Data.etapas.filter((e,i)=>ok(i)).length;
+    return UI.card({id:'a-et-'+id,title:'As 6 etapas deste assunto',action:'<span class="tag'+(fe===6?' ok':'')+'">'+fe+' de 6</span>',
+      body:'<ul class="list">'+Data.etapas.map((e,i)=>'<li><div class="li"><div class="grow"><div class="t">'+(i+1)+'. '+UI.esc(e[0])+'</div></div>'+UI.tag(ok(i)?'ok':'nt',ok(i)?'feita':'pendente')+'</div></li>').join('')+'</ul>'+UI.btn({label:fe?'Continuar as etapas':'Abrir as etapas',act:'cad',arg:'ew:'+id,style:'primary'})}); },
+  etapasJanela(id){
+    UI.sheet({title:'Etapas: '+findAssunto(id).a[1],body:'<div data-rr="1"><p class="note">Marque cada etapa quando fizer e escreva a evidência. O texto é salvo enquanto você digita.</p>'+
+      Data.etapas.map((e,i)=>'<div class="dom-row">'+UI.ck('et:'+id+':'+i,'<b>'+(i+1)+'. '+e[0]+'</b>',e[1])+UI.field('Evidência de que foi feito',UI.ta('','etapas.'+id+'.'+i+'.ev'),e[2])+'</div>').join('')+'</div><div class="row-btns">'+UI.btn({label:'Concluir',act:'close',style:'primary'})+'</div>'}); },
   act(arg){ const [op,id,i0,n]=arg.split(':'), i=+i0;
     if(op==='fw') return Cad.fichaJanela(id);
+    if(op==='ew') return Cad.etapasJanela(id);
+    if(op==='bl') return Cad.blocoJanela(id,i);
     if(op==='add') return UI.sheet({title:'Inserir bloco',body:'<div class="chips">'+Object.entries(Cad.T).map(([k,v])=>Cad.bt(v,'ins:'+id+':'+i0+':'+k)).join('')+'</div>'});
     if(op==='mais'){ const t=Cad.blocos(id)[i], bt2=(l,x,cl)=>UI.btn({label:l,act:'cad',arg:x+':'+id+':'+i0,style:cl||'sec'}); return UI.sheet({title:'Ações do bloco: '+(t.h||Cad.T[t.t]),body:'<div class="row-btns">'+bt2('Subir','sobe')+bt2('Descer','desce')+bt2('Duplicar','dup')+bt2('Apagar','del','danger')+'</div>'}); }
     if(/^(sobe|desce|dup|del)$/.test(op)) UI.close();
@@ -738,7 +756,7 @@ const Cad={
     else if(op==='l-'&&b.cel.length>1) b.cel.pop();
     else if(op==='c+') b.cel.forEach(r=>r.push(''));
     else if(op==='c-'&&b.cel[0].length>1) b.cel.forEach(r=>r.pop());
-    Store.save(); App.render(true); }
+    Store.save(); const cb=b&&document.querySelector('#layer [data-cb="'+id+':'+i+'"]'); if(cb) cb.innerHTML=Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i); else App.render(true); }
 };
 const Qd={
   M:[['As 9 abordagens',['Centrada na pessoa','Corporal','Psicanalítica','Cognitivo-comportamental','Existencialista','Analítica','Gestáltica','Psicodramática','Psicossomática']],['Piaget × Vygotsky × Wallon',['Piaget','Vygotsky','Wallon']],['Spitz e Gesell',['Spitz','Gesell']],['Quadro em branco',['Coluna 1','Coluna 2']],
@@ -774,11 +792,19 @@ Screens.ferramentas.menu=function(){ const I={fichas:'<rect x="5" y="3" width="1
 Screens.ferramentas.fichas=function(){ const id=S.detail.ferramentas, ok=!!id&&!!findAssunto(id);
   const list=Object.keys(Data.eixos).map(k=>'<p style="margin-top:8px">'+UI.eixoTag(k)+'</p><ul class="list sel">'+Data.eixos[k].assuntos.map(a=>'<li class="'+(id===a[0]?'on':'')+'"><button type="button" class="li" data-act="open" data-arg="'+a[0]+'"><div class="grow"><div class="t">'+a[1]+'</div></div>'+UI.ic('go','go')+'</button></li>').join('')+'</ul>').join('');
   return {md:{list:UI.card({id:'f-list',title:'Modelo por assunto',body:list}),detail:ok?Cad.ficha(id):UI.card({id:'f-v',title:'Ficha de estudo',body:UI.empty({em:'notes',text:'Escolha um assunto na lista para abrir a ficha.',label:'Abrir a primeira ficha',act:'open',arg:Object.values(Data.eixos)[0].assuntos[0][0]})}),has:ok,title:'Ficha de estudo'}}; };
+const Nm={
+  data(v){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||''); return m?m[3]+'/'+m[2]+'/'+m[1]:UI.esc(v||''); },
+  link(n){ const num=(n[0].match(/\d+\.\d{3}/)||[])[0]; return Data.links.find(l=>num?l[0].includes(num):/^Constitui/.test(n[0])&&/^Constitui/.test(l[0])); },
+  abrir(i){ const n=Data.normas[i]; if(!n) return; const E=UI.esc, l=Nm.link(n), v=(Store.data.normas||{})['n'+i]||'';
+    UI.sheet({title:n[0],body:'<div data-rr="1"><p>'+UI.eixoTag(n[1])+'</p><p>'+E(n[2])+'</p>'+
+      '<p class="nm-l">'+(l?'<a class="lnk" target="_blank" rel="noopener" href="'+l[1]+'">Abrir texto</a> '+(l[2]?UI.tag('ok','confirmado em 13/12/2026'):Bib.tagUrl(l[1])):'<span class="sub">Sem link direto no guia.</span>')+'</p>'+
+      '<label class="nm-d"><span>Li o texto vigente em</span><input type="date" data-store="normas.n'+i+'" value="'+E(v)+'" aria-label="Li o texto vigente em: '+E(n[0])+'"></label></div>'+
+      '<div class="row-btns">'+UI.btn({label:'Concluir',act:'close',style:'primary'})+'</div>'}); }
+};
 Screens.ferramentas.normas=function(){ const f=S.sel.nm||'', E=UI.esc, val=i=>(Store.data.normas||{})['n'+i]||'';
   const feitas=Data.normas.filter((n,i)=>val(i)).length, tot=Data.normas.length;
   const filtro=Data.normas.map((n,i)=>({n,i})).filter(x=>!f||(f==='sem'?!val(x.i):x.n[1]===f));
-  const li=filtro.map(({n,i})=>{ const num=(n[0].match(/\d+\.\d{3}/)||[])[0], l=Data.links.find(l=>num?l[0].includes(num):/^Constitui/.test(n[0])&&/^Constitui/.test(l[0]));
-    return '<li class="nm"><div class="nm-h"><div class="t">'+E(n[0])+'</div>'+UI.eixoTag(n[1])+'</div><p>'+E(n[2])+'</p><div class="nm-c">'+(l?'<span class="nm-l"><a class="lnk" target="_blank" rel="noopener" href="'+l[1]+'">Abrir texto</a> '+(l[2]?UI.tag('ok','confirmado em 13/12/2026'):Bib.tagUrl(l[1]))+'</span>':'<span class="sub">Sem link direto no guia.</span>')+'<label class="nm-d"><span>Li o texto vigente em</span><input type="date" data-store="normas.n'+i+'" value="'+E(val(i))+'" aria-label="Li o texto vigente em: '+E(n[0])+'"></label></div></li>'; }).join('');
+  const li=filtro.map(({n,i})=>'<li class="nm"><button type="button" class="li" data-act="norma" data-arg="'+i+'"><div class="grow"><div class="nm-h"><div class="t">'+E(n[0])+'</div>'+UI.eixoTag(n[1])+'</div><div class="s">'+E(n[2])+'</div><div class="s">'+(val(i)?'Lida em '+Nm.data(val(i)):'Sem data de leitura')+'</div></div>'+UI.ic('go','go')+'</button></li>').join('');
   const vazio='<div class="empty"><div class="em" aria-hidden="true">'+UI.ic('notes')+'</div><p>Nenhuma norma neste filtro.</p><button type="button" class="btn btn-secondary" data-act="chip" data-g="nm" data-v="">Mostrar todas as normas</button></div>';
   return {body:UI.card({id:'n-lista',title:'Normas do concurso',body:'<div class="aviso info"><div><b><span id="nm-cont" aria-live="polite">'+feitas+' de '+tot+'</span> normas lidas</b>Anote a data em que você leu o texto vigente de cada norma.</div></div>'+UI.chips('nm',[['','Todas'],['sem','Sem data de leitura'],['pol','Política de Saúde'],['esp','Específicos']],f)+(filtro.length?'<ul class="list nm-ul">'+li+'</ul>':vazio)})}; };
 document.addEventListener('change',function(e){ const t=e.target, c=document.getElementById('nm-cont'); if(c&&t.matches&&t.matches('[data-store^="normas."]')) c.textContent=Data.normas.filter((n,i)=>(Store.data.normas||{})['n'+i]).length+' de '+Data.normas.length; });
@@ -1560,6 +1586,7 @@ const App = {
       case 'bib': Bib.act(arg); break;
       case 'sync': Sync.act(arg); break;
       case 'cad': Cad.act(arg); break;
+      case 'norma': Nm.abrir(+arg); break;
       case 'qd': Qd.act(arg); break;
       case 'fc': Fc.act(arg); break;
       case 'auto': Auto.act(arg); break;
@@ -1613,7 +1640,7 @@ const App = {
     Store.load(); Qz.carregaFixas(); Auto.snap(false); Sim.backfill(); Err.backfill(); UI.banner();
     document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; if(el.classList.contains('ov')&&e.target!==el) return; App.act(el.dataset.act,el.dataset.arg,el); });
     const gravaCampo=c=>{ const s=c.dataset.store; Store.setp(s.split('.'),c.value,/^(config|retificacao)\./.test(s)); };
-    document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.sel){ S.sel[c.dataset.sel]=c.value; App.render(true); return; } if(c.id==='er-t'){ const n=document.getElementById('er-sug'); if(n) n.textContent=Err.sug(c.value); return; } if(c.dataset.chk){ S.checks[c.dataset.chk]=c.checked; if(/^(d\d+-\d+|ent\d+|blk\d+|et:[^:]+:\d+|pz-\w+|inscricao-paga)$/.test(c.dataset.chk)) App.render(true); } if(c.dataset.store){ gravaCampo(c); if(c.dataset.store==='config.dataTeste') App.render(true); else if(/^links\./.test(c.dataset.store)) Bib.fAtualiza(); } });
+    document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.sel){ S.sel[c.dataset.sel]=c.value; App.render(true); return; } if(c.id==='er-t'){ const n=document.getElementById('er-sug'); if(n) n.textContent=Err.sug(c.value); return; } if(c.dataset.chk){ S.checks[c.dataset.chk]=c.checked; if(/^(d\d+-\d+|ent\d+|blk\d+|et:[^:]+:\d+|pz-\w+|inscricao-paga)$/.test(c.dataset.chk)&&!(/^et:/.test(c.dataset.chk)&&c.closest('#layer'))) App.render(true); } if(c.dataset.store){ gravaCampo(c); if(c.dataset.store==='config.dataTeste') App.render(true); else if(/^links\./.test(c.dataset.store)) Bib.fAtualiza(); } });
     document.addEventListener('input',e=>{ const c=e.target; if(c.dataset&&c.dataset.edq){ S.edq=c.value; edFiltro(); } if(c.dataset&&c.dataset.nq!==undefined){ S.nq=c.value; const l=document.getElementById('nt-list'); if(l) l.innerHTML=Nt.lista(); } if(c.dataset&&c.dataset.fq!==undefined){ S.fq=c.value; Bib.fRefresh(); } if(c.dataset&&c.dataset.lq!==undefined){ S.lq=c.value; Bib.lRefresh(); } if(c.dataset&&c.dataset.gq!==undefined){ const l=document.getElementById('bq-res'); if(l) l.innerHTML=Bq.html(c.value); } if(c.dataset&&c.dataset.store) gravaCampo(c); });
     window.addEventListener('pagehide',()=>Store.flush());
     document.addEventListener('visibilitychange',()=>{ if(document.hidden) Store.flush(); });
