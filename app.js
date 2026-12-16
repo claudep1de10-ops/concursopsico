@@ -97,7 +97,7 @@ const UI = {
   sheet(o){ const L=document.getElementById('layer'); L.innerHTML='<div class="ov" data-act="close-ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+UI.esc(o.title)+'"><div class="grab"></div><h2>'+UI.esc(o.title)+'</h2>'+o.body+'</div></div>';
     const f=L.querySelector('textarea,input,select,.btn'), sh=L.querySelector('.sheet'); if(!UI._op||!document.contains(UI._op)) UI._op=document.activeElement; sh.tabIndex=-1; if(f&&o.focus) f.focus(); else sh.focus({preventScroll:true});
     if(!UI._h){ try{ history.pushState(null,'',location.href); UI._h=true; Pos.n=(Pos.n||0)+1; UI._hn=Pos.n; }catch(e){} } },
-  close(){ const L=document.getElementById('layer'), op=UI._op; UI._op=null; const ficha=!!L.querySelector('.fch-g'); L.innerHTML=''; if(ficha) App.render(true);
+  close(){ const L=document.getElementById('layer'), op=UI._op; UI._op=null; const ficha=!!L.querySelector('.fch-g,[data-rr]'); L.innerHTML=''; if(ficha) App.render(true);
     if(UI._h){ UI._h=false; setTimeout(()=>{ if(Pos.n===UI._hn){ UI._ign=true; history.back(); } },0); } if(op&&op!==document.body&&document.contains(op)){ try{ op.focus({preventScroll:true}); }catch(e){} } },
   confirm(o){ UI.sheet({title:o.title,body:'<p>'+UI.esc(o.text)+'</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:o.ok,style:o.danger?'danger solid':'primary',act:'confirmed',arg:o.done})+'</div>'}); }
 };
@@ -1285,12 +1285,9 @@ const Foco={
     const leve=UI.card({id:'v-leve',title:'Revisão leve (até 2 h)',body:(tm.rot&&tm.rot.indexOf('Revisão leve')===0?'<p><span class="tag">'+UI.esc(tm.rot)+'</span></p>':'')+Rev.cardBody('hoje')+'<p class="note">Revise o que já estudou, nos Erros e nas Fichas. Pare cedo e descanse.</p>'});
     return {body:strip+prova+leve+'<p class="frase"><span>Frase de foco do dia</span>'+UI.esc(Foco.frase(t))+'</p>',primary:pri(dia.concluido?'Reabrir o dia':'Concluir o dia','check','concluir')}; }
 };
-Screens.hoje.plano=(function(old){ return function(){ const t=D.today(), iso=D.iso(t);
-  if(Foco.ehVespera(t)&&!S.vesperaOff) return Foco.vespera(t);
-  const r=old(); let b=r.body;
-  b=b.replace('<div class="minis">',Foco.cartaoEnergia(iso)+'<p class="frase"><span>Frase de foco do dia</span>'+UI.esc(Foco.frase(t))+'</p><div class="minis">');
-  b=b.replace('<section class="card" data-card="h-plano"',Foco.cartaoCansaco(iso)+'<section class="card" data-card="h-plano"');
-  r.body=b; return r; }; })(Screens.hoje.plano);
+Screens.hoje.plano=(function(old){ return function(){ const r=old.apply(this,arguments), iso=D.iso(D.today()), tem=DiaD.tem(iso);
+  if(typeof r.body==='string') { const c=UI.card({id:'h-dia',title:'Registro de hoje',body:'<ul class="list"><li><button type="button" class="li" data-act="reg-hoje"><div class="grow"><div class="t">'+(tem?'Editar o registro de hoje':'Anotar o que estudei hoje')+'</div><div class="s">'+(tem?'Com registro':'O que estudou, dúvidas, tempo, humor e energia')+'</div></div>'+UI.ic('go','go')+'</button></li></ul>'}); r.body=r.body.replace('<!--dia-->',()=>c); }
+  return r; }; })(Screens.hoje.plano);
 /* o cronômetro de Ferramentas ganha a entrada do modo foco */
 Screens.ferramentas.cron=(function(old){ return function(){ const r=old(); r.body=r.body.replace('<p class="sub">Escolha um bloco.','<div class="row-btns" style="margin-bottom:12px">'+UI.btn({label:'Abrir o modo foco',icon:'target',act:'foco',cls:'sm'})+'</div><p class="sub">Escolha um bloco.'); return r; }; })(Screens.ferramentas.cron);
 
@@ -1540,7 +1537,11 @@ const App = {
       case 'tm-close': S.foco=false; Foco.solta(); App.tmStop(); if(document.querySelector('#layer .foco')) UI.close(); break;
       case 'concluir-ok': Store.setp(['dias',D.iso(D.today()),'concluido'],true); UI.close(); UI.toast('Dia concluído e salvo'); App.render(true); break;
       case 'datareal': Store.setp(['config','dataTeste'],'',true); UI.toast('Voltou à data real'); App.render(true); break;
-      case 'estudei': { const r=Rev.marcar(arg); UI.toast(r.novos?'Marcado. '+D.plural(r.novos,'revisão criada','revisões criadas'):'Já marcado hoje'); App.render(true); break; }
+      case 'estudei': Mar.abrir(arg); break;
+      case 'mar-seg': Mar.seg(el,arg); break;
+      case 'mar-ok': Mar.ok(); break;
+      case 'reg-hoje': Reg.abrir(); break;
+      case 'reg-seg': Reg.seg(el,arg); break;
       case 'desmarcar': { const n=Rev.desfazer(arg); UI.toast(n?'Marcação de hoje desfeita':'Nada para desfazer'); App.render(true); break; }
       case 'rev-show': S.revShow=arg; S.topo=true; App.render(); break;
       case 'rev-abrir': { const x=Store.getp(['revisoes',arg]); if(!x) break; S.revSel=arg; S.revShow=''; S.sel.pilha=x.ori==='erro'?'erro':x.tag; S.topo=true; S.detail.revisar=null; App.go('revisar','fila'); break; }
@@ -1660,10 +1661,11 @@ const Meus={
   itens(k){ return ((Store.data.meus||{})[k]||[]).map((l,i)=>'<li class="ml"><a class="lnk" target="_blank" rel="noopener" href="'+UI.esc(l.u)+'">'+UI.esc(l.t||l.u)+'</a>'+UI.btn({label:'Apagar',act:'meus',arg:i+'|'+k,cls:'sm'})+'</li>').join(''); },
   card(){ if(S.tab==='biblioteca'&&S.sub.biblioteca==='backup') return ''; const x=Sim.atual(); if(x&&S.tab==='treinar'&&S.sub.treinar==='simulado') return '';
     const k=this.chave(), todos=k==='biblioteca/fontes'?Object.keys(Store.data.meus||{}).filter(o=>o!==k&&Store.data.meus[o].length).map(o=>'<p class="sub"><b>'+UI.esc(this.nome(o))+'</b></p><ul class="list">'+this.itens(o)+'</ul>').join(''):'';
-    return UI.card({id:'meus-links',title:'Meus links de fontes',body:'<ul class="list">'+this.itens(k)+'</ul>'+UI.field('Nome da fonte','<input type="text" id="ml-t">')+UI.field('Link','<input type="url" id="ml-u" placeholder="https://…">')+UI.btn({label:'Salvar link',act:'meus',arg:'add'})+todos}); },
+    return UI.card({id:'meus-links',title:'Meus links de fontes',body:'<ul class="list">'+this.itens(k)+'</ul>'+UI.btn({label:'Adicionar link',style:'primary',act:'meus',arg:'novo'})+todos}); },
   act(arg){ const m=Store.data.meus||(Store.data.meus={});
+    if(arg==='novo') return UI.sheet({title:'Novo link',focus:1,body:UI.field('Nome da fonte','<input type="text" id="ml-t">')+UI.field('Link','<input type="url" id="ml-u" placeholder="https://…">')+'<div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Salvar link',style:'primary',act:'meus',arg:'add'})+'</div>'});
     if(arg==='add'){ let u=document.getElementById('ml-u').value.trim(); if(!u) return UI.toast('Cole o link primeiro'); if(!/^https?:\/\//i.test(u)) u='https://'+u;
-      const k=this.chave(); (m[k]||(m[k]=[])).push({t:document.getElementById('ml-t').value.trim(),u}); Store.write(); UI.toast('Link salvo'); }
+      const k=this.chave(); (m[k]||(m[k]=[])).push({t:document.getElementById('ml-t').value.trim(),u}); Store.write(); UI.close(); UI.toast('Link salvo'); }
     else { const a2=arg.replace(/^ok:/,''), c=a2.indexOf('|'), k=a2.slice(c+1); if(arg.indexOf('ok:')!==0) return UI.sheet({title:'Apagar este link?',body:'<div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Apagar',act:'meus',arg:'ok:'+arg,style:'danger'})+'</div>'}); UI.close(); m[k].splice(+a2.slice(0,c),1); Store.write(); }
     App.render(true); }
 };
@@ -2646,5 +2648,32 @@ document.addEventListener('click',e=>{ const m=document.querySelector('.acoes'),
 function marcaRolagem(el){ const x=el.scrollLeft, max=el.scrollWidth-el.clientWidth; el.classList.toggle('mais-e',x>2); el.classList.toggle('mais-d',x<max-2); }
 document.addEventListener('scroll',e=>{ const t=e.target; if(t.classList&&t.classList.contains('subtabs')) marcaRolagem(t); },true);
 window.addEventListener('resize',()=>document.querySelectorAll('.subtabs').forEach(marcaRolagem));
+/* ===== Janelas de preenchimento: registro de hoje e "marcar estudado" com nota de domínio ===== */
+const Reg={
+  abrir(){ const iso=D.iso(D.today()), g=Dia.get(iso), nd=DiaD.ondeE(iso);
+    const seg=(k,nome)=>'<div class="field"><span>'+nome+' (1 a 5)</span><div class="seg" role="group" aria-label="'+nome+'">'+[1,2,3,4,5].map(v=>'<button type="button" data-act="reg-seg" data-arg="'+k+'|'+v+'" aria-pressed="'+(g[k]===v)+'">'+v+'</button>').join('')+'</div></div>';
+    UI.sheet({title:'Registro de hoje',body:'<div data-rr="1">'+
+      DiaD.campo(iso,'estudei','O que estudei','Fonte, capítulo, páginas, o que li ou resolvi')+
+      DiaD.campo(iso,'entendi','O que entendi, com minhas palavras','Explique como se fosse para outra pessoa')+
+      DiaD.campo(iso,'duvidas','Dúvidas e o que ficou confuso','Anote para voltar depois')+
+      UI.field('Tempo estudado (minutos)','<input type="number" inputmode="numeric" min="0" placeholder="'+D.horasDia(iso)+'" data-store="dias.'+iso+'.diario.min" value="'+UI.esc(g.min||'')+'">')+
+      '<div class="di-g">'+seg('humor','Humor')+seg('energia','Energia')+'</div></div>'+
+      '<p class="note">O texto é salvo enquanto você digita.</p><div class="row-btns">'+(nd?UI.btn({label:'Abrir o dia inteiro',act:'open-dia',arg:nd}):'')+UI.btn({label:'Concluir',style:'primary',act:'close'})+'</div>'}); },
+  seg(el,arg){ const [k,v]=arg.split('|'), iso=D.iso(D.today());
+    Store.setp(['dias',iso,'diario',k],Dia.get(iso)[k]===+v?'':+v,true); Store.save();
+    const atual=Dia.get(iso)[k]; el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(atual===+b.dataset.arg.split('|')[1]))); }
+};
+const Mar={ tmp:null,
+  abrir(id){ const f=findAssunto(id); if(!f) return;
+    Mar.tmp={id:id,v:[0,1,2,3].map(i=>{ const x=S.sel['dom:'+id+':'+i]; return x==null?null:x; })};
+    UI.sheet({title:'Marcar estudado: '+f.a[1],body:'<p class="note"><b>Nota de domínio:</b> preencha só se já fez as questões, sem consultar nada. Pode deixar em branco.</p><p class="sub">'+Data.escala.join(' · ')+'</p>'+
+      Data.niveis.map((n,i)=>'<div class="dom-row"><b>'+(i+1)+'. '+n[0]+'</b> <span class="sub">— '+n[1]+'</span><div class="seg" style="margin-top:8px" role="group" aria-label="Nota de '+n[0]+'">'+[0,1,2,3].map(v=>'<button type="button" data-act="mar-seg" data-arg="'+i+'|'+v+'" aria-pressed="'+(Mar.tmp.v[i]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')+
+      '<div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Marcar estudado',style:'primary',act:'mar-ok'})+'</div>'}); },
+  seg(el,arg){ if(!Mar.tmp) return; const [i,v]=arg.split('|').map(Number); Mar.tmp.v[i]=Mar.tmp.v[i]===v?null:v;
+    el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Mar.tmp.v[i]===+b.dataset.arg.split('|')[1]))); },
+  ok(){ const t=Mar.tmp; if(!t) return UI.close(); Mar.tmp=null;
+    t.v.forEach((v,i)=>{ if(v!=null&&S.sel['dom:'+t.id+':'+i]!==v) S.sel['dom:'+t.id+':'+i]=v; });
+    const r=Rev.marcar(t.id); UI.close(); UI.toast(r.novos?'Marcado. '+D.plural(r.novos,'revisão criada','revisões criadas'):'Já marcado hoje'); App.render(true); }
+};
 BANCO_PRONTO.then(()=>{ App.init(); App.tmRestore(); A11y.liga(); Sync.start(); });
 
