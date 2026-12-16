@@ -535,6 +535,17 @@ Screens.hoje={
  '.rail-on .rail-b{background:#4A35D0;border-color:#4A35D0;color:#fff}';
  document.head.appendChild(e); })();
 
+/* ---------- fechamento: horas, questões e acertos da semana saem das atividades feitas na plataforma ---------- */
+const Fech={
+  auto(n){ const dias=[0,1,2,3,4,5,6].map(i=>D.iso(D.diaSem(n,i))), ok={}; dias.forEach(d=>{ ok[d]=1; });
+    let h=0, q=0, ac=0; dias.forEach(d=>{ h+=D.horasDia(d); });
+    Qz.todas().forEach(z=>(z.hist||[]).forEach(x=>{ if(ok[x.d]){ q++; if(x.ok) ac++; } }));
+    Sim.feitos().forEach(x=>{ if(!ok[x.data]||!x.g||!x.r) return; for(const k in x.g){ if(!x.g[k]||!x.r[k]) continue; q++; if(x.r[k]===x.g[k]) ac+=(x.m&&x.m[k])?0.5:1; } });
+    return {h:h,q:q,ac:ac}; },
+  num(v){ return (Math.round(v*10)/10).toString().replace('.',','); },
+  pn(v){ return parseFloat(String(v||'').replace(',','.'))||0; }
+};
+
 /* ---------- ROTEIRO ---------- */
 Screens.roteiro={
 semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
@@ -573,12 +584,19 @@ semanas(){ const id=S.detail.roteiro, cur=D.semAtual();
     return {body:UI.card({id:'r-pend',title:'Dias pendentes',body:lista})+UI.card({id:'r-aj',title:'Regras de ajuste do guia',body:'<ul class="list">'+Data.ajustes.map(a=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">'+a[0]+'</div><div class="note">'+a[1]+'</div></div></div></li>').join('')+'</ul>'}),
       primary:pri('Perdi um dia','warn','perdi')}; },
   fechamento(){ const cur=D.semAtual(), n=parseInt(S.sel.fechsem||cur,10), sd=Store.data.semanas[n]||{}, f=sd.fech||{}, P='semanas.'+n+'.fech.';
-    const hb=D.semanaDias(D.diaSem(n,0)).reduce((a,d)=>a+D.horasDia(D.iso(d)),0);
     const chips=UI.chips('fechsem',Data.roteiro.semanas.map((w,i)=>[String(i+1),'Semana '+(i+1)]),String(cur));
     const num=(k,lab)=>UI.field(lab,'<input type="number" inputmode="decimal" min="0" placeholder="0" data-store="'+P+k+'" value="'+UI.esc(f[k]||'')+'">');
     const r=f.r||{};
+    const au=Fech.auto(n), eh=Fech.pn(f.horas), eq=parseInt(f.questoes,10)||0, ea=Fech.pn(f.acertos), tq=au.q+eq, ta=au.ac+ea, th=au.h+Math.round(eh*60);
+    const lin=(t,v,sb)=>'<li><div class="li" style="align-items:flex-start"><div class="grow"><div class="t">'+t+'</div>'+(sb?'<div class="s">'+sb+'</div>':'')+'</div><b>'+v+'</b></div></li>';
+    const resumo='<ul class="list">'+
+      lin('Horas estudadas',D.hh(th)+' h','Meta: 24 h · na plataforma '+D.hh(au.h)+' h'+(eh?' + de fora '+Fech.num(eh)+' h':''))+
+      lin('Questões resolvidas',String(tq),'Na plataforma '+au.q+(eq?' + de fora '+eq:''))+
+      lin('Acertos',Fech.num(ta),'Na plataforma '+Fech.num(au.ac)+(ea?' + de fora '+Fech.num(ea):''))+
+      lin('Aproveitamento',tq<3?'Sem dados suficientes':Math.round(ta/tq*100)+'%',tq<3?'Precisa de pelo menos 3 questões na semana.':'')+'</ul>';
     return {body:UI.card({id:'r-fech',title:'Semana '+n+' · '+Data.semanas[n-1][0],action:sd.fechado?UI.tag('media','Fechada em '+sd.fechado.split('-').reverse().join('/')):'',
-        body:chips+'<div class="two">'+num('horas','Horas estudadas')+num('questoes','Questões resolvidas')+'</div>'+num('acertos','Acertos')+'<p class="sub">Horas dos blocos marcados nesta semana: '+D.hh(hb)+' h (meta: 24 h).</p>'})+
+        body:chips+resumo+'<p class="sub">Tudo o que você faz na plataforma entra sozinho: horas dos blocos marcados, questões do treino e dos simulados.</p>'})+
+      UI.card({id:'r-fech-ext',title:'Estudo de fora (opcional)',collapsed:true,sum:'Livro, aula, questões de outros bancos.',body:'<div class="two">'+num('horas','Horas de fora')+num('questoes','Questões de fora')+'</div>'+num('acertos','Acertos de fora')+'<p class="sub">Preencha só o que você estudou fora da plataforma. O total acima soma os dois.</p>'})+
       UI.card({id:'r-fech9',title:'As 9 perguntas do controle semanal',body:Data.fechamento.map((q,i)=>UI.field((i+1)+'. '+q,'<textarea data-store="'+P+'r.'+i+'" placeholder="">'+UI.esc(r[i]||'')+'</textarea>')).join('')}),
       primary:pri('Salvar fechamento','check','fech-ok',String(n))}; }
 };
