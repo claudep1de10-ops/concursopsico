@@ -1109,9 +1109,8 @@ html[data-tema=noite] .dz{--ok-d:#8B78F5;--mid-d:#B7ABFA;--bad-d:#9D9AB6}
 .dz .ok{--c:var(--ok-d)}.dz .mid{--c:var(--mid-d)}.dz .bad{--c:var(--bad-d)}
 .dz .dz-esp,.dz .dz-tot,.dz .c0{--c:var(--esp)}.dz .dz-por,.dz .c1{--c:var(--por)}.dz .dz-pol,.dz .c2{--c:var(--pol)}.dz .c3{--c:var(--c-du)}.dz .c4{--c:var(--c-rosa)}
 .dz-hero b{font-size:56px;line-height:1;color:var(--c)}.dz-hero small{font-size:20px;color:var(--txt2)}.dz-hero span{display:block;font-weight:700;color:var(--c)}
-.dz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:12px 0}
-.dz-k{padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c,var(--pri)) 13%,transparent)}
-.dz-k b{display:block;font-size:24px;color:var(--c,var(--pri))}.dz-k span{font-size:12px;color:var(--txt2d)}
+.dz-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.dz-kpis .kpi{min-width:0;padding:12px}
 .dz-l{margin:14px 0}.dz-l>div:first-child{display:flex;justify-content:space-between;gap:12px}.dz-l strong{color:var(--c);white-space:nowrap}.dz-l small{color:var(--txt2)}
 .dz-bar{position:relative;height:12px;margin:6px 0 4px;border-radius:8px;background:var(--line)}
 .dz-bar i{display:block;height:100%;border-radius:8px;background:var(--c)}
@@ -1119,8 +1118,6 @@ html[data-tema=noite] .dz{--ok-d:#8B78F5;--mid-d:#B7ABFA;--bad-d:#9D9AB6}
 .dz-escala{height:16px}
 .dz-foco{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent)}
 .dz-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.dz-chips button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--c);background:none;color:var(--txt);font:600 14px/1 inherit;font-family:inherit}
-.dz-chips button.on{background:var(--c);color:#fff}
 .dz-svg{display:block;width:100%;max-width:640px;margin:0 auto}
 .dz-svg rect{fill:var(--c);opacity:.11}.dz-svg .z-ok{fill:var(--ok-d)}.dz-svg .z-mid{fill:var(--mid-d)}.dz-svg .z-bad{fill:var(--bad-d)}
 .dz-svg line{stroke:var(--txt2);stroke-dasharray:4 4}.dz-svg polyline{fill:none;stroke:var(--c);stroke-width:3}
@@ -1138,3 +1135,10 @@ html[data-tema=noite] .dz{--ok-d:#8B78F5;--mid-d:#B7ABFA;--bad-d:#9D9AB6}
 .guia-c{margin-top:2px}
 /* legenda dos temas no Edital */
 .gv-cnt{flex-wrap:wrap;gap:4px 14px!important}.gv-ex{margin:0 0 12px;padding:0 4px}
+
+/* celular: 9 abas não cabem com nome; só a aba aberta mostra o texto */
+@media (max-width:700px){
+.nav button:not(.brand):not([aria-current=page]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nav button:not(.brand){position:relative;flex:1 1 0;min-width:0}
+.nav button:not(.brand)[aria-current=page]{flex:0 0 auto;min-width:76px;padding:4px 8px}
+}
