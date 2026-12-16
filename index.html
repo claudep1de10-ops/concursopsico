@@ -1098,6 +1098,26 @@ body{font-size:14px}button, input, select, textarea{font-size:inherit}.nav butto
 .jh-ring b{font-size:22px}.jh-t h2{font-size:22px}.jh-t p{font-size:14px}.jh-s b{font-size:18px}.jh-s span{font-size:12px}.jt-b h3{font-size:22px}.jt-b > p{font-size:14px}.jp{font-size:inherit}.jp-t b{font-size:14px}.jp-t small{font-size:13px}.jp-t em{font-size:12px}.jr h3{font-size:18px}.jr-t b{font-size:14px}.jr-t small{font-size:13px}.jr em{font-size:14px}.jr-v, .jr-n{font-size:14px}.jg-ht h2{font-size:18px}.jg-ht span{font-size:13px}.jg-xp{font-size:14px}.jg-x{font-size:inherit}.jg-chip{font-size:14px}.jg-cb{font-size:14px}.jg-dica{font-size:14px}.jg-c{font-size:inherit}.jg-v{font-size:14px}.jg-v.lg{font-size:12px}.jg-item{font-size:18px}.jg-cd{font-size:96px}.jg-bin{font-size:14px}.jg-bin kbd{font-size:13px}.jg-ft{font-size:32px}.jg-rec{font-size:13px}.jg-xpn b{font-size:64px}.jg-xpn span{font-size:18px}.jg-lvh{font-size:14px}.jg-sts b{font-size:18px}.jg-sts span{font-size:12px}.jg-rt{font-size:18px}.jg-rv b{font-size:14px}.jg-rv span{font-size:14px}.jg-nota{font-size:13px}.jg-btn{font-size:14px}.jg-oi{font-size:inherit}.jg-st{font-size:14px}.jg-lt{font-size:22px}.jg-k{font-size:18px}.jg-on{font-size:14px}.jtr-h h3{font-size:18px}.jtr-h p{font-size:14px}.jtr-t{font-size:14px}.jtr-d{font-size:14px}.jtf-n{font-size:14px}.jg-q{font-size:18px}.jg-tx{font-size:14px}.jg-q small{font-size:13px}.jd-bq summary{font-size:14px}.jd-bq h4{font-size:14px}.jg-ce{font-size:clamp(14px, 3.4vw, 22px)}.ds-ar{font-size:13px}.ds-card small{font-size:12px}.ds-e{font-size:14px}.ds-t{font-size:18px}.ds-l{font-size:12px}.qs-p{font-size:14px}.qs-p b{font-size:12px}.jg-sec{font-size:18px}.jtc b{font-size:14px}.jtc span{font-size:13px}.jtc small{font-size:13px}.gd-t h3{font-size:18px}.gd-t p{font-size:14px}.mt b{font-size:14px}.mt-n{font-size:14px}.cq-i b{font-size:14px}.cq-i small{font-size:12px}.jt .jt-b > h3{font-size:18px}.jt .jt-b > p{font-size:14px}.jt-d > summary h3{font-size:18px}.jd-sort{font-size:14px}.jd-mais, .jd-vz{font-size:13px}.jd-meta{font-size:13px}.jd-r{font-size:13px}.jd-st{font-size:13px}.jd-fim p{font-size:14px}.jd-fim .ln{font-size:14px}.jd-fim .jd-lg{font-size:12px}.jg-ot b{font-size:14px}.jg-ot small{font-size:13px}.jg-p{font-size:inherit}.jg-pzi h3{font-size:32px}.jg-pzi p{font-size:14px}
 input,select,textarea{font-size:16px!important}
 }
+/* botão principal encolhe ao rolar para baixo (telas até 899px) */
+@media (max-width:899px){
+html.dock-min:not([data-imersivo]) body:not(.sim-full) .dock{justify-content:flex-end}
+html.dock-min:not([data-imersivo]) body:not(.sim-full) .dock .dock-stack{width:auto}
+html.dock-min:not([data-imersivo]) body:not(.sim-full) .dock .btn-primary:not(:disabled):has(svg){width:58px;min-width:58px;padding:0;gap:0;font-size:0!important;border-radius:999px}
+}
+/* ações do cabeçalho: em fila nas telas largas; menu no celular */
+.acoes{display:flex;align-items:center}
+.mais-btn{display:none}
+@media (max-width:560px){
+.head .mais-btn{display:inline-flex;margin-left:auto}
+.head .acoes{display:none;position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:40;flex-direction:column;align-items:stretch;min-width:210px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 30px -8px rgba(0,0,0,.5)}
+.head .acoes.aberto{display:flex}
+.head .acoes .ibtn{width:100%;justify-content:flex-start;gap:12px;padding:0 12px;min-height:48px}
+.head .acoes .ibtn::after{content:attr(aria-label);font-size:14px;font-weight:600}
+}
+html[data-imersivo] .mais-btn{display:none!important}
+/* botões: gradiente até a borda (sem filete nas laterais) e texto centralizado */
+.btn-primary{background-origin:border-box}
+.dock.fab .btn-primary{padding:0 22px}
 </style>
 </head>
 <body>
@@ -1149,6 +1169,8 @@ const Data = {
     trend:'<path d="M3.5 17l5-5 4 3 7-8"/><path d="M14.5 7h5v5"/>',
     puzzle:'<path d="M10 4.5a2 2 0 0 1 4 0V7h3.5v3.5H20a2 2 0 0 1 0 4h-2.5V18H14v-2.5a2 2 0 0 0-4 0V18H6.5v-3.5H4a2 2 0 0 1 0-4h2.5V7H10z"/>',
     clipboard:'<rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5h6v3H9zM9 12h6M9 16h4"/>',
+    refresh:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
+    mais:'<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>',
     back:'<path d="M15 5l-7 7 7 7"/>', search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
     plus:'<path d="M12 5v14M5 12h14"/>', chev:'<path d="M6 9l6 6 6-6"/>', go:'<path d="M9 5l7 7-7 7"/>',
@@ -2984,7 +3006,7 @@ const App = {
     else tabsHTML=tab.subs.map(([id,l])=>'<button role="tab" type="button" data-act="sub" data-arg="'+id+'" aria-selected="'+(sub===id)+'">'+l+'</button>').join('');
     const left=hasD?'<button type="button" class="back" data-act="back" aria-label="Voltar">'+UI.ic('back')+'Voltar</button>':(S.tab==='ferramentas'&&sub!=='menu')?'<button type="button" class="back" data-act="sub" data-arg="menu" aria-label="Voltar para Ferramentas">'+UI.ic('back')+'Voltar</button>':'<button type="button" class="logo" data-act="home" aria-label="Ir para a página inicial"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#4A35D0"/><path d="M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z" fill="none" stroke="#D4F25A" stroke-width="2" stroke-linejoin="round"/></svg></button>';
     const head='<header class="head"><div class="topbar">'+left+'<div class="ttl"><div class="crumb">'+UI.esc(im?'Sala de prova':crumb)+'</div><h1>'+UI.esc(im?imT:title)+'</h1></div>'+
-      '<button type="button" class="ibtn" data-act="tema" aria-label="'+(Tema.get()==='noite'?'Voltar ao modo claro':'Ativar modo noturno')+'">'+UI.ic(Tema.get()==='noite'?'sun':'moon')+'</button><button type="button" class="ibtn" data-act="duvida" aria-label="Registrar dúvida">'+UI.ic('pencil')+'</button><button type="button" class="ibtn" data-act="search" aria-label="Buscar">'+UI.ic('search')+'</button><button type="button" class="ibtn" data-act="help" aria-label="Ajuda desta aba">'+UI.ic('help')+'</button></div>'+
+      '<button type="button" class="ibtn mais-btn" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false">'+UI.ic('mais')+'</button><div class="acoes"><button type="button" class="ibtn" data-act="tema" aria-label="'+(Tema.get()==='noite'?'Voltar ao modo claro':'Ativar modo noturno')+'">'+UI.ic(Tema.get()==='noite'?'sun':'moon')+'</button><button type="button" class="ibtn" data-act="duvida" aria-label="Registrar dúvida">'+UI.ic('pencil')+'</button><button type="button" class="ibtn" data-act="search" aria-label="Buscar">'+UI.ic('search')+'</button><button type="button" class="ibtn" data-act="help" aria-label="Ajuda desta aba">'+UI.ic('help')+'</button></div></div>'+
       '<div class="subtabs" role="tablist" aria-label="Sub-abas">'+tabsHTML+'</div></header>';
     let content;
     if(r.md){ let det=r.md.detail; if(wide&&hasD&&r.md.dseg){ det='<div class="subtabs" role="tablist" aria-label="Sub-abas do assunto" style="padding:0;margin:0 0 12px">'+r.md.dseg.map(([id,l])=>'<button role="tab" type="button" data-act="dsub" data-arg="'+id+'" aria-selected="'+((S.dsub[S.tab]||'visao')===id)+'">'+l+'</button>').join('')+'</div>'+det; }
@@ -3003,6 +3025,7 @@ const App = {
     Pos.gravar();
     const st=document.querySelector('.subtabs [aria-selected=true]'); if(st) st.scrollIntoView({inline:'center',block:'nearest'});
     document.querySelectorAll('.subtabs').forEach(marcaRolagem);
+    document.documentElement.classList.remove('dock-min'); dockY=window.scrollY;
     if(S.topo){ S.scroll[App.key]=0; S.topo=false; window.scrollTo(0,0); } else window.scrollTo(0,keep&&prevKey===App.key?(S.scroll[prevKey]||0):(S.scroll[App.key]||0));
     edFiltro(); Des.montar();
     const hh=document.querySelector('.head'); if(hh) document.documentElement.style.setProperty('--head-h',hh.offsetHeight+'px');
@@ -4178,6 +4201,14 @@ Screens.hoje.plano=(function(old){ return function(){ const r=old.apply(this,arg
 Bib.tagUrl=function(u){ const d=(Store.data.abertos||{})[u]; return d?UI.tag('ok','testado em '+(/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):UI.esc(d))):UI.tag('warn','não testado'); };
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a.lnk'); if(!a) return; const u=a.getAttribute('href')||''; if(!/^https?:\/\//.test(u)||!Store.data) return;
   const hoje=D.iso(D.today()); if((Store.data.abertos||{})[u]===hoje) return; Store.setp(['abertos',u],hoje,true); Store.save(); setTimeout(()=>{ try{ App.render(true); }catch(x){} },400); });
+/* botão principal: encolhe descendo, volta subindo ou no fim da página */
+var dockY=0;
+window.addEventListener('scroll',()=>{ const y=window.scrollY, d=y-dockY; if(Math.abs(d)<8) return; dockY=y;
+  const fim=y+window.innerHeight>=document.documentElement.scrollHeight-4;
+  document.documentElement.classList.toggle('dock-min',d>0&&y>40&&!fim); },{passive:true});
+/* menu de ações do cabeçalho */
+document.addEventListener('click',e=>{ const m=document.querySelector('.acoes'), b=document.querySelector('.mais-btn'); if(!m||!b) return;
+  const abre=b.contains(e.target)&&!m.classList.contains('aberto'); m.classList.toggle('aberto',abre); b.setAttribute('aria-expanded',abre); },true);
 /* indício de rolagem das sub-abas */
 function marcaRolagem(el){ const x=el.scrollLeft, max=el.scrollWidth-el.clientWidth; el.classList.toggle('mais-e',x>2); el.classList.toggle('mais-d',x<max-2); }
 document.addEventListener('scroll',e=>{ const t=e.target; if(t.classList&&t.classList.contains('subtabs')) marcaRolagem(t); },true);
