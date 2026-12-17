@@ -31,11 +31,11 @@ const carrega=f=>fetch(f,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 0; return
   .catch(()=>(window.caches?caches.match(f).then(r=>r?r.text():null).catch(()=>null):Promise.resolve(null)).then(t=>{ if(t) return injBanco(t);
     return new Promise(ok=>{ const s=document.createElement('script'); s.src=f; s.onload=s.onerror=ok; document.head.appendChild(s); }); }));
 /* conteudo-extra.js (justificativas e apoio) é opcional: se faltar, o app segue normal */
-window.BANCO_PRONTO=Promise.race([Promise.all([carrega('banco-questoes.js'),carrega('conteudo-extra.js')]),
+window.BANCO_PRONTO=Promise.race([Promise.all([carrega('banco-questoes.js'),carrega('conteudo-extra.js?v=20261217s')]),
   new Promise(ok=>setTimeout(ok,6000))]);
 </script>
 <script src="dados.js?v=20261216b"></script>
-<script src="app.js?v=20261217p"></script>
+<script src="app.js?v=20261217s"></script>
 <script src="desempenho.js?v=20261216b"></script>
 <script src="plano-conteudo.js?v=20261217e"></script>
 <script src="plano-dia.js?v=20261217q"></script>
