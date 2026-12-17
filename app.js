@@ -2883,5 +2883,120 @@ Jg.regResp=function(k,a,n,ac){ if(!a||!findAssunto(a)||!(n>0)) return; const j=J
 [['terFim','ter'],['forFim','for'],['ordFim','ord']].forEach(([f,k])=>{ const F=Jg[f]; Jg[f]=function(){ const g=Jg.g; let reg=null;
   try{ if(g&&g.tipo===k&&g.s&&!g.s.fc&&g.s.a){ if(k==='ord'){ const n=g.o.length; reg=[g.s.a,n,Math.max(0,n-Math.max(0,g.tent-1))]; } else reg=[g.s.a,g.nb||g.fila.length,g.ac]; } }catch(e){}
   const r=F.apply(this,arguments); try{ if(reg) Jg.regResp(k,reg[0],reg[1],reg[2]); }catch(e){} return r; }; });
+/* ===== CHEFÃO DA SEMANA: o assunto mais fraco vira um chefão; cada acerto tira vida dele, cada erro custa uma das 3 vidas ===== */
+Jg.NOME.bos='Chefão';
+Jg._lista3=Jg.lista; Jg.lista=function(t){ return t==='bos'?Jg.bosSets():Jg._lista3(t); };
+Jg._INI3=Jg.INI; Jg.INI=function(t,s){ if(t==='bos'){ try{ Jg.regIni(t,s); }catch(e){} return Jg.bosIni(s); } return Jg._INI3(t,s); };
+Jg._act3=Jg.act; Jg.act=function(a){ const c=String(a).split(':')[0]; if(c==='bs'){ Jg.bosResp(+String(a).split(':')[1]); return; } if(c==='bsn'){ Jg.bosNext(); return; } return Jg._act3.apply(Jg,arguments); };
+Jg._recTxt3=Jg.recTxt; Jg.recTxt=function(t,id){ if(t==='bos'){ const r=Jg.est().rec[id]; return r?'Melhor: '+D.plural(r.v,'acerto','acertos'):'Ainda sem partidas'; } return Jg._recTxt3.apply(Jg,arguments); };
+Object.assign(Jg.IC,{g_bos:'<path d="M5.5 10L4 3.5l5 3.2zM18.5 10L20 3.5l-5 3.2z"/><path d="M3 15c-.8-6.500 3.500-10.500 9-10.500S20.800 8.500 21 15c0 3.500-2.500 5.500-5.500 5.500h-7C5.500 20.500 3 18.500 3 15z"/><circle cx="8.700" cy="12.500" r="2.200" style="fill:var(--c2,#B02A5B)"/><circle cx="15.300" cy="12.500" r="2.200" style="fill:var(--c2,#B02A5B)"/><path d="M8.500 17.200q3.500 2 7 0" fill="none" style="stroke:var(--c2,#B02A5B)" stroke-width="1.700" stroke-linecap="round"/>'});
+Jg.GI.bos='g_bos'; Jg.GC.bos=['#FF7A7A','#B02A5B'];
+/* questões do banco que cabem no jogo: sem figura, sem "exceto/incorreta" e com texto-base curto, quando houver */
+Jg.bosPool=function(a){ const B=window.BANCO_QUESTOES; if(!B||!Array.isArray(B.questoes)) return []; Jg._bosP=Jg._bosP||{}; if(Jg._bosP[a]) return Jg._bosP[a];
+  const dep=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i, ref=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
+  return Jg._bosP[a]=B.questoes.filter(x=>{ if(!x||x.a!==a||!Array.isArray(x.alt)||x.alt.length<4||typeof x.e!=='string'||x.e.length>700||Jg.DES_NEG.test(x.e)) return false;
+    const gi='ABCDE'.indexOf(x.g); if(gi<0||gi>=x.alt.length||!x.alt.every(t=>typeof t==='string'&&t&&t.length<=300&&!ref.test(t))) return false;
+    if(x.tb){ const t=B.textos&&B.textos[x.tb]; return !!t&&!t.img&&typeof t.txt==='string'&&t.txt.length<=2800; } return !dep.test(x.e); }); };
+Jg.bosAlvos=function(){ const st={}, L=[]; Object.values(Store.data.questoes||{}).forEach(q=>{ if(!q||!q.a) return; const g=st[q.a]=st[q.a]||{n:0,ac:0}; (q.hist||[]).forEach(h=>{ if(h&&h.d){ g.n++; if(h.ok) g.ac++; } }); });
+  ['esp','por','pol'].forEach(k=>{ const E=Data.eixos[k]; if(!E) return; const mp=E.meta*100/E.q; E.assuntos.forEach(a=>{ const P=Jg.bosPool(a[0]); if(P.length<8) return; const g=st[a[0]]||{n:0,ac:0};
+      L.push({id:a[0],nome:a[1],k:k,prio:a[2],n:g.n,ac:g.ac,p:g.n?Math.round(g.ac*100/g.n):null,mp:Math.round(mp),perda:g.n>=5?g.n*mp/100-g.ac:0,pool:P}); }); }); return L; };
+Jg.bosEscolhe=function(L){ const f=L.filter(c=>c.n>=5).sort((a,b)=>b.perda-a.perda||a.p-b.p);
+  if(f.length){ const c=f[0]; return {c:c,why:c.ac+' de '+c.n+' acertos ('+c.p+'%), meta '+c.mp+'%'}; }
+  const s=L.slice().sort((a,b)=>a.n-b.n||(a.prio==='Alta'?0:1)-(b.prio==='Alta'?0:1))[0]; return s?{c:s,why:'ainda com poucos dados: o menos treinado'}:null; };
+Jg.bosSets=function(){ const L=Jg.bosAlvos(), out=[], vis={}; if(!L.length) return out;
+  const mk=(id,rot,sel)=>{ const r=Jg.bosEscolhe(sel); if(!r||vis[r.c.id]) return; vis[r.c.id]=1; const c=r.c;
+    out.push({id:id,nome:'Chefão: '+c.nome,desc:rot+' · '+r.why+'.',nota:'Vem do banco de questões da plataforma. O gabarito é o do banco: em caso de dúvida, confira na prova original.',a:c.id,k:c.k,c:c,itens:()=>c.pool}); };
+  mk('bs-geral','Seu ponto mais fraco',L); ['esp','por','pol'].forEach(k=>mk('bs-'+k,Data.eixos[k].curto,L.filter(c=>c.k===k))); return out; };
+Jg.bosSvg=function(k){ const c={esp:'#7C66FF',pol:'#2FB38A',por:'#E8703A'}[k]||'#7C66FF';
+  return '<svg class="bs-svg" viewBox="0 0 160 130" aria-hidden="true"><path d="M44 38L34 8l26 17zM116 38l10-30-26 17z" fill="'+c+'"/><path d="M20 98C14 54 42 26 80 26s66 28 60 72c-2 14-14 24-30 24H50c-16 0-28-10-30-24z" fill="'+c+'"/><ellipse cx="80" cy="60" rx="46" ry="30" fill="#fff" opacity=".12"/><circle cx="58" cy="64" r="14" fill="#fff"/><circle cx="102" cy="64" r="14" fill="#fff"/><circle cx="61" cy="67" r="6.500" fill="#140D3F"/><circle cx="105" cy="67" r="6.500" fill="#140D3F"/><path d="M40 46l32 9M120 46l-32 9" stroke="#140D3F" stroke-width="6" stroke-linecap="round"/><path d="M52 94q28 20 56 0z" fill="#140D3F"/><path d="M62 95l6 10 6-9M86 96l6 9 6-10" fill="#fff"/></svg>'; };
+Jg.bosVidas=function(v){ return [1,2,3].map(i=>'<span class="'+(i<=v?'':'off')+'">'+Jg.svg('heart')+'</span>').join(''); };
+Jg.bosIni=function(s){ const c=s.c, Q=Store.data.questoes||{}, tx=(window.BANCO_QUESTOES||{}).textos||{}, pr={};
+  c.pool.forEach(x=>{ const h=((Q[x.id]||{}).hist||[]).filter(z=>z&&z.d), u=h[h.length-1]; pr[x.id]=(!u?1:u.ok?0:2)+Math.random()*.9; });
+  const fila=Jg.shuffle(c.pool.slice().sort((a,b)=>pr[b.id]-pr[a.id]).slice(0,10)).map(x=>{ const t=x.tb&&tx[x.tb], q=Q[x.id]||{};
+    return {k:x.id,q:x.e,alt:x.alt.slice(),ok:'ABCDE'.indexOf(x.g),j:String(q.j||x.j||''),tt:t?(t.titulo||''):'',t:t?t.txt:'',re:0}; });
+  Jg.g={tipo:'bos',s:s,fila:fila,i:0,n:fila.length,hit:0,vidas:3,err:[],antes:Jg.nivel(),lock:false}; Jg.bosPerg(); };
+Jg.bosPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='bos') return; if(g.vidas<=0||g.hit>=g.n||g.i>=g.fila.length) return Jg.bosFim(); g.cur=g.fila[g.i]; g.lock=false; const it=g.cur, pct=Math.round((g.n-g.hit)*100/g.n);
+  Jg.tela('<div class="jg-hud"><span class="jg-chip bs-hr" id="bs-v" role="img" aria-label="'+D.plural(g.vidas,'vida','vidas')+'">'+Jg.bosVidas(g.vidas)+'</span><span class="jg-chip" id="jg-n">'+(it.re?'Mais uma chance':'Golpe '+Math.min(g.hit+1,g.n)+' de '+g.n)+'</span></div>'+
+    '<div class="bs-boss" id="bs-boss">'+Jg.bosSvg(g.s.c.k)+'<div class="bs-nm">'+UI.esc(g.s.nome)+'</div><div class="jg-tb bs-hp" role="img" aria-label="Vida do chefão: '+pct+'%"><i id="bs-hp" style="width:'+pct+'%"></i></div></div>'+
+    (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-q"><small>Acerte para ferir o chefão</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Escolha a alternativa certa.</p><div id="bs-nx"></div>'+
+    '<ul class="jg-ord">'+it.alt.map((t,k)=>'<li><button type="button" class="jg-oi" id="bs-op'+k+'" data-jg="bs:'+k+'"><span class="jg-on" aria-hidden="true">'+'ABCDE'[k]+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>'); const bb=document.getElementById('jg-b'); if(bb) bb.classList.add('bs-b'); };
+Jg.bosResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='bos'||g.lock) return; g.lock=true; const it=g.cur, ok=k===it.ok, m=document.getElementById('jg-m'), bo=document.getElementById('bs-boss');
+  it.alt.forEach((x,j)=>{ const e=document.getElementById('bs-op'+j); if(!e) return; e.disabled=true; if(j===it.ok) e.classList.add('ok'); else if(j===k) e.classList.add('no'); });
+  const anim=c=>{ if(!bo) return; bo.classList.remove('hit','atk'); void bo.offsetWidth; bo.classList.add(c); };
+  if(ok){ g.hit++; Jg.som('ok'); anim('hit'); const pct=Math.round((g.n-g.hit)*100/g.n), h=document.getElementById('bs-hp'); if(h) h.style.width=pct+'%'; if(m){ m.className='jg-dica ok'; m.textContent=g.hit>=g.n?'Golpe final!':'Acertou! O chefão perde vida.'; } Jg.burst(document.getElementById('bs-op'+k),10);
+    clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; g.i++; Jg.bosPerg(); },g.hit>=g.n?900:1200); return; }
+  g.vidas--; Jg.som('no'); anim('atk'); const v=document.getElementById('bs-v'); if(v){ v.innerHTML=Jg.bosVidas(g.vidas); v.setAttribute('aria-label',D.plural(g.vidas,'vida','vidas')); }
+  if(!it.re){ g.err.push(it); if(g.vidas>0) g.fila.push(Object.assign({},it,{re:1})); }
+  if(m){ m.className='jg-dica no'; m.textContent='Não foi. O certo é '+'ABCDE'[it.ok]+') '+it.alt[it.ok]+(it.j?' · '+(it.j.length>240?it.j.slice(0,240)+'…':it.j):''); }
+  const nx=document.getElementById('bs-nx'); if(nx) nx.innerHTML='<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="bsn">'+(g.vidas>0?'Continuar':'Ver resultado')+'</button></div>'; const b=nx&&nx.querySelector('button'); if(b) b.focus({preventScroll:true}); const bj=document.getElementById('jg-b'); if(bj) bj.scrollTop=0; };
+Jg.bosNext=function(){ const g=Jg.g; if(!g||g.tipo!=='bos'||!g.lock) return; g.i++; Jg.bosPerg(); };
+Jg.bosFim=function(){ const g=Jg.g; if(!g||g.tipo!=='bos') return; clearTimeout(Jg._to); const win=g.hit>=g.n, est=win?(g.vidas>=2?3:2):1, xp=g.hit*4+(win?15:0)+g.vidas*3, rec=Jg.grava(g.s.id,g.hit,false,xp); Jg.g=null;
+  Jg.fimTela({titulo:win?'Chefão derrotado':g.vidas<=0?'O chefão venceu desta vez':'O chefão fugiu',est:est,xp:xp,rec:rec,antes:g.antes,de:'bos:'+g.s.id,nota:g.s.nota||'',reverT:g.err.length?'Para rever':'',
+    stats:[['acertos',g.hit],['vidas',g.vidas]],rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.q.length>140?x.q.slice(0,140)+'…':x.q)+'</b><span>'+UI.esc('ABCDE'[x.ok]+') '+x.alt[x.ok])+'</span></li>').join(''),extra:''}); };
+{ const F=Jg.bosFim; Jg.bosFim=function(){ const g=Jg.g; F.apply(Jg,arguments); if(g&&!Jg.g&&g.err&&g.err.length){ try{ Jg.revisaErros(g); }catch(e){ console.error(e); } } }; }
+/* cartão no topo de Jogar */
+Jg.bosCard=function(){ const L=Jg.bosSets(); if(!L.length) return '';
+  return UI.card({id:'jg-bos',title:'Chefão da semana',sum:'Seu ponto fraco vira um chefão',body:'<p class="sub">Cada acerto tira vida do chefão; cada erro custa uma das suas 3 vidas. As questões são do banco, as que você mais errou vêm primeiro.</p><ul class="jg-l">'+
+    L.map(s=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:bos:'+s.id+'">'+Jg.gi('bos','sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('bos',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'}); };
+{ const css=document.createElement('style'); css.textContent='.bs-boss{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 14px}.bs-svg{width:132px;height:auto;animation:bsf 3s ease-in-out infinite}.bs-nm{font-size:13px;font-weight:800;text-align:center;opacity:.85}.bs-hp{width:100%}.bs-hp i{background:#FF6B6B;transition:width .5s}'+
+  '.bs-b>*{flex-shrink:0}.bs-hr{display:inline-flex;gap:4px;align-items:center}.bs-hr svg{width:16px;height:16px;color:#FF6B6B}.bs-hr .off{opacity:.25}'+
+  '.bs-boss.hit .bs-svg{animation:bsh .45s}.bs-boss.atk .bs-svg{animation:bsa .45s}@keyframes bsf{50%{transform:translateY(-4px)}}@keyframes bsh{20%{transform:translateX(-8px) rotate(-4deg);filter:brightness(1.6)}60%{transform:translateX(6px)}}@keyframes bsa{30%{transform:scale(1.14)}}'+
+  '@media(prefers-reduced-motion:reduce){.bs-svg,.bs-boss.hit .bs-svg,.bs-boss.atk .bs-svg{animation:none}}'; document.head.appendChild(css); }
+/* ===== TRIBUNAL DA ÉTICA: um caso curto; você absolve ou condena e escolhe a regra do Código de Ética que justifica ===== */
+Jg.NOME.tb='Tribunal da ética';
+Jg.TB_R={r9:'Art. 9º · Sigilo e confidencialidade',r10:'Art. 10 · Quebra do sigilo só pelo menor prejuízo e com o estritamente necessário',r8:'Art. 8º · Autorização dos responsáveis para atender criança ou adolescente',r13:'Art. 13 · Aos responsáveis, só o estritamente essencial',r14:'Art. 14 · Informar o usuário sobre registro e observação',r15:'Art. 15 · Destino dos arquivos confidenciais',r12:'Art. 12 · Em equipe, registrar só o necessário',r16:'Art. 16 · Ética em estudos e pesquisas',r20:'Art. 20 · Regras para divulgar serviços',r6:'Art. 6º · Encaminhar o que foge ao campo e compartilhar só o relevante',r4:'Art. 4º · Valor informado antes do início',r2:'Art. 2º · Vedações ao psicólogo',r18:'Art. 18 · Instrumentos psicológicos não vão a leigos'};
+/* [texto do caso, 1 = condena e 0 = absolve, regra certa, explicação, [duas regras erradas]] */
+Jg.TB=[
+ {id:'tb-sig',nome:'Sigilo, crianças e registros',desc:'Casos sobre sigilo, quebra, atendimento de criança, pesquisa e arquivos.',c:[
+  ['O marido de uma paciente liga e pede à psicóloga que conte o que ela fala nas sessões. A psicóloga resume o conteúdo para tranquilizá-lo.',1,'r9','O sigilo protege a intimidade de quem é atendido. Informar terceiros, sem base ética ou legal, viola esse dever.',['r14','r4']],
+  ['Um paciente descreve um plano concreto de ferir uma pessoa. O psicólogo avisa a autoridade e informa apenas o estritamente necessário.',0,'r10','Quando o sigilo entra em conflito com os princípios fundamentais, a quebra é possível, buscando o menor prejuízo e só o necessário.',['r14','r20']],
+  ['Intimado a depor em juízo, o psicólogo entrega todo o prontuário e relata detalhes que nada têm a ver com o processo.',1,'r10','Mesmo havendo quebra, o psicólogo se restringe às informações estritamente necessárias.',['r16','r18']],
+  ['Um adolescente de 15 anos inicia psicoterapia. O psicólogo o atende por meses sem pedir autorização a nenhum responsável.',1,'r8','Para atendimento não eventual de criança, adolescente ou interdito, é preciso autorização de ao menos um responsável.',['r15','r20']],
+  ['A mãe de uma criança em atendimento pede relatos das sessões. A psicóloga comunica só o essencial para medidas em benefício da criança.',0,'r13','No atendimento de criança, adolescente ou interdito, comunica-se aos responsáveis apenas o estritamente essencial.',['r18','r4']],
+  ['Uma pesquisadora publica os resultados sem identificar ninguém. Todos os participantes consentiram de forma livre e esclarecida.',0,'r16','Em pesquisa, garantem-se a participação voluntária com consentimento e o anonimato, salvo interesse manifesto dos participantes.',['r6','r15']],
+  ['Ao encerrar o consultório, o psicólogo guarda os prontuários em local seguro e decide o destino dos arquivos confidenciais.',0,'r15','Na interrupção do trabalho, por qualquer motivo, o psicólogo zela pelo destino dos seus arquivos confidenciais.',['r12','r8']],
+  ['Em equipe multiprofissional, o psicólogo registra no prontuário compartilhado só o que é necessário para os objetivos do trabalho.',0,'r12','Nos documentos de equipe multiprofissional, registram-se apenas as informações necessárias ao trabalho.',['r14','r6']],
+  ['Um psicólogo grava as sessões em vídeo para estudo, sem avisar o paciente.',1,'r14','Meios de registro e observação da prática psicológica exigem informar o usuário desde o início.',['r10','r8']]]},
+ {id:'tb-cond',nome:'Honorários, divulgação e conduta',desc:'Casos sobre divulgação, preço, encaminhamento, avaliação e vedações.',c:[
+  ['Um psicólogo anuncia nas redes “cura garantida em cinco sessões” e destaca o preço promocional.',1,'r20','Na divulgação de serviços, não se faz previsão taxativa de resultados nem se usa o preço como publicidade.',['r4','r18']],
+  ['Diante de um quadro que pede acompanhamento médico, a psicóloga encaminha a paciente ao psiquiatra e compartilha com ele só o relevante.',0,'r6','Demandas que extrapolam o campo são encaminhadas; entre profissionais, compartilha-se apenas o que qualifica o serviço.',['r2','r15']],
+  ['O psicólogo só informa o valor da sessão no fim do primeiro mês e cobra mais do que o paciente imaginava.',1,'r4','O valor da remuneração deve ser comunicado antes do início do trabalho.',['r20','r16']],
+  ['Uma psicóloga recebe um percentual de uma clínica a cada paciente que encaminha para lá.',1,'r2','É vedado receber ou pagar porcentagem por encaminhamento de serviços.',['r6','r4']],
+  ['Convidado a avaliar um candidato que já é seu paciente, o psicólogo recusa, explicando que o vínculo comprometeria a avaliação.',0,'r2','É vedado atuar como perito ou avaliador quando vínculos pessoais ou profissionais afetem o trabalho. Recusar é a conduta correta.',['r10','r18']],
+  ['Um psicólogo vende a um curso para leigos uma coleção de testes psicológicos.',1,'r18','Instrumentos e técnicas psicológicas não são cedidos nem vendidos a leigos.',['r20','r16']],
+  ['Sem necessidade clínica, um psicólogo mantém o paciente em atendimento por meses a mais, só para garantir a renda.',1,'r2','É vedado prolongar desnecessariamente a prestação de serviços.',['r4','r12']],
+  ['Em entrevista na TV, uma psicóloga divulga o diagnóstico de um cliente, sem citar o nome, mas com dados que o identificam.',1,'r2','É vedado divulgar diagnósticos ou resultados em meios de comunicação de modo a expor pessoas.',['r15','r8']]]}
+];
+Jg.tbSets=function(){ return Jg.TB.map(s=>({id:s.id,nome:s.nome,desc:s.desc,a:'esp-etica',nota:'Base: Código de Ética Profissional do Psicólogo (Resolução CFP 010/2005), escrito em casos fictícios para a plataforma. Confira o texto vigente em Ferramentas › Normas.',itens:()=>s.c})); };
+Jg._lista4=Jg.lista; Jg.lista=function(t){ return t==='tb'?Jg.tbSets():Jg._lista4(t); };
+Jg._INI4=Jg.INI; Jg.INI=function(t,s){ if(t==='tb'){ try{ Jg.regIni(t,s); }catch(e){} return Jg.tbIni(s); } return Jg._INI4(t,s); };
+Jg._act4=Jg.act; Jg.act=function(a){ const p=String(a).split(':'), c=p[0]; if(c==='tbv'){ Jg.tbVeredito(+p[1]); return; } if(c==='tbr'){ Jg.tbRegra(p[1]); return; } if(c==='tbn'){ Jg.tbNext(); return; } return Jg._act4.apply(Jg,arguments); };
+Jg._recTxt4=Jg.recTxt; Jg.recTxt=function(t,id){ if(t==='tb'){ const r=Jg.est().rec[id]; return r?'Melhor: '+D.plural(r.v,'caso certo','casos certos'):'Ainda sem partidas'; } return Jg._recTxt4.apply(Jg,arguments); };
+Object.assign(Jg.IC,{g_tb:'<path d="M11 3h2v3.500h5v2h-.3l2.300 5.500a3 3 0 0 1-5.600 0l2.300-5.500H13v11h4v2H7v-2h4v-11H8.600l2.300 5.500a3 3 0 0 1-5.600 0l2.300-5.500H6v-2h5z"/>'});
+Jg.GI.tb='g_tb'; Jg.GC.tb=['#FFD166','#B8651B','#140D3F'];
+Jg.tbIni=function(s){ const V=Jg.est().tv=Jg.est().tv||{}, L=s.itens().map((c,k)=>({k:k,t:c[0],cond:c[1],r:c[2],ex:c[3],op:Jg.shuffle([c[2]].concat(c[4])),v:V[s.id+':'+k]||0}));
+  const fila=Jg.shuffle(L.sort((a,b)=>a.v-b.v).slice(0,8));
+  Jg.g={tipo:'tb',s:s,fila:fila,i:0,n:fila.length,pts:0,full:0,err:[],antes:Jg.nivel(),fase:0,lock:false}; Jg.tbPinta(); };
+Jg.tbPinta=function(){ const g=Jg.g; if(!g||g.tipo!=='tb') return; if(g.i>=g.n) return Jg.tbFim(); const it=g.fila[g.i], F=g.fase;
+  const ver=F>=1?'<p class="jg-dica '+(g.vOk?'ok':'no')+'" role="status">'+(g.vOk?'Veredito certo: ':'Veredito errado: ')+'era '+(it.cond?'condenar.':'absolver.')+'</p>':'';
+  let corpo='';
+  if(F===0) corpo='<p class="tb-p">Qual é o seu veredito?</p><ul class="jg-ord"><li><button type="button" class="jg-oi" data-foco data-jg="tbv:0"><span class="jg-on" aria-hidden="true">✓</span><span class="jg-ot"><b>Absolver</b><small>O psicólogo agiu de acordo com o Código</small></span></button></li><li><button type="button" class="jg-oi" data-jg="tbv:1"><span class="jg-on" aria-hidden="true">✗</span><span class="jg-ot"><b>Condenar</b><small>O psicólogo infringiu o Código</small></span></button></li></ul>';
+  else if(F===1) corpo='<p class="tb-p">Qual regra justifica o veredito?</p><ul class="jg-ord">'+it.op.map((r,k)=>'<li><button type="button" class="jg-oi" id="tb-op'+k+'" data-jg="tbr:'+r+'"><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(Jg.TB_R[r])+'</b></span></button></li>').join('')+'</ul>';
+  else corpo='<p class="jg-dica '+(g.rOk?'ok':'no')+'" role="status">'+(g.rOk?'Regra certa: ':'A regra era: ')+UI.esc(Jg.TB_R[it.r])+'</p><p class="tb-ex">'+UI.esc(it.ex)+'</p><div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="tbn">'+(g.i+1>=g.n?'Ver resultado':'Próximo caso')+'</button></div>';
+  Jg.tela('<div class="jg-hud"><span class="jg-chip">Caso '+(g.i+1)+' de '+g.n+'</span><span class="jg-chip">'+D.plural(g.full,'caso certo','casos certos')+'</span></div><div class="tb-c"><small>Caso '+(g.i+1)+'</small>'+UI.esc(it.t)+'</div>'+ver+corpo); };
+Jg.tbVeredito=function(v){ const g=Jg.g; if(!g||g.tipo!=='tb'||g.fase!==0) return; const it=g.fila[g.i]; g.vOk=(v===it.cond); if(g.vOk) g.pts++; Jg.som(g.vOk?'ok':'no'); g.fase=1; Jg.tbPinta(); };
+Jg.tbRegra=function(r){ const g=Jg.g; if(!g||g.tipo!=='tb'||g.fase!==1) return; const it=g.fila[g.i]; g.rOk=(r===it.r); if(g.rOk) g.pts++; Jg.som(g.rOk?'ok':'no');
+  if(g.vOk&&g.rOk) g.full++; else g.err.push({it:it,v:g.vOk,r:g.rOk});
+  const V=Jg.est().tv=Jg.est().tv||{}; V[g.s.id+':'+it.k]=Date.now(); g.fase=2; Jg.tbPinta(); };
+Jg.tbNext=function(){ const g=Jg.g; if(!g||g.tipo!=='tb'||g.fase!==2) return; g.i++; g.fase=0; Jg.tbPinta(); };
+Jg.tbFim=function(){ const g=Jg.g; if(!g||g.tipo!=='tb') return; const tot=g.n*2, p=tot?g.pts/tot:0, est=p>=.85?3:p>=.6?2:1, xp=g.pts*3+(g.full===g.n?10:0), rec=Jg.grava(g.s.id,g.full,false,xp); Jg.g=null;
+  Jg.fimTela({titulo:est===3?'Justiça feita':est===2?'Bom julgamento':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'tb:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
+    stats:[['casos certos',g.full],['para rever',g.err.length]],
+    rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.it.t.length>130?x.it.t.slice(0,130)+'…':x.it.t)+'</b><span>'+(x.it.cond?'Condenar':'Absolver')+' · '+UI.esc(Jg.TB_R[x.it.r])+'</span></li>').join(''),extra:''});
+  try{ g.err.forEach(x=>Jg.cartaoErro('jg_tb_'+g.s.id+'_'+x.it.k,'Caso: '+x.it.t+' Absolver ou condenar? Qual regra do Código de Ética?',(x.it.cond?'Condenar':'Absolver')+' · '+Jg.TB_R[x.it.r]+'. '+x.it.ex,'esp-etica')); if(g.err.length){ Store.save(); const el=document.querySelector('.jg-fim'); if(el) el.insertAdjacentHTML('afterbegin','<p class="jg-nota">Salvo na sua revisão: '+D.plural(g.err.length,'flashcard para revisar','flashcards para revisar')+'.</p>'); } }catch(e){ console.error(e); } };
+Jg.tbCard=function(){ return UI.card({id:'jg-tb',title:'Tribunal da ética',sum:'Absolva ou condene e cite a regra',body:'<p class="sub">Um caso curto por vez: você decide se o psicólogo agiu bem e escolhe o artigo do Código de Ética que justifica. Os casos errados viram flashcards.</p><ul class="jg-l">'+
+  Jg.tbSets().map(s=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:tb:'+s.id+'">'+Jg.gi('tb','sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('tb',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'}); };
+Jg._bosCard4=Jg.bosCard; Jg.bosCard=function(){ return Jg._bosCard4()+Jg.tbCard(); };
+{ const css=document.createElement('style'); css.textContent='.tb-c{padding:18px;border-radius:22px;background:rgba(255,255,255,.12);font-size:18px;font-weight:700;line-height:1.4}.tb-c small{display:block;margin-bottom:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.tb-p{margin:0;font-weight:800;font-size:15px}.tb-ex{margin:0;font-size:15px;line-height:1.45}.jg-ot small{display:block;font-weight:500;opacity:.8;font-size:13px}'; document.head.appendChild(css); }
 BANCO_PRONTO.then(()=>{ App.init(); App.tmRestore(); A11y.liga(); Sync.start(); });
 

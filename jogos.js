@@ -144,6 +144,8 @@ document.addEventListener('click',e=>{ const x=s=>e.target.closest('['+s+']'), f
   if(tr){ const f0=Jg.est().foco; escolheFoco(((f0&&f0.pula)||0)+1); App.render(true); } });
 
 Screens.jogos.inicio=inicio; Screens.jogos.placar=progresso;
+/* Chefão da semana no topo de Jogar */
+{ const I0=Screens.jogos.inicio; Screens.jogos.inicio=function(){ const r=I0.apply(this,arguments); try{ const h=Jg.bosCard(); if(h&&r&&typeof r.body==='string') r.body=h+r.body; }catch(e){ console.error(e); } return r; }; }
 const tab=Data.tabs.find(t=>t.id==='jogos');
 if(tab){ const p=tab.subs.find(s=>s[0]==='placar'); if(p) p[1]='Progresso';
   tab.help=['Jogos curtos, organizados por disciplina, assunto e tema.','Abra um assunto e toque no tipo de jogo para começar. Busca e filtros ajudam a achar; a estrela guarda um tema nos favoritos.','Metas, recordes e conquistas ficam em Progresso. A Trilha sugere uma sequência.']; }
