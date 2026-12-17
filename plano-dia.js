@@ -1,55 +1,70 @@
-/* Plano detalhado do dia: tópicos do tema de hoje distribuídos conforme o tempo disponível.
-   Guarda só dias[hoje].tempo (minutos) e dias[hoje].top (tópicos marcados). Não altera blocos, horas nem sequência. */
+/* Plano de hoje, unificado: tema, tópicos, entrega e UM só controle de tempo.
+   O tempo escolhido (dias[data].tempo, padrão 240 min) escala os blocos do dia em todas as telas:
+   cartão de blocos, mesa do dia, cronômetro e horas contabilizadas. Tópicos marcados: dias[data].top. */
 (function(){
 'use strict';
-/* tema do roteiro (texto exato) -> grupos [título, [tópicos]] */
-const SUB={
- 'Psicologia geral, experimental e pesquisa (metodologia, ética, estatística).':[
-  ['1. Psicologia Geral',['História e surgimento da Psicologia','Escolas psicológicas','Behaviorismo: conceitos fundamentais','Condicionamento clássico e operante','Habituação e sensibilização','Memória, aprendizagem, percepção, atenção e emoção']],
-  ['2. Psicologia Experimental',['O que é Psicologia Experimental','Método científico','Experimentos psicológicos','Variáveis independentes e dependentes','Grupo experimental e grupo controle','Hipóteses e controle de variáveis']],
-  ['3. Pesquisa em Psicologia',['Metodologia científica','Pesquisa qualitativa e quantitativa','Tipos de pesquisa','Ética em pesquisa com seres humanos','Estatística descritiva e inferencial','Média, mediana, moda, variância e desvio-padrão','Correlação e causalidade']]
- ]
-};
+/* conteúdo detalhado por tema: vem de plano-conteudo.js (window.PLANO_TEMAS = {"texto exato do tema": [["1. Grupo",["tópico",...]],...]}).
+   Entradas mal formadas são ignoradas; temas sem entrada seguem como antes (uma linha). */
+const NORM=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase(), MAP={};
+(function(){ const P=window.PLANO_TEMAS||{}; Object.keys(P).forEach(k=>{ const g=P[k]; if(!Array.isArray(g)) return;
+  const ok=g.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Array.isArray(x[1])).map(x=>[x[0],x[1].filter(t=>typeof t==='string'&&t.trim())]).filter(x=>x[1].length);
+  if(ok.length) MAP[NORM(k)]=ok; }); })();
+const sub=x=>MAP[NORM(x)];
 const TEMPOS=[[60,'1 h'],[120,'2 h'],[180,'3 h'],[240,'4 h']];
+const BASE=Data.blocos.map(b=>b[1]);                       /* minutos originais do guia (240 no total) */
 const iso=()=>D.iso(D.today());
-const tempo=()=>{ const v=+Store.getp(['dias',iso(),'tempo']); return TEMPOS.some(x=>x[0]===v)?v:240; };
-/* minutos de cada bloco para o tempo T (blocos em múltiplos de 5; o estudo de fonte fica com o que sobra) */
-function escala(T){ const B=Data.blocos, base=B.reduce((a,b)=>a+b[1],0), m=B.map((b,i)=>i?Math.max(5,Math.round(b[1]*T/base/5)*5):0);
+const tempoDe=i=>{ const v=+Store.getp(['dias',i,'tempo']); return TEMPOS.some(x=>x[0]===v)?v:240; };
+const tempo=()=>tempoDe(iso());
+/* minutos de cada bloco para o tempo T (múltiplos de 5; o estudo de fonte fica com o que sobra) */
+function escala(T){ const base=BASE.reduce((a,x)=>a+x,0), m=BASE.map((b,i)=>i?Math.max(5,Math.round(b*T/base/5)*5):0);
   m[0]=Math.max(5,T-m.reduce((a,x)=>a+x,0)); return m; }
 /* reparte o total em passos de 5 min, proporcional aos pesos (maior resto) */
 function reparte(total,pesos){ const u=Math.round(total/5), s=pesos.reduce((a,x)=>a+x,0), q=pesos.map(p=>u*p/s), r=q.map(Math.floor); let falta=u-r.reduce((a,x)=>a+x,0);
   q.map((x,i)=>[x-r[i],i]).sort((a,b)=>b[0]-a[0]).forEach(p=>{ if(falta>0){ r[p[1]]++; falta--; } }); return r.map(x=>x*5); }
-const hh=T=>T%60?T+' min':(T/60)+' h';
+const hh=T=>(T/60)+' h';
+/* os minutos de Data.blocos passam a valer para o dia de hoje; cada dia guardado usa o seu próprio tempo nas horas */
+function aplica(){ const m=escala(tempo()); Data.blocos.forEach((b,i)=>{ b[1]=m[i]; }); }
+D.horasDia=function(i){ const b=((Store.data.dias||{})[i]||{}).blocos||{}, m=escala(tempoDe(i)); let s=0; m.forEach((x,k)=>{ if(b[k]) s+=x; }); return s; };
+const R=App.render; App.render=function(){ aplica(); return R.apply(this,arguments); };
+aplica();
 
-function card(){
-  const tm=D.tema(D.today()); let tema=null; for(const x of tm.itens){ if(SUB[x[1]]){ tema=x[1]; break; } }
-  if(!tema) return '';
-  const G=SUB[tema], T=tempo(), m=escala(T), mg=reparte(m[0],G.map(g=>g[1].length)), ck=Store.getp(['dias',iso(),'top'])||{};
-  let tot=0, ok=0; G.forEach((g,gi)=>g[1].forEach((t,ti)=>{ tot++; if(ck[gi+'-'+ti]) ok++; }));
-  const chips='<div class="chips" role="group" aria-label="Tempo disponível hoje">'+TEMPOS.map(x=>'<button type="button" class="chip" data-act="pd-tempo" data-arg="'+x[0]+'" aria-pressed="'+(x[0]===T)+'">'+x[1]+'</button>').join('')+'</div>';
-  const fonte=G.map((g,gi)=>'<div class="pd-g"><div class="pd-gh"><b>'+UI.esc(g[0])+'</b><span>'+mg[gi]+' min</span></div><ul class="list">'+g[1].map((t,ti)=>{ const on=!!ck[gi+'-'+ti];
-      return '<li><button type="button" class="li pd-li'+(on?' ok':'')+'" data-act="pd-top" data-arg="'+gi+'-'+ti+'" aria-pressed="'+on+'"><span class="pd-ck" aria-hidden="true">'+(on?UI.ic('check'):'')+'</span><div class="grow t">'+UI.esc(t)+'</div></button></li>'; }).join('')+'</ul></div>').join('');
-  const resto=Data.blocos.slice(1).map((b,i)=>'<li><div class="li"><div class="grow"><div class="t">'+UI.esc(b[0])+' · '+m[i+1]+' min</div><div class="s">'+UI.esc(b[2])+'</div></div></div></li>').join('');
-  const body='<p class="sub">Quanto tempo você tem hoje?</p>'+chips+UI.bar(Math.round(ok*100/tot),'teal')+
-    '<div class="pd-h"><b>Estudo de fonte · '+m[0]+' min</b></div>'+fonte+
-    '<div class="pd-h"><b>Depois da leitura</b></div><ul class="list">'+resto+'</ul>'+
-    (T<240?'<p class="sub">Com menos tempo, cada bloco encolhe. O que não couber hoje continua amanhã.</p>':'');
-  return UI.card({id:'h-ver',title:'O que ver hoje',sum:ok+' de '+tot+' tópicos · '+hh(T),body});
+function planoCard(){
+  const t=D.today(), n=D.semanaN(t), tm=D.tema(t), T=tempo(), m=Data.blocos.map(b=>b[1]), ck=Store.getp(['dias',iso(),'top'])||{};
+  const soRot=(tm.rot==='Mini-simulado'||tm.rot.indexOf('Revisão leve')===0);
+  let tot=0, ok=0, corpo='';
+  if(!soRot) corpo+='<p class="sub">Quanto tempo você tem hoje?</p><div class="chips" role="group" aria-label="Tempo disponível hoje">'+TEMPOS.map(x=>'<button type="button" class="chip" data-act="pd-tempo" data-arg="'+x[0]+'" aria-pressed="'+(x[0]===T)+'">'+x[1]+'</button>').join('')+'</div>';
+  corpo+='<p><b>Hoje:</b> '+(soRot?UI.esc(tm.rot):D.disciplina(t))+'</p>';
+  if(tm.rot&&!soRot) corpo+='<p><span class="tag">'+UI.esc(tm.rot)+'</span></p>';
+  const lis=[];
+  tm.itens.forEach(x=>{ const G=sub(x[1]);
+    if(!G){ lis.push('<li><div class="li" style="align-items:flex-start">'+UI.eixoTag(x[0])+'<div class="grow">'+UI.esc(x[1])+'</div></div></li>'); return; }
+    const mg=reparte(m[0],G.map(g=>g[1].length));
+    G.forEach((g,gi)=>g[1].forEach((q,ti)=>{ tot++; if(ck[gi+'-'+ti]) ok++; }));
+    lis.push('<li class="pd-blk"><div class="pd-h"><b>Estudo de fonte · '+m[0]+' min</b></div>'+G.map((g,gi)=>'<div class="pd-g"><div class="pd-gh"><b>'+UI.esc(g[0])+'</b><span>'+mg[gi]+' min</span></div><ul class="list">'+g[1].map((q,ti)=>{ const on=!!ck[gi+'-'+ti];
+      return '<li><button type="button" class="li pd-li'+(on?' ok':'')+'" data-act="pd-top" data-arg="'+gi+'-'+ti+'" aria-pressed="'+on+'"><span class="pd-ck" aria-hidden="true">'+(on?UI.ic('check'):'')+'</span><div class="grow t">'+UI.esc(q)+'</div></button></li>'; }).join('')+'</ul></div>').join('')+'</li>'); });
+  if(tot) corpo+=UI.bar(Math.round(ok*100/tot),'teal');
+  if(lis.length) corpo+='<ul class="list">'+lis.join('')+'</ul>';
+  else if(n>=1&&n<=10&&!tm.rot&&t.getDay()!==0) corpo+='<p class="sub">Sem tema de conteúdo neste dia. Use o tempo para pendências e pontos fracos.</p>';
+  if(n>=1&&n<=10) corpo+='<p class="sub">Entrega da semana '+n+': '+UI.esc((Data.roteiro.semanas[n-1].entrega||[]).join(' '))+'</p>';
+  if(!soRot&&T<240) corpo+='<p class="sub">Com menos tempo, todos os blocos do dia encolhem. O que não couber hoje continua amanhã.</p>';
+  corpo+=UI.btn({label:'Ver semana',act:'goto',arg:'roteiro/semanas',cls:'sm'});
+  return UI.card({id:'h-plano',title:'Plano de hoje',sum:soRot?'Tema e entrega do dia':(tot?ok+' de '+tot+' tópicos · ':'')+hh(T)+' disponíveis',body:corpo});
 }
 
-/* ação dos botões (encaixa antes do despachante original) */
 const A=App.act; App.act=function(a,arg,el){
   if(a==='pd-tempo'){ Store.setp(['dias',iso(),'tempo'],+arg); App.render(true); return; }
   if(a==='pd-top'){ const p=['dias',iso(),'top',arg]; Store.setp(p,!Store.getp(p)); App.render(true); return; }
   return A.apply(this,arguments); };
 
-/* o card entra logo antes de "Plano de hoje" */
+/* troca o cartão "Plano de hoje" original pelo unificado e acerta o título dos blocos */
 Screens.hoje.plano=(function(old){ return function(){ const r=old.apply(this,arguments);
-  if(typeof r.body==='string'){ const c=card(); if(c){ const i=r.body.indexOf('data-card="h-plano"'), j=i<0?-1:r.body.lastIndexOf('<section',i); r.body=j<0?c+r.body:r.body.slice(0,j)+c+r.body.slice(j); } }
+  if(typeof r.body==='string'){ const i=r.body.indexOf('data-card="h-plano"'), j=i<0?-1:r.body.lastIndexOf('<section',i), k=j<0?-1:r.body.indexOf('</section>',i);
+    if(j>=0&&k>j) r.body=r.body.slice(0,j)+planoCard()+r.body.slice(k+10);
+    r.body=r.body.replace('Blocos do dia · 240 min','Blocos do dia · '+tempo()+' min'); }
   return r; }; })(Screens.hoje.plano);
 
 const css=document.createElement('style'); css.textContent=
-'.pd-h{margin:16px 0 6px;font-size:14px;color:var(--txt2d)}'+
+'.pd-h{margin:16px 0 6px;font-size:14px;color:var(--txt2d)}.pd-blk{display:block;list-style:none}'+
 '.pd-g{margin:8px 0 4px}.pd-gh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--line)}'+
 '.pd-gh span{font-size:13px;color:var(--txt2d);font-variant-numeric:tabular-nums;white-space:nowrap}'+
 '.pd-li{width:100%;text-align:left;background:none;border:0;font:inherit;color:inherit;cursor:pointer;align-items:center;gap:12px;min-height:48px}'+
