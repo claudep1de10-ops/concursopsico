@@ -76,7 +76,17 @@ Screens.roteiro.semanas=(function(old){ return function(){ const r=old.apply(thi
   if(p&&r.md&&p.iso<D.iso(D.today())&&(S.dsub.roteiro||'visao')==='visao') { const h=r.md.detail, c=h.indexOf('<section'), k=c<0?h.length:c; r.md.detail=h.slice(0,k)+planoCard(p.t)+blocosCard(p.iso)+h.slice(k); }
   return r; }; })(Screens.roteiro.semanas);
 
+/* caixas de texto crescem junto com o que se escreve */
+function cresce(t){ if(!t||t.tagName!=='TEXTAREA'||!t.offsetParent) return; const y=window.scrollY; t.style.height='auto'; t.style.height=Math.max(180,t.scrollHeight+4)+'px'; window.scrollTo(0,y); }
+const todas=()=>document.querySelectorAll('textarea').forEach(cresce);
+document.addEventListener('input',e=>cresce(e.target));
+document.addEventListener('focusin',e=>cresce(e.target));
+document.addEventListener('click',()=>setTimeout(todas,60));
+const R2=App.render; App.render=function(){ const r=R2.apply(this,arguments); setTimeout(todas,0); return r; };
+setTimeout(todas,300);
+
 const css=document.createElement('style'); css.textContent=
+'textarea{min-height:180px;resize:vertical}'+
 '.pd-h{margin:16px 0 6px;font-size:14px;color:var(--txt2d)}.pd-blk{display:block;list-style:none}'+
 '.pd-g{margin:8px 0 4px}.pd-gh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--line)}'+
 '.pd-gh span{font-size:13px;color:var(--txt2d);font-variant-numeric:tabular-nums;white-space:nowrap}'+
