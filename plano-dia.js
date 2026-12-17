@@ -30,32 +30,33 @@ D.horasDia=function(i){ const b=((Store.data.dias||{})[i]||{}).blocos||{}, m=esc
 const R=App.render; App.render=function(){ aplica(); return R.apply(this,arguments); };
 aplica();
 
-function planoCard(){
-  const t=D.today(), n=D.semanaN(t), tm=D.tema(t), T=tempo(), m=Data.blocos.map(b=>b[1]), ck=Store.getp(['dias',iso(),'top'])||{};
+function planoCard(dia){
+  const past=!!dia, t=dia||D.today(), d=D.iso(t), n=D.semanaN(t), tm=D.tema(t), T=tempoDe(d), m=escala(T), ck=Store.getp(['dias',d,'top'])||{};
   const soRot=(tm.rot==='Mini-simulado'||tm.rot.indexOf('Revisão leve')===0);
   let tot=0, ok=0, corpo='';
-  if(!soRot) corpo+='<p class="sub">Quanto tempo você tem hoje?</p><div class="chips" role="group" aria-label="Tempo disponível hoje">'+TEMPOS.map(x=>'<button type="button" class="chip" data-act="pd-tempo" data-arg="'+x[0]+'" aria-pressed="'+(x[0]===T)+'">'+x[1]+'</button>').join('')+'</div>';
-  corpo+='<p><b>Hoje:</b> '+(soRot?UI.esc(tm.rot):D.disciplina(t))+'</p>';
-  if(tm.rot&&!soRot) corpo+='<p><span class="tag">'+UI.esc(tm.rot)+'</span></p>';
+  if(!soRot) corpo+='<p class="sub">'+(past?'Quanto tempo o plano tinha nesse dia?':'Quanto tempo você tem hoje?')+'</p><div class="chips" role="group" aria-label="Tempo disponível hoje">'+TEMPOS.map(x=>'<button type="button" class="chip" data-act="pd-tempo" data-arg="'+d+'|'+x[0]+'" aria-pressed="'+(x[0]===T)+'">'+x[1]+'</button>').join('')+'</div>';
+  if(!past) corpo+='<p><b>'+(past?'Nesse dia:':'Hoje:')+'</b> '+(soRot?UI.esc(tm.rot):D.disciplina(t))+'</p>';
+  if(!past&&tm.rot&&!soRot) corpo+='<p><span class="tag">'+UI.esc(tm.rot)+'</span></p>';
   const lis=[];
   tm.itens.forEach(x=>{ const G=sub(x[1]);
-    if(!G){ lis.push('<li><div class="li" style="align-items:flex-start">'+UI.eixoTag(x[0])+'<div class="grow">'+UI.esc(x[1])+'</div></div></li>'); return; }
+    if(!G){ if(!past) lis.push('<li><div class="li" style="align-items:flex-start">'+UI.eixoTag(x[0])+'<div class="grow">'+UI.esc(x[1])+'</div></div></li>'); return; }
     const mg=reparte(m[0],G.map(g=>g[1].length));
     G.forEach((g,gi)=>g[1].forEach((q,ti)=>{ tot++; if(ck[gi+'-'+ti]) ok++; }));
     lis.push('<li class="pd-blk"><div class="pd-h"><b>Estudo de fonte · '+m[0]+' min</b></div>'+G.map((g,gi)=>'<div class="pd-g"><div class="pd-gh"><b>'+UI.esc(g[0])+'</b><span>'+mg[gi]+' min</span></div><ul class="list">'+g[1].map((q,ti)=>{ const on=!!ck[gi+'-'+ti];
-      return '<li><button type="button" class="li pd-li'+(on?' ok':'')+'" data-act="pd-top" data-arg="'+gi+'-'+ti+'" aria-pressed="'+on+'"><span class="pd-ck" aria-hidden="true">'+(on?UI.ic('check'):'')+'</span><div class="grow t">'+UI.esc(q)+'</div></button></li>'; }).join('')+'</ul></div>').join('')+'</li>'); });
+      return '<li><button type="button" class="li pd-li'+(on?' ok':'')+'" data-act="pd-top" data-arg="'+d+'|'+gi+'-'+ti+'" aria-pressed="'+on+'"><span class="pd-ck" aria-hidden="true">'+(on?UI.ic('check'):'')+'</span><div class="grow t">'+UI.esc(q)+'</div></button></li>'; }).join('')+'</ul></div>').join('')+'</li>'); });
   if(tot) corpo+=UI.bar(Math.round(ok*100/tot),'teal');
   if(lis.length) corpo+='<ul class="list">'+lis.join('')+'</ul>';
   else if(n>=1&&n<=10&&!tm.rot&&t.getDay()!==0) corpo+='<p class="sub">Sem tema de conteúdo neste dia. Use o tempo para pendências e pontos fracos.</p>';
   if(n>=1&&n<=10) corpo+='<p class="sub">Entrega da semana '+n+': '+UI.esc((Data.roteiro.semanas[n-1].entrega||[]).join(' '))+'</p>';
   if(!soRot&&T<240) corpo+='<p class="sub">Com menos tempo, todos os blocos do dia encolhem. O que não couber hoje continua amanhã.</p>';
   corpo+=UI.btn({label:'Ver semana',act:'goto',arg:'roteiro/semanas',cls:'sm'});
-  return UI.card({id:'h-plano',title:'Plano de hoje',sum:soRot?'Tema e entrega do dia':(tot?ok+' de '+tot+' tópicos · ':'')+hh(T)+' disponíveis',body:corpo});
+  return UI.card({id:past?'pd-'+d:'h-plano',title:past?'Plano do dia':'Plano de hoje',sum:soRot?'Tema e entrega do dia':(tot?ok+' de '+tot+' tópicos · ':'')+hh(T)+' disponíveis',body:corpo});
 }
 
 const A=App.act; App.act=function(a,arg,el){
-  if(a==='pd-tempo'){ Store.setp(['dias',iso(),'tempo'],+arg); App.render(true); return; }
-  if(a==='pd-top'){ const p=['dias',iso(),'top',arg]; Store.setp(p,!Store.getp(p)); App.render(true); return; }
+  if(a==='pd-tempo'){ const [d,v]=arg.split('|'); Store.setp(['dias',d,'tempo'],+v); App.render(true); return; }
+  if(a==='pd-bloco'){ const [d,k]=arg.split('|'), p=['dias',d,'blocos',k]; Store.setp(p,!Store.getp(p)); App.render(true); return; }
+  if(a==='pd-top'){ const [d,k]=arg.split('|'), p=['dias',d,'top',k]; Store.setp(p,!Store.getp(p)); App.render(true); return; }
   return A.apply(this,arguments); };
 
 /* troca o cartão "Plano de hoje" original pelo unificado e acerta o título dos blocos */
@@ -64,6 +65,16 @@ Screens.hoje.plano=(function(old){ return function(){ const r=old.apply(this,arg
     if(j>=0&&k>j) r.body=planoCard()+r.body.slice(0,j)+r.body.slice(k+10); /* plano do dia no topo */
     r.body=r.body.replace('Blocos do dia · 240 min','Blocos do dia · '+tempo()+' min'); }
   return r; }; })(Screens.hoje.plano);
+
+/* dias anteriores: plano e blocos dentro do dia, no Roteiro (aba Registro) */
+function blocosCard(d){
+  const m=escala(tempoDe(d)), b=Store.getp(['dias',d,'blocos'])||{}, q=m.filter((x,k)=>b[k]).length;
+  return UI.card({id:'pd-bl-'+d,title:'Blocos do dia',sum:q+' de '+m.length+' blocos feitos',body:'<p class="sub">Toque para marcar ou desmarcar. Se o campo Tempo estudado estiver preenchido, ele vale no lugar da soma.</p><ul class="list">'+Data.blocos.map((x,k)=>{ const on=!!b[k];
+    return '<li><button type="button" class="li pd-li'+(on?' ok':'')+'" data-act="pd-bloco" data-arg="'+d+'|'+k+'" aria-pressed="'+on+'"><span class="pd-ck" aria-hidden="true">'+(on?UI.ic('check'):'')+'</span><div class="grow t">'+x[0]+' · '+m[k]+' min</div></button></li>'; }).join('')+'</ul>'});
+}
+Screens.roteiro.semanas=(function(old){ return function(){ const r=old.apply(this,arguments), p=DiaD.parse(S.detail.roteiro);
+  if(p&&r.md&&p.iso<D.iso(D.today())&&(S.dsub.roteiro||'visao')==='visao') { const h=r.md.detail, c=h.indexOf('<section'), k=c<0?h.length:c; r.md.detail=h.slice(0,k)+planoCard(p.t)+blocosCard(p.iso)+h.slice(k); }
+  return r; }; })(Screens.roteiro.semanas);
 
 const css=document.createElement('style'); css.textContent=
 '.pd-h{margin:16px 0 6px;font-size:14px;color:var(--txt2d)}.pd-blk{display:block;list-style:none}'+

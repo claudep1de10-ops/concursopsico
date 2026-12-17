@@ -773,7 +773,7 @@ const Cad={
   inp:(path,v,ph)=>'<input type="text" data-store="'+path+'" value="'+UI.esc(v||'')+'" placeholder="'+ph+'" aria-label="'+ph+'">',
   novo(t){ return t==='lista'?{t,itens:[{x:'',ok:false}]}:t==='quadro'?{t,cel:[['',''],['','']]}:t==='destaque'?{t,k:0,x:''}:{t,x:''}; },
   blocos(id){ let l=Store.getp(['cadernos',id]); if(l) return l; const c=Data.conteudo[id]||{};
-    l=[{t:'texto',h:'O que o edital pede',x:(c.edital||[]).join('\n')+(c.complemento?'\nComplemento: '+c.complemento:'')},{t:'texto',h:'O que devo conseguir fazer',x:c.fazer||''},{t:'fonte',h:'Fontes',x:c.fontes||'',url:''},{t:'texto',h:'Meu resumo',x:''},{t:'destaque',h:'Dúvidas',k:1,x:''},{t:'erros',h:'Erros ligados'}];
+    l=[{t:'texto',h:'Meu resumo',x:''},{t:'destaque',h:'Dúvidas',k:1,x:''},{t:'erros',h:'Erros ligados'}];
     Store.setp(['cadernos',id],l,true); return l; },
   corpo(b,p,id,i){ const a=id+':'+i;
     if(b.t==='titulo') return Cad.inp(p+'x',b.x,'Título');
@@ -806,8 +806,10 @@ const Cad={
   blocoJanela(id,i){ const b=Cad.blocos(id)[i]; if(!b) return;
     UI.sheet({title:b.h||Cad.T[b.t],body:'<div data-rr="1"><div data-cb="'+id+':'+i+'">'+Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i)+'</div></div><p class="note">O texto é salvo enquanto você digita.</p><div class="row-btns">'+UI.btn({label:'Concluir',act:'close',style:'primary'})+'</div>'}); },
   ficha(id){ const campos=Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?-1:i).filter(i=>i>=0), v=(Store.data.fichas||{})[id]||{}, n=campos.filter(i=>String(v[i]||'').trim()).length;
+    const P=((window.CONTEUDO_EXTRA||{}).fichas||{})[id];
+    if(P) return UI.card({id:'f-'+id,title:'Ficha: '+findAssunto(id).a[1],body:[1,2,3,4].map(i=>'<p style="white-space:pre-line;margin-bottom:12px"><b>'+UI.esc(Data.ficha[i])+'</b><br>'+UI.esc(v[i]!==undefined?v[i]:P[i])+'</p>').join('')+UI.btn({label:'Editar ou completar',act:'cad',arg:'fw:'+id,style:'secondary'})});
     return UI.card({id:'f-'+id,title:'Ficha: '+findAssunto(id).a[1],body:'<p class="sub">'+n+' de '+campos.length+' campos preenchidos.</p>'+UI.btn({label:n?'Continuar a ficha':'Preencher ficha',act:'cad',arg:'fw:'+id,style:'primary'})}); },
-  fichaJanela(id){ const r=Rev.doAssunto(id).filter(x=>!x.feita);
+  fichaJanela(id){ const P=((window.CONTEUDO_EXTRA||{}).fichas||{})[id]||{}; Object.keys(P).forEach(i=>{ if(Store.getp(['fichas',id,i])===undefined) Store.setp(['fichas',id,i],P[i]); }); const r=Rev.doAssunto(id).filter(x=>!x.feita);
     UI.sheet({title:'Ficha: '+findAssunto(id).a[1],body:'<div class="aviso info"><div><b>Nota de domínio: '+avgTxt(avgOf(id))+'</b>Próximas revisões: '+(r.length?r.map(x=>Rev.nome[x.tag]+' '+Rev.dm(x.prox)).join(' · '):'nenhuma')+'.</div></div><p class="note"><b>Quando preencher:</b> depois de ler a fonte, com ela fechada. Os campos de questões e erros, só depois de resolver as questões.</p><div class="fch-g">'+
       Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?'':UI.field(f,UI.ta('','fichas.'+id+'.'+i))).join('')+'</div><p class="note">O texto é salvo enquanto você digita.</p><div class="row-btns">'+UI.btn({label:'Concluir',act:'close',style:'primary'})+'</div>'}); },
   etapas(id){ const ok=i=>!!S.checks['et:'+id+':'+i], fe=Data.etapas.filter((e,i)=>ok(i)).length;
@@ -2790,8 +2792,8 @@ const DiaD={
       body=head+UI.card({id:'dia-ass-'+iso,title:'O que vou estudar neste dia',body:'<p class="sub">Toque nos assuntos do edital que você estudou. Eles abrem a ficha, o caderno e as revisões deste dia.</p>'+(sug.length?chips:'<p class="note">Nenhum assunto sugerido para esta semana. Escolha pelo Edital.</p>')+(outros.length?'<p class="note">Também marcados: '+outros.map(a=>UI.esc(findAssunto(a).a[1])).join(' · ')+'</p>':'')})+
         UI.card({id:'dia-reg-'+iso,title:'Registro do dia',body:
           DiaD.campo(iso,'estudei','O que estudei','Fonte, capítulo, páginas, o que li ou resolvi')+
-          DiaD.campo(iso,'entendi','O que entendi, com minhas palavras','Explique como se fosse para outra pessoa')+
-          DiaD.campo(iso,'duvidas','Dúvidas e o que ficou confuso','Anote para voltar depois')+
+          (DiaD.reg(iso).entendi?DiaD.campo(iso,'entendi','O que entendi, com minhas palavras','Explique como se fosse para outra pessoa'):'')+
+          (DiaD.reg(iso).duvidas?DiaD.campo(iso,'duvidas','Dúvidas e o que ficou confuso','Anote para voltar depois'):'')+
           UI.field('Tempo estudado (minutos)','<input type="number" inputmode="numeric" min="0" placeholder="'+D.horasDia(iso)+'" data-store="dias.'+iso+'.diario.min" value="'+UI.esc(DiaD.reg(iso).min||'')+'">')+
           '<div class="di-g">'+['humor','energia'].map(k=>'<div class="field"><span>'+(k==='humor'?'Humor':'Energia')+' (1 a 5)</span><div class="seg" role="group">'+[1,2,3,4,5].map(v=>'<button type="button" data-act="dia-hum" data-arg="'+iso+'|'+k+'|'+v+'" aria-pressed="'+(DiaD.reg(iso)[k]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')+'</div>'}); }
     else if(ds==='ficha'){ body=head+(ass.length?ass.map(a=>Cad.ficha(a)).join(''):DiaD.semAss('Escolha primeiro os assuntos deste dia, na aba Registro.')); }
