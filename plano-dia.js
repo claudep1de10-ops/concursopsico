@@ -24,7 +24,9 @@ function reparte(total,pesos){ const u=Math.round(total/5), s=pesos.reduce((a,x)
 const hh=T=>(T/60)+' h';
 /* os minutos de Data.blocos passam a valer para o dia de hoje; cada dia guardado usa o seu próprio tempo nas horas */
 function aplica(){ const m=escala(tempo()); Data.blocos.forEach((b,i)=>{ b[1]=m[i]; }); }
-D.horasDia=function(i){ const b=((Store.data.dias||{})[i]||{}).blocos||{}, m=escala(tempoDe(i)); let s=0; m.forEach((x,k)=>{ if(b[k]) s+=x; }); return s; };
+D.horasDia=function(i){ const b=((Store.data.dias||{})[i]||{}).blocos||{}, m=escala(tempoDe(i)); let s=0; m.forEach((x,k)=>{ if(b[k]) s+=x; });
+  /* tempo digitado no Registro do dia vale no lugar da soma dos blocos */
+  const v=parseInt((((Store.data.dias||{})[i]||{}).diario||{}).min,10); return v>0?v:s; };
 const R=App.render; App.render=function(){ aplica(); return R.apply(this,arguments); };
 aplica();
 
