@@ -1540,6 +1540,11 @@ const A11y={
     new MutationObserver(()=>{ cancelAnimationFrame(A11y._t); A11y._t=requestAnimationFrame(A11y.rotula); }).observe(m,{childList:true,subtree:true}); A11y.rotula(); }
 };
 
+/* painel lateral: assuntos com mais erros ainda não revisados (só dados reais do caderno de erros) */
+function Screens_pontosFracos(){ const c={}; Err.paraRever().forEach(e=>{ const f=e.a&&findAssunto(e.a); if(!f) return; const k=e.a; (c[k]=c[k]||{n:0,t:f.a[1]}).n++; });
+  const l=Object.keys(c).map(k=>({k,n:c[k].n,t:c[k].t})).sort((a,b)=>b.n-a.n).slice(0,3); if(!l.length) return '';
+  return '<div class="rcard"><h3>Pontos fracos</h3><ul class="list">'+l.map(x=>'<li><button type="button" class="li" data-act="goto" data-arg="revisar/erros"><div class="grow"><div class="t">'+UI.esc(x.t)+'</div></div>'+UI.tag('alta',D.plural(x.n,'erro','erros'))+'</button></li>').join('')+'</ul></div>'; }
+document.addEventListener('click',e=>{ const n=document.getElementById('nav'); if(n&&n.classList.contains('mais-open')&&!e.target.closest('.mais,.mais-pop')) n.classList.remove('mais-open'); });
 const App = {
   wide:()=>window.matchMedia('(min-width:900px)').matches,
   tabDef:()=>Data.tabs.find(t=>t.id===S.tab),
@@ -1577,7 +1582,11 @@ const App = {
       dock.innerHTML='<div class="dock'+(r.fab?' fab':'')+'"><div class="dock-stack">'+b+(act.reason?'<div class="reason">'+UI.esc(act.reason)+'</div>':'')+'</div></div>'; }
     else dock.innerHTML='';
     /* barra de abas */
-    document.getElementById('nav').innerHTML='<button type="button" class="brand" data-act="home" aria-label="Ir para a página inicial">'+'<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#4A35D0"/><path d="M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z" fill="none" stroke="#D4F25A" stroke-width="2" stroke-linejoin="round"/></svg>'+'Estudo</button>'+Data.tabs.map(t=>'<button type="button" data-act="tab" data-arg="'+t.id+'"'+(t.id===S.tab?' aria-current="page"':'')+'><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+Data.icons[t.id]+'</svg><span>'+t.label+'</span></button>').join('');
+    document.getElementById('nav').innerHTML='<button type="button" class="brand" data-act="home" aria-label="Ir para a página inicial">'+'<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#4A35D0"/><path d="M8 22V10.5C11 9.5 14 10 16 12c2-2 5-2.5 8-1.5V22c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z" fill="none" stroke="#D4F25A" stroke-width="2" stroke-linejoin="round"/></svg>'+'Estudo</button>'+(function(){ const PR=['hoje','edital','revisar','treinar','desempenho'], bt=(t,c)=>'<button type="button"'+(c?' class="'+c+'"':'')+' data-act="tab" data-arg="'+t.id+'"'+(t.id===S.tab?' aria-current="page"':'')+'><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+Data.icons[t.id]+'</svg><span>'+t.label+'</span></button>';
+      const sec=Data.tabs.filter(t=>PR.indexOf(t.id)<0), emSec=sec.some(t=>t.id===S.tab);
+      /* celular (até 700px): 5 destinos + "Mais"; de 700px para cima nada muda (todas as abas aparecem como antes) */
+      return Data.tabs.map(t=>bt(t,PR.indexOf(t.id)<0?'sec':'')).join('')+'<button type="button" class="mais" data-act="mais" aria-haspopup="true" aria-expanded="false"'+(emSec?' aria-current="page"':'')+'><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span></button><div class="mais-pop">'+sec.map(t=>bt(t,'')).join('')+'</div>'; })();
+    document.getElementById('nav').classList.remove('mais-open');
     App.key=App.viewKey();
     Pos.gravar();
     const st=document.querySelector('.subtabs [aria-selected=true]'); if(st) st.scrollIntoView({inline:'center',block:'nearest'});
@@ -1619,7 +1628,7 @@ const App = {
   /* cria o cronômetro flutuante: pode ser arrastado pela tela */
   tmMk(){ const w=document.createElement('div'); w.id='tmw'; w.setAttribute('role','region'); w.setAttribute('aria-label','Cronômetro');
     let pos=null; try{ pos=JSON.parse(localStorage.getItem('estudo:tmpos')); }catch(e){}
-    if(pos&&typeof pos.x==='number'&&typeof pos.y==='number'){ w.style.left=Math.max(0,Math.min(pos.x,innerWidth-150))+'px'; w.style.top=Math.max(0,Math.min(pos.y,innerHeight-110))+'px'; }
+    if(pos&&typeof pos.x==='number'&&typeof pos.y==='number'){ w.style.left=Math.max(0,Math.min(pos.x,innerWidth-150))+'px'; w.style.top=Math.max(0,Math.min(pos.y,innerHeight-110))+'px'; w.style.right='auto'; w.style.bottom='auto'; }
     let d=null;
     w.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; const r=w.getBoundingClientRect(); d={dx:e.clientX-r.left,dy:e.clientY-r.top}; try{ w.setPointerCapture(e.pointerId); }catch(x){} });
     w.addEventListener('pointermove',e=>{ if(!d) return; const x=Math.max(0,Math.min(e.clientX-d.dx,innerWidth-w.offsetWidth)), y=Math.max(0,Math.min(e.clientY-d.dy,innerHeight-w.offsetHeight)); w.style.left=x+'px'; w.style.top=y+'px'; w.style.right='auto'; w.style.bottom='auto'; });
@@ -1636,11 +1645,13 @@ const App = {
     return '<aside class="rail" aria-label="Resumo">'+topo+
       '<div class="rcard"><h3>Horas da semana</h3><div class="rv">'+D.hh(D.horasSemana(t))+' de 24 h</div><div class="rbars">'+barras+'</div></div>'+
       sem+(S.tab==='hoje'?'':'<div class="rcard"><h3>Hoje</h3><div class="rv">'+feitos+' de '+Data.blocos.length+' blocos</div>'+UI.bar(Math.round(feitos/Data.blocos.length*100),'teal')+'</div>')+
+      Screens_pontosFracos()+
       '<div class="rcard"><h3>Revisões de hoje</h3><p class="sub">'+(nv?D.plural(nv,'revisão vencida','revisões vencidas'):'Nenhuma revisão vencida.')+(ne?' · '+D.plural(ne,'erro a rever','erros a rever'):'')+(pn?' · '+D.plural(pn,'dia pendente','dias pendentes'):'')+'</p>'+UI.btn({label:'Ver tudo',act:'goto',arg:'hoje/revisoes',cls:'sm'})+'</div></aside>'; },
   go(tab,sub){ S.tab=tab; if(sub) S.sub[tab]=sub; App.render(); },
   /* ação de cada botão/toque */
   act(a,arg,el){
     switch(a){
+      case 'mais': { const n=document.getElementById('nav'), o=n.classList.toggle('mais-open'); const b=n.querySelector('.mais'); if(b) b.setAttribute('aria-expanded',o?'true':'false'); break; }
       case 'home': { UI.close(); Object.keys(S.detail).forEach(k=>{ S.detail[k]=null; }); S.tab='hoje'; S.sub.hoje=Data.tabs[0].subs[0][0]; S.scroll[App.viewKey()]=0; App.render(); window.scrollTo(0,0); break; }
       case 'tab': S.topo=true; if(arg==='ferramentas'){ S.sub.ferramentas='menu'; S.detail.ferramentas=null; } S.tab=arg; App.render(); break;
       case 'sub': S.topo=true; S.sub[S.tab]=arg; S.detail[S.tab]=null; App.render(); break;
@@ -1777,7 +1788,9 @@ const Guia={
   K:'estudo:guias',
   st(){ try{ return JSON.parse(localStorage.getItem(this.K))||{}; }catch(e){ return {}; } },
   put(o){ try{ localStorage.setItem(this.K,JSON.stringify(o)); }catch(e){} },
-  caixa(titulo,texto,botoes){ const id=String(titulo).replace(/<[^>]*>/g,'').slice(0,60), s=Guia.st()[id]||{}; if(s.off) return '';
+  caixa(titulo,texto,botoes){ const id=String(titulo).replace(/<[^>]*>/g,'').slice(0,60), s=Object.assign({},Guia.st()[id]||{}); if(s.off) return '';
+    /* celular: o passo a passo inicial nasce recolhido (1ª visita) para não ocupar meia tela; quem abrir ou fechar mantém a escolha */
+    if(s.min==null&&/^Comece por aqui/.test(id)&&window.matchMedia('(max-width:700px)').matches) s.min=true;
     return '<div class="guia'+(s.min?' min':'')+'" data-guia="'+UI.esc(id)+'"><div class="guia-h"><b>'+titulo+'</b><span class="guia-x"><button type="button" class="guia-bt guia-mn" data-gact="min" aria-expanded="'+(!s.min)+'" aria-label="Minimizar ou abrir esta dica">'+UI.ic('chev')+'</button><button type="button" class="guia-bt" data-gact="off" aria-label="Fechar esta dica"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div><div class="guia-c">'+texto+(botoes?'<div class="guia-b">'+botoes.map(([l,act,arg])=>UI.btn({label:l,act,arg,cls:'sm'})).join('')+'</div>':'')+'</div></div>'; },
   topo(r){ const t=S.tab, sub=S.sub[t], diag=Sim.feitos().some(x=>x.modo==='diag'), g=this.caixa;
     if(t==='hoje'&&sub==='plano'){
