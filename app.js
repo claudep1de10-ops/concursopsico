@@ -1418,8 +1418,26 @@ const Foco={
     const leve=UI.card({id:'v-leve',title:'Revisão leve (até 2 h)',body:(tm.rot&&tm.rot.indexOf('Revisão leve')===0?'<p><span class="tag">'+UI.esc(tm.rot)+'</span></p>':'')+Rev.cardBody('hoje')+'<p class="note">Revise o que já estudou, nos Erros e nas Fichas. Pare cedo e descanse.</p>'});
     return {body:strip+prova+leve+'<p class="frase"><span>Frase de foco do dia</span>'+UI.esc(Foco.frase(t))+'</p>',primary:pri(dia.concluido?'Reabrir o dia':'Concluir o dia','check','concluir')}; }
 };
+/* registro único de vídeo/artigo: grava no caderno do assunto (mesma fonte de dados do Edital) */
+const RegF={ d:{},
+  padrao(){ const t=D.today(), n=D.semanaN(t), k={2:'por',4:'pol',6:'pol'}[t.getDay()]||'esp'; return Object.keys(Data.semAssunto).find(a=>a.indexOf(k+'-')===0&&Data.semAssunto[a].indexOf(n)>=0)||''; },
+  hoje(){ const h=D.iso(D.today()), l=[]; Object.entries(Store.data.cadernos||{}).forEach(([a,bs])=>(bs||[]).forEach(b=>{ if(b&&b.t==='fonte'&&b.d===h&&findAssunto(a)) l.push([a,b]); })); return l; },
+  card(tem){ const v=RegF.d, inp=(id,ph)=>'<input type="text" id="'+id+'" value="'+UI.esc(v[id]||'')+'" placeholder="'+ph+'" aria-label="'+ph+'">';
+    const lista=RegF.hoje().map(([a,b])=>{ const f=findAssunto(a); return '<li><button type="button" class="li" data-act="open-edital" data-arg="'+f.eixo+'|'+a+'"><div class="grow"><div class="t">'+UI.esc(b.h+': '+(b.x||b.url))+'</div><div class="s">'+UI.esc(f.a[1])+'</div></div>'+UI.ic('go','go')+'</button></li>'; }).join('');
+    return UI.card({id:'h-fonte',title:'Vídeo ou artigo que estou estudando',body:
+      UI.field('Tipo','<select id="rf-tipo">'+['Videoaula','Artigo','Livro','Outro'].map(x=>'<option'+(v['rf-tipo']===x?' selected':'')+'>'+x+'</option>').join('')+'</select>')+
+      UI.field('Assunto','<select id="rf-a">'+Err.opcoes(v['rf-a']||RegF.padrao())+'</select>')+
+      UI.field('Título',inp('rf-x','Nome da aula ou do artigo'))+UI.field('Link',inp('rf-url','https://…'))+
+      UI.field('O que aprendi ou minhas dúvidas','<textarea id="rf-n" rows="3">'+UI.esc(v['rf-n']||'')+'</textarea>')+
+      '<div class="row-btns">'+UI.btn({label:'Salvar no assunto',act:'reg-fonte'})+UI.btn({label:tem?'Ver registro do dia':'Tempo e humor do dia',act:'reg-hoje',style:'sec'})+'</div>'+
+      (lista?'<p class="sub" style="margin-top:12px"><b>Salvos hoje</b></p><ul class="list">'+lista+'</ul>':'')}); },
+  salva(){ const g=id=>((document.getElementById(id)||{}).value||'').trim(), a=g('rf-a'), x=g('rf-x'), url=g('rf-url'), nota=g('rf-n'), tipo=g('rf-tipo');
+    if(!findAssunto(a)) return UI.toast('Escolha o assunto.'); if(!x&&!url) return UI.toast('Informe o título ou o link.');
+    const l=Cad.blocos(a); l.push({t:'fonte',h:tipo,x:x,url:url,d:D.iso(D.today())}); if(nota) l.push({t:'texto',h:'Anotações: '+(x||tipo),x:nota});
+    Store.setp(['cadernos',a],l,true); Store.save(); RegF.d={}; UI.toast('Salvo no caderno do assunto'); App.render(true); } };
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{ const c=e.target; if(c.id&&c.id.indexOf('rf-')===0) RegF.d[c.id]=c.value; }));
 Screens.hoje.plano=(function(old){ return function(){ const r=old.apply(this,arguments), iso=D.iso(D.today()), tem=DiaD.tem(iso);
-  if(typeof r.body==='string') { const c='<div class="card"><div class="card-b"><ul class="list"><li><button type="button" class="li" data-act="reg-hoje"><div class="grow"><div class="t">Registro de hoje</div><div class="s">'+(tem?'Já anotado · toque para ver ou editar':'Toque para anotar o que estudou')+'</div></div>'+UI.ic('go','go')+'</button></li></ul></div></div>'; r.body=r.body.replace('<!--dia-->',()=>c); }
+  if(typeof r.body==='string') { r.body=RegF.card(tem)+r.body.replace('<!--dia-->',''); }
   return r; }; })(Screens.hoje.plano);
 /* o cronômetro de Ferramentas ganha a entrada do modo foco */
 Screens.ferramentas.cron=(function(old){ return function(){ const r=old(); r.body=r.body.replace('<p class="sub">Escolha um bloco.','<div class="row-btns" style="margin-bottom:12px">'+UI.btn({label:'Abrir o modo foco',icon:'target',act:'foco',cls:'sm'})+'</div><p class="sub">Escolha um bloco.'); return r; }; })(Screens.ferramentas.cron);
@@ -1704,6 +1722,7 @@ const App = {
       case 'bib': Bib.act(arg); break;
       case 'sync': Sync.act(arg); break;
       case 'cad': Cad.act(arg); break;
+      case 'reg-fonte': RegF.salva(); break;
       case 'norma': Nm.abrir(+arg); break;
       case 'qd': Qd.act(arg); break;
       case 'fc': Fc.act(arg); break;
