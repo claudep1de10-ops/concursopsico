@@ -2998,5 +2998,78 @@ Jg.tbCard=function(){ return UI.card({id:'jg-tb',title:'Tribunal da ética',sum:
   Jg.tbSets().map(s=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:tb:'+s.id+'">'+Jg.gi('tb','sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('tb',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'}); };
 Jg._bosCard4=Jg.bosCard; Jg.bosCard=function(){ return Jg._bosCard4()+Jg.tbCard(); };
 { const css=document.createElement('style'); css.textContent='.tb-c{padding:18px;border-radius:22px;background:rgba(255,255,255,.12);font-size:18px;font-weight:700;line-height:1.4}.tb-c small{display:block;margin-bottom:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.tb-p{margin:0;font-weight:800;font-size:15px}.tb-ex{margin:0;font-size:15px;line-height:1.45}.jg-ot small{display:block;font-weight:500;opacity:.8;font-size:13px}'; document.head.appendChild(css); }
+/* ===== IMPOSTOR: quatro itens, três vão juntos e um é o impostor; nas afirmações, o impostor é a que está errada ===== */
+Jg.NOME.imp='Impostor';
+/* conjuntos que não trazem o assunto: mesma ligação que a tela de jogos usa */
+Jg.IMP_FIXO={'t-raps':'esp-saude-mental','t-interna':'esp-saude-mental','t-eca':'esp-eca','t-testes':'esp-psicodiagnostico','t-metodos':'esp-geral','t-sentido':'por-semantica','m-pol8':'pol-digital','m-pol9':'pol-bioetica'};
+Jg.impA=function(s){ return s.a||Jg.TERA[s.id]||Jg.IMP_FIXO[s.id]||''; };
+Jg.impEixo=function(a){ try{ const f=a&&findAssunto(a); return f?f.eixo:''; }catch(e){ return ''; } };
+/* cada semente é um impostor possível: um item da Triagem fora do grupo dos outros, ou um par da Memória com a definição trocada */
+Jg.impSementes=function(){ const out=[];
+  try{ (Jg.lista('tri')||[]).forEach(s=>{ if(s.banco||typeof s.bins!=='function'||typeof s.itens!=='function') return;
+      const bins=s.bins(), itens=s.itens(), por={}; if(!bins||bins.length<2) return;
+      itens.forEach(x=>{ (por[x.b]=por[x.b]||[]).push(x); });
+      const grandes=bins.filter(b=>(por[b.id]||[]).length>=3); if(!grandes.length) return;
+      itens.forEach(x=>{ if(x&&x.t&&grandes.some(b=>b.id!==x.b)) out.push({key:'g|'+s.id+'|'+x.t,tipo:'g',s:s,a:Jg.impA(s),item:x}); }); }); }catch(e){ console.error(e); }
+  try{ (Jg.SETS.mem||[]).forEach(s=>{ const P=typeof s.pares==='function'?s.pares():s.pares; if(!Array.isArray(P)||P.length<6) return;
+      P.forEach((p,k)=>{ if(p&&p[0]&&p[1]) out.push({key:'a|'+s.id+'|'+p[0],tipo:'a',s:s,a:Jg.impA(s),k:k,P:P}); }); }); }catch(e){ console.error(e); }
+  return out; };
+Jg.impSets=function(){ const todas=Jg.impSementes(), por={};
+  todas.forEach(x=>{ const e=Jg.impEixo(x.a); if(e) (por[e]=por[e]||[]).push(x); });
+  const nomeEixo=e=>{ try{ return Data.eixos[e].curto||e; }catch(_){ return e; } };
+  const L=Object.keys(por).filter(e=>por[e].length>=8).map(e=>({id:'im-'+e,nome:nomeEixo(e),desc:'Quatro itens de '+nomeEixo(e)+': ache o que não pertence.',a:'',
+    nota:'Base: os jogos de Triagem e de Memória da plataforma. Confira nas fontes do edital.',itens:()=>por[e]}));
+  if(L.length>=2) L.push({id:'im-todos',nome:'Tudo misturado',desc:'Itens de todos os eixos na mesma partida.',a:'',nota:'Base: os jogos de Triagem e de Memória da plataforma. Confira nas fontes do edital.',itens:()=>todas});
+  return L; };
+/* monta uma rodada a partir da semente; devolve null se o conjunto não der */
+Jg.impRodada=function(sd){
+  if(sd.tipo==='g'){ const s=sd.s, bins=s.bins(), itens=s.itens(), por={};
+    itens.forEach(x=>{ (por[x.b]=por[x.b]||[]).push(x); });
+    const cand=bins.filter(b=>b.id!==sd.item.b&&(por[b.id]||[]).length>=3); if(!cand.length) return null;
+    const X=cand[Math.floor(Math.random()*cand.length)], Yb=bins.find(b=>b.id===sd.item.b), tres=Jg.shuffle(por[X.id].slice()).slice(0,3);
+    const alt=Jg.shuffle(tres.map(x=>({t:x.t,imp:false})).concat([{t:sd.item.t,imp:true}]));
+    return {sd:sd,q:'g',alt:alt,ok:alt.findIndex(x=>x.imp),grupo:X.t,outro:Yb?Yb.t:'',item:sd.item.t}; }
+  const P=sd.P, falso=P[sd.k], resto=P.map((p,i)=>i).filter(i=>i!==sd.k&&P[i]&&P[i][0]&&P[i][1]);
+  if(resto.length<5) return null;
+  const tres=Jg.shuffle(resto.slice()).slice(0,3), fora=resto.filter(i=>tres.indexOf(i)<0&&P[i][1]!==falso[1]); if(!fora.length) return null;
+  const troca=P[fora[Math.floor(Math.random()*fora.length)]][1];
+  const alt=Jg.shuffle(tres.map(i=>({t:P[i][0],d:P[i][1],imp:false})).concat([{t:falso[0],d:troca,imp:true}]));
+  return {sd:sd,q:'a',alt:alt,ok:alt.findIndex(x=>x.imp),termo:falso[0],certo:falso[1],errada:troca}; };
+Jg._lista5=Jg.lista; Jg.lista=function(t){ return t==='imp'?Jg.impSets():Jg._lista5(t); };
+Jg._INI5=Jg.INI; Jg.INI=function(t,s){ if(t==='imp'){ try{ Jg.regIni(t,s); }catch(e){} return Jg.impIni(s); } return Jg._INI5(t,s); };
+Jg._act5=Jg.act; Jg.act=function(a){ const p=String(a).split(':'), c=p[0]; if(c==='imv'){ Jg.impResp(+p[1]); return; } if(c==='imn'){ Jg.impNext(); return; } return Jg._act5.apply(Jg,arguments); };
+Jg._recTxt5=Jg.recTxt; Jg.recTxt=function(t,id){ if(t==='imp'){ const r=Jg.est().rec[id]; return r?'Melhor: '+D.plural(r.v,'acerto','acertos'):'Ainda sem partidas'; } return Jg._recTxt5.apply(Jg,arguments); };
+Object.assign(Jg.IC,{g_imp:'<path d="M3 11h18l-2.500-6.500a1 1 0 0 0-.9-.6H6.400a1 1 0 0 0-.9.6zM7 13a2.800 2.800 0 1 0 0 5.600A2.800 2.800 0 0 0 7 13zm10 0a2.800 2.800 0 1 0 0 5.600A2.800 2.800 0 0 0 17 13zM9.800 15.300h4.400v1.400H9.800z"/>'});
+Jg.GI.imp='g_imp'; Jg.GC.imp=['#FF7A7A','#5F46E7'];
+Jg.impIni=function(s){ const L=Jg.rod(s.id,s.itens(),10,x=>x.key), fila=[];
+  L.forEach(sd=>{ if(fila.length>=8) return; const r=Jg.impRodada(sd); if(r) fila.push(r); });
+  if(fila.length<3){ Jg.tela('<p class="tb-p">Ainda não há itens suficientes para esta partida.</p>'); return; }
+  Jg.g={tipo:'imp',s:s,fila:fila,i:0,n:fila.length,hit:0,err:[],antes:Jg.nivel(),fase:0,pick:-1,lock:false}; Jg.impPinta(); };
+Jg.impPinta=function(){ const g=Jg.g; if(!g||g.tipo!=='imp') return; if(g.i>=g.n) return Jg.impFim(); const r=g.fila[g.i], F=g.fase, E=s=>UI.esc(s);
+  const alt=r.alt.map((x,k)=>'<li><button type="button" class="jg-oi'+(F?(x.imp?' ok':(k===g.pick?' no':'')):'')+'"'+(F?' disabled':' data-jg="imv:'+k+'"')+(!F&&k===0?' data-foco':'')+'><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+E(x.t)+'</b>'+(x.d?'<small>'+E(x.d)+'</small>':'')+'</span></button></li>').join('');
+  let fim='';
+  if(F){ const ex=r.q==='g'
+      ?'Os três são de «'+r.grupo+'». «'+r.item+'» é de «'+r.outro+'».'
+      :'«'+r.termo+'» não combina com «'+r.errada+'». O certo é: «'+r.certo+'».';
+    fim='<p class="jg-dica '+(g.acertou?'ok':'no')+'" role="status">'+(g.acertou?'Achou o impostor.':'Não era esse.')+'</p><p class="tb-ex">'+E(ex)+'</p><div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="imn">'+(g.i+1>=g.n?'Ver resultado':'Próxima rodada')+'</button></div>'; }
+  Jg.tela('<div class="jg-hud"><span class="jg-chip">Rodada '+(g.i+1)+' de '+g.n+'</span><span class="jg-chip">'+D.plural(g.hit,'acerto','acertos')+'</span></div>'+
+    '<div class="tb-c"><small>'+E(r.sd.s.nome)+'</small>'+(r.q==='g'?'Três destes itens vão juntos. Qual é o impostor?':'Três destas afirmações estão certas. Qual está errada?')+'</div>'+
+    '<ul class="jg-ord">'+alt+'</ul>'+fim);
+  if(F&&g.acertou){ try{ Jg.burst(document.querySelector('.jg-oi.ok'),10); }catch(e){} } };
+Jg.impResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='imp'||g.fase!==0||g.lock) return; const r=g.fila[g.i]; if(!r.alt[k]) return;
+  g.pick=k; g.acertou=!!r.alt[k].imp; if(g.acertou) g.hit++; else g.err.push(r); Jg.som(g.acertou?'ok':'no'); g.fase=1; Jg.impPinta(); };
+Jg.impNext=function(){ const g=Jg.g; if(!g||g.tipo!=='imp'||g.fase!==1) return; g.i++; g.fase=0; g.pick=-1; Jg.impPinta(); };
+Jg.impFim=function(){ const g=Jg.g; if(!g||g.tipo!=='imp') return; const p=g.n?g.hit/g.n:0, est=p>=.85?3:p>=.6?2:1, xp=g.hit*4+(g.hit===g.n?10:0), rec=Jg.grava(g.s.id,g.hit,false,xp); Jg.g=null;
+  const E=s=>UI.esc(s);
+  Jg.fimTela({titulo:est===3?'Impostor desmascarado':est===2?'Bom olho':'Os impostores escaparam',est:est,xp:xp,rec:rec,antes:g.antes,de:'imp:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
+    stats:[['acertos',g.hit],['para rever',g.err.length]],
+    rever:g.err.map((r,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+E(r.q==='g'?r.item:r.termo)+'</b><span>'+E(r.q==='g'?'Era de «'+r.outro+'»; os outros eram de «'+r.grupo+'»':'O certo: '+r.certo)+'</span></li>').join(''),extra:''});
+  try{ g.err.forEach(r=>{ if(r.q==='g') Jg.cartaoErro('jg_'+r.sd.s.id+'_'+r.item,'Onde se encaixa: '+r.item+'?',r.outro,r.sd.a);
+      else Jg.cartaoErro('jg_im_'+r.sd.s.id+'_'+r.termo,'Em «'+r.sd.s.nome+'»: qual é o par certo de «'+r.termo+'»?',r.certo,r.sd.a); });
+    if(g.err.length){ Store.save(); const el=document.querySelector('.jg-fim'); if(el) el.insertAdjacentHTML('afterbegin','<p class="jg-nota">Salvo na sua revisão: '+D.plural(g.err.length,'flashcard para revisar','flashcards para revisar')+'.</p>'); } }catch(e){ console.error(e); } };
+Jg.impCard=function(){ const L=Jg.impSets(); if(!L.length) return '';
+  return UI.card({id:'jg-imp',title:'O impostor',sum:'Ache o item que não pertence',body:'<p class="sub">Quatro itens por vez: três vão juntos e um é o impostor. Em algumas rodadas, o impostor é a afirmação errada. Os erros viram flashcards.</p><ul class="jg-l">'+
+  L.map(s=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:imp:'+s.id+'">'+Jg.gi('imp','sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('imp',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'}); };
+Jg._bosCard5=Jg.bosCard; Jg.bosCard=function(){ return Jg._bosCard5()+Jg.impCard(); };
 BANCO_PRONTO.then(()=>{ App.init(); App.tmRestore(); A11y.liga(); Sync.start(); });
 
