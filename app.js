@@ -632,7 +632,7 @@ function avgOf(id){ const v=[0,1,2,3].map(i=>S.sel['dom:'+id+':'+i]).filter(x=>x
 function avgCls(a){ return a==null?'n':a<1?'r':a<2?'y':'g'; }
 function avgTxt(a){ return a==null?'sem dados suficientes':(a.toFixed(1).replace('.',','))+(a<1?' · fraco':a<2?' · em construção':' · firme'); }
 function findAssunto(id){ for(const k in Data.eixos){ const a=Data.eixos[k].assuntos.find(x=>x[0]===id); if(a) return {eixo:k,a}; } return null; }
-function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',primary:null}; const ex=Data.eixos[f.eixo]; const ds=S.dsub.edital||'visao'; let body='',primary=null,fab=null;
+function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',primary:null}; const ex=Data.eixos[f.eixo]; const ds=S.dsub.edital={etapas:'visao',fichas:'caderno'}[S.dsub.edital]||S.dsub.edital||'visao'; let body='',primary=null,fab=null;
   const head='<div class="card accent-'+f.eixo+'"><div class="card-b" style="padding-top:12px"><div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(f.a[2]==='Alta'?'alta':'media','Prioridade '+f.a[2])+'<span class="avg '+avgCls(avgOf(id))+'">Domínio: '+avgTxt(avgOf(id))+'</span></div><h2 style="margin-top:8px;font-size:20px">'+f.a[1]+'</h2></div></div>';
   if(ds==='visao'){ const a=avgOf(id);
     const c=Data.conteudo[id]||{};
@@ -640,15 +640,12 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
       UI.card({id:'a-dom-'+id,title:'Nota de domínio',action:'<span class="avg '+avgCls(a)+'" style="margin-right:8px">'+avgTxt(a)+'</span>',body:'<p class="note">As quatro notas são calculadas pelas suas respostas. Cada uma precisa de '+Auto.MIN+' respostas no assunto; antes disso aparece “sem dados suficientes”.</p><p class="sub">Recordar: flashcards e revisões · Diferenciar: Termo certo, Forca e Ordem certa · Aplicar: questões e simulados · Transferir: questões novas e simulados. Nota 0 = menos de 40% de acerto; 1 = 40% a 59%; 2 = 60% a 79%; 3 = 80% ou mais.</p>'+Auto.linhas(id)})+
       UI.card({id:'a-fazer-'+id,title:'O que você deve conseguir fazer',action:UI.tag('nt','Do guia'),body:'<p>'+UI.esc(c.fazer||'')+'</p>'})+
       UI.card({id:'a-fontes-'+id,title:'Fontes',action:UI.tag('nt','Do guia')+' '+UI.btn({label:'Biblioteca',act:'goto',arg:'biblioteca/fontes',cls:'sm'}),body:'<p>'+UI.esc(c.fontes||'')+'</p>'+Bib.doAssunto(c.fontes||'')+'</p><p class="note" style="margin-top:8px">Links e status de cada fonte: Biblioteca › Fontes.</p>'})+
-      Rev.cardAssunto(id)+DiaD.hist(id);
+      Cad.etapas(id)+Rev.cardAssunto(id)+DiaD.hist(id);
 
     primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
-  else if(ds==='etapas'){ body=head+Cad.etapas(id);
-    primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
-  else if(ds==='caderno'){ body=head+Cad.tela(id); fab=pri('Adicionar bloco','plus','cad','add:'+id+':end'); }
-    else if(ds==='fichas'){ body=head+Cad.ficha(id); primary=(Rev.hojeOk(id)?pri('Estudado hoje · desfazer','check','desmarcar',id):pri('Marcar estudado hoje','check','estudei',id)); }
-    else { const el=Err.lista().filter(e=>e.a===id); body=head+UI.card({id:'a-er-'+id,title:'Erros ligados a este assunto',action:el.length?'<span class="tag nt" style="margin-right:12px">'+el.length+'</span>':'',body:el.length?'<ul class="list">'+el.map(Err.item).join('')+'</ul>':UI.empty({em:'notebook',text:'Nenhum erro deste assunto. Quando errar uma questão, registre aqui.'})}); fab=pri('Registrar erro','plus','novo','erro'); }
-  const dsegItems=[['visao','Visão geral'],['etapas','Etapas'],['caderno','Caderno'],['fichas','Fichas'],['erros','Erros']];
+  else if(ds==='caderno'){ body=head+Cad.tela(id)+Cad.ficha(id); fab=pri('Adicionar bloco','plus','cad','add:'+id+':end'); }
+    else { const el=Err.lista().filter(e=>e.a===id); body=head+'<div class="row-btns" style="margin:0 0 12px">'+UI.btn({label:'Treinar questões deste assunto',act:'praticar',arg:id,style:'primary'})+'</div>'+UI.card({id:'a-er-'+id,title:'Erros ligados a este assunto',action:el.length?'<span class="tag nt" style="margin-right:12px">'+el.length+'</span>':'',body:el.length?'<ul class="list">'+el.map(Err.item).join('')+'</ul>':UI.empty({em:'notebook',text:'Nenhum erro deste assunto. Quando errar uma questão, registre aqui.'})}); fab=pri('Registrar erro','plus','novo','erro'); }
+  const dsegItems=[['visao','Estudar'],['caderno','Anotar'],['erros','Praticar']];
   return {body,primary,fab,dseg:dsegItems,title:f.a[1],crumbExtra:ex.curto}; }
 ['esp','pol','por'].forEach(k=>{ Screens.edital=Screens.edital||{}; Screens.edital[k]=function(){ const ex=Data.eixos[k]; const id=S.detail.edital;
   const gd=a=>{ const v=avgOf(a[0]); return v==null?'v':v<2?'m':'c'; };
@@ -791,11 +788,20 @@ const Cad={
     if(b.t==='fonte') return t(b.x||b.url);
     if(b.t==='erros'){ const n=Err.lista().filter(e=>e.a===id).length; return n?n+(n===1?' erro ligado':' erros ligados'):'Nenhum erro deste assunto'; }
     return t(b.x); },
-  tela(id){ const l=Cad.blocos(id), cor=Cad.cor[findAssunto(id).eixo];
-    return (Cad.lixo&&Cad.lixo.id===id?Cad.bt('Desfazer apagar','volta:'+id):'')+l.map((b,i)=>{ const a=id+':'+i, nome=UI.esc(b.h||Cad.T[b.t]), mais=Cad.bt('Mais','mais:'+a).replace('<button','<button aria-label="Mais ações do bloco: '+nome+'"');
-      if(b.t==='desenho') return '<div class="blk cad" style="border-left:5px solid '+cor+'"><div class="cad-h"><b>'+nome+'</b>'+Cad.bt(b.fechado?'Abrir':'Recolher','fecha:'+a)+mais+'</div>'+(b.fechado?'':Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i))+'</div>'+Cad.bt('+ Inserir aqui','add:'+id+':'+(i+1),'ins-c');
-      const r=Cad.resumo(b,id);
-      return '<div class="blk cad" style="border-left:5px solid '+cor+'"><div class="cad-h"><b>'+nome+'</b>'+Cad.bt('Abrir','bl:'+a).replace('<button','<button aria-label="Abrir o bloco: '+nome+'"')+mais+'</div>'+(r?'<p class="sub">'+UI.esc(r)+'</p>':'<p class="sub">Vazio. Toque em Abrir para escrever.</p>')+'</div>'+Cad.bt('+ Inserir aqui','add:'+id+':'+(i+1),'ins-c'); }).join(''); },
+  /* três partes fixas: minhas anotações (escreve direto), fontes e consulta ao edital; os dados não mudam */
+  tela(id){ const l=Cad.blocos(id), cor=Cad.cor[findAssunto(id).eixo], g={nota:'',fonte:'',ed:''};
+    l.forEach((b,i)=>{ const a=id+':'+i, nome=UI.esc(b.h||Cad.T[b.t]||'Bloco'), mais=Cad.bt('Mais','mais:'+a).replace('<button','<button aria-label="Mais ações: '+nome+'"');
+      const caixa=(extra,corpo)=>'<div class="blk cad" style="border-left:5px solid '+cor+'"><div class="cad-h"><b>'+nome+'</b>'+extra+mais+'</div>'+corpo+'</div>';
+      if(b.h==='O que o edital pede'||b.h==='O que devo conseguir fazer') g.ed+=caixa(Cad.bt('Editar','bl:'+a),'<p class="sub" style="white-space:pre-line">'+UI.esc(b.x||'')+'</p>');
+      else if(b.t==='fonte') g.fonte+=caixa(Cad.bt('Editar','bl:'+a),'<p class="sub">'+UI.esc(b.x||'Sem título')+'</p>'+(/^https?:\/\//.test(b.url||'')?'<a class="lnk" target="_blank" rel="noopener" href="'+UI.esc(b.url)+'">Abrir link</a>':''));
+      else if(b.t==='erros'){ if(Err.lista().some(e=>e.a===id)) g.nota+=caixa(Cad.bt('Abrir','bl:'+a),'<p class="sub">'+UI.esc(Cad.resumo(b,id))+'</p>'); }
+      else if(b.t==='desenho') g.nota+=caixa(Cad.bt(b.fechado?'Abrir':'Recolher','fecha:'+a),b.fechado?'':Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i));
+      else g.nota+=caixa('',Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i)); });
+    const h=t=>'<h3 class="sec-h" style="font-size:16px;margin:16px 0 8px">'+t+'</h3>';
+    return (Cad.lixo&&Cad.lixo.id===id?Cad.bt('Desfazer apagar','volta:'+id):'')+
+      h('Minhas anotações')+(g.nota||'<p class="sub">Toque em “Adicionar bloco” para começar.</p>')+
+      h('Fontes (vídeos, artigos, livros)')+(g.fonte||'<p class="sub">Nenhuma fonte salva. Registre na tela Hoje.</p>')+
+      (g.ed?'<details style="margin-top:16px"><summary><b>Consultar o que o edital pede</b></summary>'+g.ed+'</details>':''); },
   blocoJanela(id,i){ const b=Cad.blocos(id)[i]; if(!b) return;
     UI.sheet({title:b.h||Cad.T[b.t],body:'<div data-rr="1"><div data-cb="'+id+':'+i+'">'+Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i)+'</div></div><p class="note">O texto é salvo enquanto você digita.</p><div class="row-btns">'+UI.btn({label:'Concluir',act:'close',style:'primary'})+'</div>'}); },
   ficha(id){ const campos=Data.ficha.map((f,i)=>/^(Assunto|Nota|Próximas)/i.test(f)?-1:i).filter(i=>i>=0), v=(Store.data.fichas||{})[id]||{}, n=campos.filter(i=>String(v[i]||'').trim()).length;
@@ -1424,7 +1430,7 @@ const RegF={ d:{},
   hoje(){ const h=D.iso(D.today()), l=[]; Object.entries(Store.data.cadernos||{}).forEach(([a,bs])=>(bs||[]).forEach(b=>{ if(b&&b.t==='fonte'&&b.d===h&&findAssunto(a)) l.push([a,b]); })); return l; },
   card(tem){ const v=RegF.d, inp=(id,ph)=>'<input type="text" id="'+id+'" value="'+UI.esc(v[id]||'')+'" placeholder="'+ph+'" aria-label="'+ph+'">';
     const lista=RegF.hoje().map(([a,b])=>{ const f=findAssunto(a); return '<li><button type="button" class="li" data-act="open-edital" data-arg="'+f.eixo+'|'+a+'"><div class="grow"><div class="t">'+UI.esc(b.h+': '+(b.x||b.url))+'</div><div class="s">'+UI.esc(f.a[1])+'</div></div>'+UI.ic('go','go')+'</button></li>'; }).join('');
-    return UI.card({id:'h-fonte',title:'Vídeo ou artigo que estou estudando',body:
+    return UI.card({id:'h-fonte',title:'Registrar vídeo ou artigo',collapsed:!Object.keys(v).length,sum:lista?'Há fontes salvas hoje. Toque para ver.':'Toque para salvar o link e suas anotações.',body:
       UI.field('Tipo','<select id="rf-tipo">'+['Videoaula','Artigo','Livro','Outro'].map(x=>'<option'+(v['rf-tipo']===x?' selected':'')+'>'+x+'</option>').join('')+'</select>')+
       UI.field('Assunto','<select id="rf-a">'+Err.opcoes(v['rf-a']||RegF.padrao())+'</select>')+
       UI.field('Título',inp('rf-x','Nome da aula ou do artigo'))+UI.field('Link',inp('rf-url','https://…'))+
@@ -1723,6 +1729,7 @@ const App = {
       case 'sync': Sync.act(arg); break;
       case 'cad': Cad.act(arg); break;
       case 'reg-fonte': RegF.salva(); break;
+      case 'praticar': S.sel.ta=arg; S.sel.te=S.sel.tp=''; S.sel.ts='todas'; App.go('treinar','treino'); break;
       case 'norma': Nm.abrir(+arg); break;
       case 'qd': Qd.act(arg); break;
       case 'fc': Fc.act(arg); break;
@@ -1821,7 +1828,7 @@ const Guia={
       if(!diag) return g('Comece por aqui, nesta ordem','<ol><li>Confira a inscrição e a Retificação nº 05.</li><li>Faça o <b>simulado diagnóstico sem ler nada antes</b>. Ele mostra o que você já sabe.</li><li>No fim, toque em “Encerrar prova”, informe o gabarito e toque em “Ver resultado”. Os erros entram sozinhos no caderno.</li><li>Classifique o tipo de cada erro. O estudo com leitura começa depois.</li></ol>',[['1. Retificação','goto','biblioteca/fontes'],['2. Simulado','goto','treinar/simulado'],['4. Erros','goto','revisar/erros']]);
       return ''; }
     if(t==='edital'&&r.md&&r.md.has){ const ds=S.dsub.edital||'visao';
-      return g('Ordem neste assunto','<ol><li>Visão geral: veja o que o edital pede e leia a fonte.</li><li>Fichas: preencha com a fonte fechada.</li><li>Treinar: resolva questões.</li><li>Erros: registre o que errou.</li><li>Visão geral: dê a nota de domínio e marque como estudado.</li></ol>',[['Visão geral','dsub','visao'],['Fichas','dsub','fichas'],['Questões','goto','treinar/treino'],['Erros','dsub','erros']].filter(b=>b[2]!==ds)); }
+      return ''; }
     if(t==='treinar'&&sub==='simulado'&&!diag&&!Sim.atual()) return g('Diagnóstico: sem estudar antes','Deixe “Diagnóstico” selecionado e toque em “Iniciar simulado”. Não consulte nada. O que não souber, marque no palpite e toque em “Marcar dúvida”.');
     if(t==='treinar'&&sub==='resultados'&&Sim.feitos().length) return g('E agora?','Os erros já estão no caderno: classifique o tipo de cada um. Depois, nos assuntos que você errou, leia a fonte, faça a ficha e só então dê a nota de domínio.',[['Lacunas','goto','edital/lacunas'],['Erros','goto','revisar/erros']]);
     if(t==='ferramentas'&&sub==='fichas') return g('Aqui é só o modelo','A ficha que fica salva está em Edital › assunto › Fichas. Preencha depois de ler, com a fonte fechada.',[['Ir ao Edital','goto','edital/esp']]);

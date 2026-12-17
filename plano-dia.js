@@ -59,7 +59,7 @@ const A=App.act; App.act=function(a,arg,el){
 /* troca o cartão "Plano de hoje" original pelo unificado e acerta o título dos blocos */
 Screens.hoje.plano=(function(old){ return function(){ const r=old.apply(this,arguments);
   if(typeof r.body==='string'){ const i=r.body.indexOf('data-card="h-plano"'), j=i<0?-1:r.body.lastIndexOf('<section',i), k=j<0?-1:r.body.indexOf('</section>',i);
-    if(j>=0&&k>j) r.body=r.body.slice(0,j)+planoCard()+r.body.slice(k+10);
+    if(j>=0&&k>j) r.body=planoCard()+r.body.slice(0,j)+r.body.slice(k+10); /* plano do dia no topo */
     r.body=r.body.replace('Blocos do dia · 240 min','Blocos do dia · '+tempo()+' min'); }
   return r; }; })(Screens.hoje.plano);
 
