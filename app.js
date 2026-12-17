@@ -2757,7 +2757,8 @@ const DiaD={
   CAMPOS:['estudei','entendi','duvidas','tres','pend','min'],
   parse(id){ const m=/^dia-(\d+)-(\d)$/.exec(id||''); if(!m) return null; const n=+m[1], i=+m[2]; if(n<1||n>10) return null; return {n,i,t:D.diaSem(n,i),iso:D.iso(D.diaSem(n,i))}; },
   reg(iso){ return Dia.get(iso); },
-  tem(iso){ const r=DiaD.reg(iso); return Dia.tem(r)||DiaD.CAMPOS.some(k=>String(r[k]||'').trim())||(r.ass&&r.ass.length>0); },
+  /* só conta como anotado o que foi escrito; um toque em energia, humor ou assunto não é registro */
+  tem(iso){ const r=DiaD.reg(iso); return DiaD.CAMPOS.some(k=>String(r[k]||'').trim()); },
   ass(iso){ const a=DiaD.reg(iso).ass; return Array.isArray(a)?a.filter(id=>findAssunto(id)):[]; },
   /* assuntos sugeridos para a data: os da semana e do eixo do dia */
   sugeridos(n,tm){ const eixos=new Set(tm.itens.map(x=>x[0])), todos=Object.keys(Data.semAssunto).filter(id=>(Data.semAssunto[id]||[]).indexOf(n)>=0&&findAssunto(id));
