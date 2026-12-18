@@ -45,6 +45,10 @@ const Store = {
       return JSON.stringify(Object.assign({},d,{questoes:qs})); }catch(e){ return JSON.stringify(this.data); } },
   write(){ try{ localStorage.setItem(this.KEY,this.ser()); this.ok=true; this.lastSave=Date.now(); }catch(e){ this.ok=false; } UI.banner(); if(typeof Sync!=='undefined') Sync.agenda(); },
   save(){ clearTimeout(this._t); this._t=setTimeout(()=>{ this._t=null; this.write(); },300); },
+  /* N12: progresso do Treino de Lei (estudo:leis, guardado por leis.js) acompanha backup, cópias diárias e nuvem */
+  leisGet(){ try{ const o=JSON.parse(localStorage.getItem('estudo:leis')||'null'); return o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length?o:null; }catch(e){ return null; } },
+  leisPoe(L){ try{ if(L&&typeof L==='object'&&!Array.isArray(L)) localStorage.setItem('estudo:leis',JSON.stringify(L)); }catch(e){} },
+  serX(){ const j=this.ser(), L=this.leisGet(); if(!L) return j; try{ const o=JSON.parse(j); o.leis=L; return JSON.stringify(o); }catch(e){ return j; } },
   flush(){ if(this._t){ clearTimeout(this._t); this._t=null; this.write(); } },
   /* leitura e gravação por caminho, por exemplo ['semanas','2','dias','3'] */
   getp(p){ let o=this.data; for(const k of p){ if(o==null||typeof o!=='object') return undefined; o=o[k]; } return o; },
@@ -337,7 +341,7 @@ const Sim={
   hms(t){ t=Math.max(0,Math.round(t)); return Math.floor(t/3600)+':'+String(Math.floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); },
   dia:i=>i.split('-').reverse().slice(0,2).join('/'),
   calc(x){ const p={esp:0,por:0,pol:0}, erros=[]; let ac=0;
-    Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let n=a;n<=b;n++){ if(x.r[n]&&x.r[n]===x.g[n]){p[k]++;ac++;} else erros.push([n,k]); } });
+    Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let n=a;n<=b;n++){ if(x.r[n]&&x.r[n]===x.g[n]){ const v=(x.m&&x.m[n])?0.5:1; p[k]+=v; ac+=v; } else erros.push([n,k]); } });
     /* projeção em 50: cada eixo com o peso que tem na prova real (25/15/10) */
     let sm=0,w=0; Sim.areas(x.modo).forEach(([k,a,b])=>{ if(b>=a){ sm+=p[k]/(b-a+1)*Dz.W[k]; w+=Dz.W[k]; } });
     const eq=w?Math.round(sm*50/w):0; return {p,ac,erros,eq,nota:eq*2}; },
@@ -363,15 +367,15 @@ const Sim={
     const x=f.find(v=>v.id===S.sel.sim)||f[f.length-1], c=Sim.calc(x), curto=Sim.total(x.modo)<50;
     const li=(t,d)=>'<li><div class="li"><div class="grow">'+t+'</div>'+d+'</div></li>';
     const br=c.erros.filter(([n])=>!x.r[n]).length, dv=Object.keys(x.m||{}).filter(q=>x.m[q]), seg=dv.filter(n=>x.r[n]&&x.r[n]===x.g[n]).length;
-    return UI.card({id:'res-um',title:Sim.nome(x.modo)+' de '+Sim.dia(x.data),body:'<div class="hero"><div class="hi">Resultado</div><div class="big"><b>'+c.ac+'</b><span>de '+Sim.total(x.modo)+' acertos</span></div></div><div class="dz-kpis">'+Dz.kpi(c.erros.length-br,'erradas')+Dz.kpi(br,'em branco')+Dz.kpi(seg,'acertos com dúvida')+'</div>'+
-        Sim.areas(x.modo).filter(([k,a,b])=>b>=a).map(([k,a,b])=>{ const n=b-a+1, t=x.t[k]/n; return Dz.linha(k,c.p[k]+' de '+n,c.p[k]/n,Data.eixos[k].meta/Data.eixos[k].q,t?Math.floor(t/60)+' min '+Math.round(t%60)+' s por questão'+(t>216?', acima do ritmo de 3 min 36 s':''):'tempo não registrado'); }).join('')+
+    return UI.card({id:'res-um',title:Sim.nome(x.modo)+' de '+Sim.dia(x.data),body:'<div class="hero"><div class="hi">Resultado</div><div class="big"><b>'+Auto.fmt(c.ac)+'</b><span>de '+Sim.total(x.modo)+' acertos'+(c.ac%1?' (acerto com dúvida vale 0,5)':'')+'</span></div></div><div class="dz-kpis">'+Dz.kpi(c.erros.length-br,'erradas')+Dz.kpi(br,'em branco')+Dz.kpi(seg,'acertos com dúvida')+'</div>'+
+        Sim.areas(x.modo).filter(([k,a,b])=>b>=a).map(([k,a,b])=>{ const n=b-a+1, t=x.t[k]/n; return Dz.linha(k,Auto.fmt(c.p[k])+' de '+n,c.p[k]/n,Data.eixos[k].meta/Data.eixos[k].q,t?Math.floor(t/60)+' min '+Math.round(t%60)+' s por questão'+(t>216?', acima do ritmo de 3 min 36 s':''):'tempo não registrado'); }).join('')+
         '<p class="note">Tempo total: '+Sim.hms(x.seg)+(curto?'. Prova curta: a projeção em 50 é uma estimativa.':'.')+'</p>'})+
       UI.card({id:'res-err',title:'Erros deste simulado',collapsed:c.erros.length>5,sum:D.plural(c.erros.length,'erro','erros')+'. Já estão no caderno de erros.',body:(c.erros.length?'<p class="note">Estes erros entraram sozinhos em Revisar › Erros. Falta só classificar o tipo de cada um, quando você puder.</p><ul class="list">'+c.erros.map(([n,k])=>{ const eid=Sim.eid(x,n), e=eid&&Store.getp(['erros',eid]); return li('Questão '+n+(Sim.cod(x,n)?' ('+Sim.cod(x,n)+')':'')+' · '+Sim.N[k]+'<div class="s">sua resposta '+(x.r[n]||'em branco')+' · gabarito '+x.g[n]+(x.m[n]?' · com dúvida':'')+'</div>',e?Sim.bt(Err.cl(e)?'Editar':'Classificar','erro:'+x.id+':'+n):Sim.bt('Registrar','reg:'+x.id+':'+n)); }).join('')+'</ul>':'<p>Nenhum erro neste simulado.</p>')+(function(){ const dc=[]; Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let q=a;q<=b;q++) if(x.m&&x.m[q]&&x.r[q]&&x.r[q]===x.g[q]) dc.push(q); }); if(!dc.length) return '';
         const falta=dc.filter(q=>!Sim.eid(x,q)).length; return '<p class="sub" style="margin-top:14px"><b>Acertou com dúvida:</b> questão'+(dc.length>1?'s ':' ')+dc.join(', ')+'. O guia manda tratar acerto sem segurança como erro (T5).</p>'+(falta?'<div class="row-btns">'+Sim.bt('Registrar como T5','chutes:'+x.id)+'</div>':'<p class="note">Já registradas no caderno.</p>'); })()})+
-      UI.card({id:'res-hist',title:'Histórico',body:'<ul class="list">'+f.slice().reverse().map(v=>li(Sim.nome(v.modo)+' · '+Sim.dia(v.data)+'<div class="s">'+Sim.calc(v).ac+' de '+Sim.total(v.modo)+'</div>',Sim.bt('Ver','ver:'+v.id)+Sim.bt('Apagar','apagar:'+v.id,'danger'))).join('')+'</ul>'}); },
+      UI.card({id:'res-hist',title:'Histórico',body:'<ul class="list">'+f.slice().reverse().map(v=>li(Sim.nome(v.modo)+' · '+Sim.dia(v.data)+'<div class="s">'+Auto.fmt(Sim.calc(v).ac)+' de '+Sim.total(v.modo)+'</div>',Sim.bt('Ver','ver:'+v.id)+Sim.bt('Apagar','apagar:'+v.id,'danger'))).join('')+'</ul>'}); },
   act(arg){ const [a,b,c]=String(arg).split(':'), x=Sim.atual(), o=x&&Store.data.simulados[x.id];
     const pergunta=(titulo,texto,ok,acao)=>UI.sheet({title:titulo,body:'<p>'+texto+'</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+Sim.bt(ok,acao,'danger solid')+'</div>'});
-    if(a==='iniciar'){ const m=S.sel.modo||(Sim.feitos().some(f=>f.modo==='diag')?'mini':'diag'); Store.data.simulados['s'+Date.now()]={modo:m,data:D.iso(D.today()),criado:Date.now(),fase:'prova',seg:0,ini:Date.now(),area:'esp',t:{esp:0,por:0,pol:0},r:{},g:{},m:{}}; Qz.paraSimulado(Object.values(Store.data.simulados).pop()); }
+    if(a==='iniciar'){ const m=S.sel.modo||(Sim.feitos().some(f=>f.modo==='diag')?'mini':'diag'); Store.data.simulados['s'+Date.now()]={modo:m,data:D.iso(D.today()),criado:Date.now(),fase:'prova',seg:0,ini:Date.now(),area:'esp',t:{esp:0,por:0,pol:0},r:{},g:{},m:{}}; const k0=Object.keys(Store.data.simulados).pop(), falta=Qz.paraSimulado(Store.data.simulados[k0]); if(falta){ delete Store.data.simulados[k0]; UI.toast(falta); } }
     else if(a==='ver') S.sel.sim=b;
     else if(a==='apagar') return pergunta('Apagar este simulado?','Ele sai do histórico. Não dá para desfazer.','Apagar','apagar-ok:'+b);
     else if(a==='apagar-ok'){ delete Store.data.simulados[b]; UI.close(); }
@@ -472,7 +476,7 @@ const Bib={
       const falha=()=>{ t.select(); UI.toast('Toque e segure o texto para copiar'); }; if(navigator.clipboard) navigator.clipboard.writeText(j).then(()=>UI.toast('Backup copiado'),falha); else falha(); return; }
     else if(a==='ler'){ let o=null; try{ o=JSON.parse(document.getElementById('bk-in').value); }catch(e){} if(!o||o.versao!==1||!o.config||!o.dias) return UI.toast('Esse texto não é um backup válido'); Bib.novo=o;
       return UI.sheet({title:'Restaurar o backup?',body:'<p>Os dados atuais serão trocados pelos do backup. Não dá para desfazer.</p><p class="note">'+(o.desenhos&&typeof o.desenhos==='object'?'Este backup traz '+D.plural(Object.keys(o.desenhos).length,'desenho','desenhos')+'. Os desenhos atuais serão trocados por eles.':'Este backup não traz desenhos. Os desenhos que já estão neste aparelho ficam como estão.')+'</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Trocar os dados',style:'danger solid',act:'bib',arg:'trocar'})+'</div>'}); }
-    else if(a==='trocar'){ Auto.snap(true); const ds=Bib.novo.desenhos; delete Bib.novo.desenhos; Store.data=Store.migrate(Bib.novo); Qz.carregaFixas(); if(ds&&typeof ds==='object') Des.restaura(ds); Store.save(); UI.close(); UI.toast('Backup restaurado'); }
+    else if(a==='trocar'){ Auto.snap(true); const ds=Bib.novo.desenhos; delete Bib.novo.desenhos; Store.leisPoe(Bib.novo.leis); delete Bib.novo.leis; Store.data=Store.migrate(Bib.novo); Qz.carregaFixas(); if(ds&&typeof ds==='object') Des.restaura(ds); Store.save(); UI.close(); UI.toast('Backup restaurado'); }
     App.render(true); }
 };
 
@@ -1006,8 +1010,12 @@ const Qz={ L:['A','B','C','D','E'],
   /* usa o banco no simulado quando há questões suficientes em todos os eixos */
   paraSimulado(x){ if(/^p\d+$/.test(x.modo)){ Sim.regProvas(); const v=Sim.provas().find(z=>z.id===x.modo); if(!v) return; x.qs={}; let n=0;
       ['esp','por','pol'].forEach(k=>v.l.filter(q=>Qz.eixo(q)===k).forEach(q=>{ n++; x.qs[n]={id:q.id,e:q.e,alt:q.alt,tb:q.tb}; x.g[n]=q.g; })); return; }
-    const pegar=Sim.areas(x.modo).map(([k,a,b])=>({a,b,l:Qz.todas().filter(q=>Qz.eixo(q)===k).sort(()=>Math.random()-.5)}));
-    if(pegar.some(p=>p.l.length<p.b-p.a+1)) return; x.qs={}; pegar.forEach(p=>{ for(let n=p.a;n<=p.b;n++){ const q=p.l[n-p.a]; x.qs[n]={id:q.id,e:q.e,alt:q.alt,tb:q.tb}; x.g[n]=q.g; } }); }
+    /* N9: prefere questões ainda não feitas (em simulado ou treino); se faltar questão num eixo, devolve o aviso */
+    const vistas=new Set(); Sim.feitos().forEach(f=>{ if(f.qs) for(const k in f.qs) vistas.add(f.qs[k].e); });
+    const fez=q=>(vistas.has(q.e)||(q.hist&&q.hist.length))?1:0;
+    const pegar=Sim.areas(x.modo).map(([k,a,b])=>({k,a,b,l:Qz.todas().filter(q=>Qz.eixo(q)===k).sort(()=>Math.random()-.5).sort((p,r)=>fez(p)-fez(r))}));
+    const falta=pegar.filter(p=>p.l.length<p.b-p.a+1);
+    if(falta.length) return 'Faltam questões no banco para este simulado: '+falta.map(p=>Data.eixos[p.k].curto+' (tem '+p.l.length+', precisa de '+(p.b-p.a+1)+')').join('; ')+'.'; x.qs={}; pegar.forEach(p=>{ for(let n=p.a;n<=p.b;n++){ const q=p.l[n-p.a]; x.qs[n]={id:q.id,e:q.e,alt:q.alt,tb:q.tb}; x.g[n]=q.g; } }); }
 };
 /* texto-base: fica só em banco-questoes.js (window.BANCO_QUESTOES.textos); a questão guarda apenas o id em q.tb */
 Qz.tb=function(q){ try{ const B=window.BANCO_QUESTOES, t=q&&q.tb&&B&&B.textos&&B.textos[q.tb]; if(!t) return '';
@@ -1095,7 +1103,7 @@ const Auto={ SK:'estudo:v1:snap',
     else if(op==='reativa'){ const p=String(id).split('|'), a=p[0], i=+p[1], D0=(Store.data.dominio||{})[a]; if(D0){ D0.fx=(D0.fx||[]).filter(x=>x!==i); if(i===2) D0.noauto=false; Auto.dom([a],true); Store.save(); } UI.toast('A nota voltou a ser calculada'); }
     else if(op==='rest'){ const l=Auto.snaps(), z=l[+id]; if(!z) return; return UI.sheet({title:'Restaurar esta cópia?',body:'<p>Os dados atuais serão trocados pela cópia de '+Auto.dm(z.d)+'. Antes disso o app guarda uma cópia do estado atual.</p><div class="row-btns">'+UI.btn({label:'Cancelar',act:'close'})+UI.btn({label:'Restaurar',style:'danger solid',act:'auto',arg:'restok:'+id})+'</div>'}); }
     else if(op==='restok'){ const l=Auto.snaps(), z=l[+id]; if(!z) return; let o=null; try{ o=JSON.parse(z.j); }catch(e){} if(!o) return UI.toast('Essa cópia não pôde ser lida');
-      Auto.snap(true); Store.data=Store.migrate(o); Qz.carregaFixas(); Store.save(); UI.close(); UI.toast('Cópia restaurada'); }
+      Auto.snap(true); Store.leisPoe(o.leis); delete o.leis; Store.data=Store.migrate(o); Qz.carregaFixas(); Store.save(); UI.close(); UI.toast('Cópia restaurada'); }
     App.render(true); },
   undo(id){ const a=Store.data.auto, z=a&&a.log.find(x=>x.id===id); if(!z||z.feito) return; const u=z.und||{}, er=Store.data.erros||{};
     if(z.tipo==='rev'){ let fica=0; (u.keys||[]).forEach(k=>{ const r=Store.data.revisoes[k]; if(!r) return; if(r.hist&&r.hist.length) fica++; else delete Store.data.revisoes[k]; });
@@ -1110,7 +1118,7 @@ const Auto={ SK:'estudo:v1:snap',
   dm(iso){ const a=D.parse(iso); return a?D.dm(D.mk(a)):''; },
   snaps(){ try{ const l=JSON.parse(localStorage.getItem(Auto.SK)||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } },
   snap(force){ try{ if(!Store.ok||!Store.data) return; const hoje=D.iso(D.today()), l=Auto.snaps(); if(!force&&l.length&&l[l.length-1].d===hoje) return;
-      l.push({d:hoje,h:Date.now(),j:Store.ser()}); while(l.length>3) l.shift();
+      l.push({d:hoje,h:Date.now(),j:Store.serX()}); while(l.length>3) l.shift();
       try{ localStorage.setItem(Auto.SK,JSON.stringify(l)); Auto.snapErro=false; }catch(e){ try{ localStorage.setItem(Auto.SK,JSON.stringify(l.slice(-1))); Auto.snapErro=false; UI.toast('Falta espaço: o app guardou só a cópia de hoje. Faça um backup em Biblioteca › Backup.'); }catch(e2){ Auto.snapErro=true; UI.toast('Não foi possível gravar a cópia automática de hoje. Faça um backup em Biblioteca › Backup.'); } } }catch(e){} },
   snapCard(){ const l=Auto.snaps();
     return UI.card({id:'au-snap',title:'Cópias automáticas deste aparelho',collapsed:!l.length,sum:l.length?'':'Ainda não há cópias.',body:(Auto.snapErro?'<div class="aviso erro"><div><b>A última cópia automática falhou</b>Falta espaço neste aparelho. Faça um backup manual em Biblioteca › Backup.</div></div>':'')+'<p class="note">O app guarda sozinho uma cópia por dia (as 3 últimas) ao abrir. Ela protege contra engano e restauração errada. Se o aparelho for perdido, use a sincronização na nuvem.</p>'+
@@ -1316,7 +1324,7 @@ const Des={
   orfaos(){ const usados={}; Object.values(Store.data.cadernos||{}).forEach(l=>(l||[]).forEach(b=>{ if(b&&b.t==='desenho'&&b.did) usados[b.did]=1; })); return Des.ids().filter(i=>!usados[i]); },
   copia(did){ const n=Des.novoId(); Des.cache[n]=JSON.parse(JSON.stringify(Des.ler(did))); Des.gravar(n); return n; },
   /* backup: todos os desenhos juntos, ou nenhum ("sem desenhos") */
-  json(incl){ const o=JSON.parse(Store.ser()); if(incl){ o.desenhos={}; Des.ids().forEach(i=>{ o.desenhos[i]=Des.ler(i); }); } return JSON.stringify(o); },
+  json(incl){ const o=JSON.parse(Store.serX()); if(incl){ o.desenhos={}; Des.ids().forEach(i=>{ o.desenhos[i]=Des.ler(i); }); } return JSON.stringify(o); },
   restaura(ds){ Des.ids().forEach(i=>{ if(!(i in ds)){ try{ localStorage.removeItem(Des.PRE+i); }catch(e){} } });
     Des.cache={}; Des.redo={}; Object.keys(ds).forEach(i=>{ const d=ds[i]; if(d&&Array.isArray(d.tr)){ Des.cache[i]=d; Des.gravar(i); } }); },
   /* bloco dentro do caderno */
@@ -1875,7 +1883,7 @@ const Sync={
   async api(path,o){ const t=await this.token(); o=o||{}; o.headers=Object.assign({apikey:this.KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},o.headers||{});
     const r=await fetch(this.URL+'/rest/v1/'+path,o); if(!r.ok){ const e=new Error('http'); e.status=r.status; throw e; } return r.status===204?null:r.json(); },
   /* chamado por Store.write(): marca como "não enviado" só se algo mudou de verdade */
-  agenda(){ if(!this.ativo()||this.aplicando) return; const j=Store.ser(); if(j===this.ult) return;
+  agenda(){ if(!this.ativo()||this.aplicando) return; const j=Store.serX(); if(j===this.ult) return;
     this.v++; this.s.sujo=true; this.salva(); clearTimeout(this._t); this._t=setTimeout(()=>this.sync(),4000); },
   async sync(){ if(!this.ativo()||this.busy) return; Store.flush(); clearTimeout(this._t); this.busy=true; this.erro='';
     try{ const uid=this.s.uid, rows=await this.api('estudo_estado?select=data,updated_at&user_id=eq.'+uid), rem=rows[0];
@@ -1886,13 +1894,13 @@ const Sync={
       if(!this.aplicando) await this.sincDes();
     }catch(e){ if(e.status===401||(e.status===400&&e.auth)){ this.s.rt=''; this.salva(); this.erro='Sua sessão expirou. Entre de novo.'; } else this.erro='Sem conexão com a nuvem. Tento de novo quando voltar.'; }
     finally{ this.busy=false; if(this.s&&(this.s.sujo||this.dpend())&&!this.erro&&!this.rem) this._t=setTimeout(()=>this.sync(),4000); this.tela(); } },
-  async envia(base){ const uid=this.s.uid, v0=this.v, j=Store.ser(), corpo={data:JSON.parse(j),updated_at:new Date().toISOString()}, h={Prefer:'return=representation'}; let r;
+  async envia(base){ const uid=this.s.uid, v0=this.v, j=Store.serX(), corpo={data:JSON.parse(j),updated_at:new Date().toISOString()}, h={Prefer:'return=representation'}; let r;
     if(base==null) r=await this.api('estudo_estado',{method:'POST',headers:h,body:JSON.stringify(Object.assign({user_id:uid},corpo))});
     else r=await this.api('estudo_estado?user_id=eq.'+uid+'&updated_at=eq.'+encodeURIComponent(base),{method:'PATCH',headers:h,body:JSON.stringify(corpo)});
     if(!r||!r.length){ const x=await this.api('estudo_estado?select=data,updated_at&user_id=eq.'+uid); if(x[0]) this.conflito(x[0]); return; }
     this.s.base=r[0].updated_at; this.s.sujo=(this.v!==v0); if(!this.s.sujo) this.ult=j; this.salva(); this.ok=Date.now(); },
   aplica(rem){ this.aplicando=true; clearTimeout(Store._t); Store._t=null; clearTimeout(this._t);
-    try{ localStorage.setItem(Store.KEY,JSON.stringify(Store.migrate(rem.data))); this.s.base=rem.updated_at; this.s.sujo=false; this.salva(); }catch(e){ this.aplicando=false; this.erro='Não consegui salvar os dados da nuvem neste aparelho.'; return; }
+    try{ const dl=Object.assign({},rem.data); Store.leisPoe(dl.leis); delete dl.leis; localStorage.setItem(Store.KEY,JSON.stringify(Store.migrate(dl))); this.s.base=rem.updated_at; this.s.sujo=false; this.salva(); }catch(e){ this.aplicando=false; this.erro='Não consegui salvar os dados da nuvem neste aparelho.'; return; }
     location.reload(); },
   conflito(rem){ this.rem=rem; if(document.querySelector('#layer .sheet')) return; const d=new Date(rem.updated_at);
     UI.sheet({title:'Os dados são diferentes',body:'<p>Este aparelho e a nuvem têm dados diferentes. A nuvem foi atualizada em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.</p><p class="note">Quem você não escolher será substituído. Na dúvida, toque em “Decidir depois” e copie um backup em Biblioteca › Backup.</p><div class="row-btns">'+UI.btn({label:'Decidir depois',act:'sync',arg:'depois'})+UI.btn({label:'Manter os deste aparelho',act:'sync',arg:'local'})+UI.btn({label:'Usar os da nuvem',style:'danger solid',act:'sync',arg:'nuvem'})+'</div>'}); },
@@ -1929,7 +1937,7 @@ const Sync={
     else if(a==='depois'){ UI.close(); }
     else if(a==='local'){ UI.close(); if(this.rem){ this.s.base=this.rem.updated_at; this.s.sujo=true; this.salva(); this.rem=null; this.ult=null; await this.sync(); UI.toast(this.erro||'Dados deste aparelho enviados'); } }
     else if(a==='nuvem'){ UI.close(); if(this.rem){ const r=this.rem; this.rem=null; this.aplica(r); } } },
-  start(){ this.load(); this.ult=this.s&&!this.s.sujo?Store.ser():null;
+  start(){ this.load(); this.ult=this.s&&!this.s.sujo?Store.serX():null;
     document.addEventListener('visibilitychange',()=>{ if(!this.ativo()) return; if(document.hidden){ Store.flush(); if(this.s.sujo) this.sync(); } else this.sync(); });
     window.addEventListener('online',()=>this.sync()); if(this.ativo()) this.sync(); }
 };

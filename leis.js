@@ -834,6 +834,7 @@ function clique(ev){ const m=ev.target.closest('mark.x'); if(m){m.classList.remo
  else if(a[0]=='e')responde(a=='e0',b.er,t);
  else if(a=='fim'){ const g=ler(), r=g[chave(i)]||{n:0}; const n=ok?r.n+1:0, dias=ok?[1,3,7,14][Math.min(n-1,3)]:1;
   g[chave(i)]={n:n,v:hoje()+dias*DIA}; try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}
+  try{ if(typeof Sync!=='undefined'&&Sync.agenda) Sync.agenda(); }catch(e){}
   tela('<div class="fin"><div class="ck" aria-hidden="true">✓</div><h2>Bloco concluído</h2><p>Ele volta em <b>'+dias+(dias>1?' dias':' dia')+'</b>.</p></div>'+bt('lista','Ver os blocos','ir')); } }
 window.TreinoLei={abrir:inicio};
 })();
