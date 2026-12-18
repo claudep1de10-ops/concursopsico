@@ -53,9 +53,17 @@ function tela(){ const a=av(), n=nome(), f=foto(), tipo=a.t==='emoji'?'emoji':(a
   h+=UI.card({id:'pf-prova',title:'Prova e aparência',body:UI.field('Data da prova','<input type="date" id="pf-prova" data-store="config.dataProva" value="'+E(cfg().dataProva||'')+'">','Muda a contagem de dias em toda a plataforma.')+
     '<p class="sub pf-sub">Tema</p><div class="chips" role="group" aria-label="Tema">'+chip('pf-tema','claro','Claro',t==='claro')+chip('pf-tema','noite','Noite',t==='noite')+chip('pf-tema','auto','Automático',t==='auto')+'</div>'+
     '<p class="note">Automático segue o tema do aparelho.</p>'});
-  /* dados e backup: o conteúdo completo chega no Bloco 3; por enquanto leva ao backup atual */
-  h+=UI.card({id:'pf-dados',title:'Dados e backup',body:'<p class="sub">Backup, restauração, cópias automáticas e sincronização.</p>'+UI.btn({label:'Abrir backup',act:'goto',arg:'biblioteca/backup'})});
+  /* dados e backup: resumo; o conteúdo completo está na sub-aba ao lado */
+  const ult=(Store.data.backup||{}).ultimo, dd=ult&&typeof Bib!=='undefined'?Bib.dias():null;
+  h+=UI.card({id:'pf-dados',title:'Dados e backup',body:'<p>Último backup: <b>'+(ult?E(ult.split('-').reverse().join('/')):'nunca')+'</b>'+(dd!=null?' <span class="note">('+(dd<=0?'hoje':D.plural(dd,'dia','dias')+' atrás')+')</span>':'')+'</p>'+
+    '<p class="sub">Backup, restauração, cópias automáticas, sincronização e configurações.</p>'+UI.btn({label:'Abrir dados e backup',act:'sub',arg:'dados'})});
   return {body:h}; }
+
+/* ---------- Dados e backup: a antiga sub-aba Backup da Biblioteca, com as mesmas peças (Sync, cópias automáticas, desenhos, configurações) ---------- */
+function dados(){ const f=Screens.biblioteca&&Screens.biblioteca.backup, r=f?f():{body:''}; let b=String(r.body||'');
+  b=b.replace(/<label class="field"><span>Seu nome<\/span>[\s\S]*?<\/label>/,'');
+  b=b.replace(/<label class="field"><span>Data da prova<\/span>[\s\S]*?<\/label>/,'<p class="note">Nome, avatar, data da prova e tema ficam no Perfil.</p><div class="row-btns" style="margin:0 0 12px">'+UI.btn({label:'Abrir Perfil',act:'sub',arg:'perfil',cls:'sm'})+'</div>');
+  r.body=b; return r; }
 
 /* ---------- foto: reduz para 256 px, avisa se for grande e cuida do limite do armazenamento ---------- */
 function msg(k,t){ P.msg=t?{k,t}:null; App.render(true); }
@@ -77,12 +85,14 @@ function trataFoto(file){ if(!file) return;
 /* ---------- ações ---------- */
 const A0=App.act;
 App.act=function(a,arg,el){
+  if(a==='goto'&&arg==='biblioteca/backup') arg='perfil/dados'; /* atalhos antigos */
+  if(a==='goto'&&String(arg).split('/')[0]==='perfil'&&S.tab!=='perfil'){ P.de={tab:S.tab}; P.msg=null; }
   if(a==='perfil'){ if(S.tab!=='perfil') P.de={tab:S.tab}; UI.close(); P.msg=null; S.topo=true; S.tab='perfil'; S.detail.perfil=null; App.render(); return; }
   if(a==='pf-volta'){ const t=P.de&&Data.tabs.some(x=>x.id===P.de.tab&&x.id!=='perfil')?P.de.tab:'hoje'; S.tab=t; App.render(); return; }
   if(a==='pf-av'){ const [k,v]=String(arg).split('|'), at=Object.assign({},av()); if(k==='t') at.t=v; else if(k==='c'){ at.c=v; at.t='ini'; } else if(k==='e'){ at.e=v; at.t='emoji'; } poe(at); P.msg=null; App.render(true); return; }
   if(a==='pf-tema'){ try{ if(arg==='auto') localStorage.removeItem(Tema.k); else localStorage.setItem(Tema.k,arg); }catch(e){} Tema.aplica(); App.render(true); return; }
   if(a==='pf-foto-tira'){ try{ localStorage.removeItem(KF); }catch(e){} poe(Object.assign({},av(),{t:'ini'})); msg('ok','Foto removida.'); return; }
-  return A0.apply(this,arguments); };
+  return A0.call(this,a,arg,el); };
 document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.id) return;
   if(t.id==='pf-foto'){ trataFoto(t.files&&t.files[0]); return; }
   if(t.id==='pf-nome'||t.id==='pf-prova') App.render(true); });
@@ -91,9 +101,9 @@ document.addEventListener('input',e=>{ const t=e.target; if(!t||t.id!=='pf-nome'
   document.querySelectorAll('.pf-av:not(.pf-foto):not(.pf-emj)').forEach(x=>{ x.innerHTML=n?'<span class="pf-ini">'+E(iniciais(n))+'</span>':PESSOA; }); });
 
 /* ---------- registro da aba (escondida da barra de abas) ---------- */
-Data.tabs.push({id:'perfil',label:'Perfil',subs:[['perfil','Perfil']],help:['Aqui ficam seu nome, seu avatar, a data da prova e o tema.','O nome aparece nas saudações, nas mensagens de conclusão e nos jogos. Sem nome, os textos ficam como eram.','Toque no avatar, no alto da tela, para voltar aqui quando quiser.']});
+Data.tabs.push({id:'perfil',label:'Perfil',subs:[['perfil','Perfil'],['dados','Dados e backup']],help:['Perfil: seu nome, seu avatar, a data da prova e o tema. Dados e backup: copiar e restaurar seus dados, cópias automáticas e sincronização.','O nome aparece nas saudações, nas mensagens de conclusão e nos jogos. Sem nome, os textos ficam como eram.','Toque no avatar, no alto da tela, para voltar aqui quando quiser.']});
 Data.icons.perfil='<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>';
-S.sub.perfil='perfil'; Screens.perfil={perfil:tela};
+S.sub.perfil='perfil'; Screens.perfil={perfil:tela,dados:dados};
 
 /* depois de cada desenho da tela: avatar no cabeçalho; na aba Perfil, botão Voltar e sem item na barra */
 function pos(){
@@ -138,7 +148,15 @@ if(typeof Jg!=='undefined'){
     return r; }; })(Screens.jogos.placar);
 }
 
-window.Perfil={nome,avatar,tela};
+/* links e estados antigos para Biblioteca › Backup levam ao Perfil › Dados e backup */
+if(typeof Pos!=='undefined'&&Pos.ler){ const L0=Pos.ler; Pos.ler=function(){
+  try{ const n=JSON.parse(localStorage.getItem('estudo:nav'));
+    if(n&&n.t==='biblioteca'&&n.s&&n.s.biblioteca==='backup'){ n.t='perfil'; n.s.perfil='dados'; n.s.biblioteca='fontes'; n.d=n.d||{}; n.d.perfil=null; localStorage.setItem('estudo:nav',JSON.stringify(n)); }
+    if(/^#biblioteca\/backup/.test(location.hash)) history.replaceState(null,'','#perfil/dados'); }catch(e){}
+  return L0.apply(this,arguments); }; }
+window.addEventListener('popstate',()=>{ if(/^#biblioteca\/backup/.test(location.hash)){ S.tab='perfil'; S.sub.perfil='dados'; S.detail.perfil=null; App.render(); } });
+
+window.Perfil={nome,avatar,tela,dados};
 
 /* ---------- estilos ---------- */
 const css=document.createElement('style'); css.textContent=

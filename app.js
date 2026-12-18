@@ -468,7 +468,7 @@ const Bib={
           nv='sincronizada '+(di===iso?'hoje':h2(d.getDate())+'/'+h2(d.getMonth()+1))+' às '+hh; }
         else nv='aguardando a primeira sincronização'; }
       return '<p class="note" style="margin-top:16px">Backup copiado: '+bk+' · Nuvem: '+nv+'</p>'; }catch(e){ return ''; } },
-  lembrete(){ return Bib.dias()>7?'<p class="note">'+(Store.data.backup.ultimo?'Seu último backup tem '+Bib.dias()+' dias.':'Você ainda não fez backup.')+'</p>'+UI.btn({label:'Abrir backup',act:'goto',arg:'biblioteca/backup',cls:'sm'}):''; },
+  lembrete(){ return Bib.dias()>7?'<p class="note">'+(Store.data.backup.ultimo?'Seu último backup tem '+Bib.dias()+' dias.':'Você ainda não fez backup.')+'</p>'+UI.btn({label:'Abrir backup',act:'goto',arg:'perfil/dados',cls:'sm'}):''; },
   act(arg){ const [a,id]=arg.split(':');
     if(a==='conf') return UI.sheet({title:'Confiabilidade da fonte',body:Bib.blocos(Data.guia[5])+UI.btn({label:'Fechar',act:'close'})});
     if(a==='lido'){ Store.setp(['livros',id,'lido'],!(Store.data.livros&&Store.data.livros[id]&&Store.data.livros[id].lido),true); }
@@ -492,7 +492,7 @@ Screens.hoje={
     const hero='<div class="hero"><div class="hi">'+sau+' · '+UI.esc(data)+'</div><div class="big"><b>'+(dias>=0?dias:0)+'</b><span>'+(dias===1?'dia':'dias')+' para a prova</span></div>'+
       '<span class="wk">'+D.semanaTxt(t)+'</span></div>';
     const retif=Store.data.retificacao.conferida?'':strip('warn','<b>Retificação nº 05 ainda não conferida.</b><br>Compare com o Anexo II, o Anexo IV e o capítulo 6 antes de seguir o plano.<div>'+UI.btn({label:'Abrir cartão da Retificação',act:'goto',arg:'biblioteca/fontes',cls:'sm'})+'</div>');
-    let avisos=Store.data.config.dataTeste?strip('info','Data de teste ativa. Para voltar à data real, abra Biblioteca › Backup › Configurações.'):'';
+    let avisos=Store.data.config.dataTeste?strip('info','Data de teste ativa. Para voltar à data real, abra Perfil › Dados e backup › Configurações.'):'';
     if(n===0) avisos+=strip('info','<b>O plano começa em '+D.plural(D.diff(t,D.mk([2026,12,14])),'dia','dias')+'.</b> Antes, faça o checklist de preparação.<div>'+UI.btn({label:'Abrir checklist de preparação',act:'goto',arg:'ferramentas/checklists',cls:'sm'})+'</div>');
     if(dw===0&&n>=1&&n<=10) avisos+=strip('info','<b>Domingo é de descanso.</b> Se quiser, faça só uma revisão leve.');
     if(fer) avisos+=strip(Store.data.retificacao.conferida?'warn':'info','<b>Dia leve ('+UI.esc(fer)+').</b> Proteja questões e revisão.');
@@ -1130,9 +1130,9 @@ const Auto={ SK:'estudo:v1:snap',
   snaps(){ try{ const l=JSON.parse(localStorage.getItem(Auto.SK)||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } },
   snap(force){ try{ if(!Store.ok||!Store.data) return; const hoje=D.iso(D.today()), l=Auto.snaps(); if(!force&&l.length&&l[l.length-1].d===hoje) return;
       l.push({d:hoje,h:Date.now(),j:Store.serX()}); while(l.length>3) l.shift();
-      try{ localStorage.setItem(Auto.SK,JSON.stringify(l)); Auto.snapErro=false; }catch(e){ try{ localStorage.setItem(Auto.SK,JSON.stringify(l.slice(-1))); Auto.snapErro=false; UI.toast('Falta espaço: o app guardou só a cópia de hoje. Faça um backup em Biblioteca › Backup.'); }catch(e2){ Auto.snapErro=true; UI.toast('Não foi possível gravar a cópia automática de hoje. Faça um backup em Biblioteca › Backup.'); } } }catch(e){} },
+      try{ localStorage.setItem(Auto.SK,JSON.stringify(l)); Auto.snapErro=false; }catch(e){ try{ localStorage.setItem(Auto.SK,JSON.stringify(l.slice(-1))); Auto.snapErro=false; UI.toast('Falta espaço: o app guardou só a cópia de hoje. Faça um backup em Perfil › Dados e backup.'); }catch(e2){ Auto.snapErro=true; UI.toast('Não foi possível gravar a cópia automática de hoje. Faça um backup em Perfil › Dados e backup.'); } } }catch(e){} },
   snapCard(){ const l=Auto.snaps();
-    return UI.card({id:'au-snap',title:'Cópias automáticas deste aparelho',collapsed:!l.length,sum:l.length?'':'Ainda não há cópias.',body:(Auto.snapErro?'<div class="aviso erro"><div><b>A última cópia automática falhou</b>Falta espaço neste aparelho. Faça um backup manual em Biblioteca › Backup.</div></div>':'')+'<p class="note">O app guarda sozinho uma cópia por dia (as 3 últimas) ao abrir. Ela protege contra engano e restauração errada. Se o aparelho for perdido, use a sincronização na nuvem.</p>'+
+    return UI.card({id:'au-snap',title:'Cópias automáticas deste aparelho',collapsed:!l.length,sum:l.length?'':'Ainda não há cópias.',body:(Auto.snapErro?'<div class="aviso erro"><div><b>A última cópia automática falhou</b>Falta espaço neste aparelho. Faça um backup manual em Perfil › Dados e backup.</div></div>':'')+'<p class="note">O app guarda sozinho uma cópia por dia (as 3 últimas) ao abrir. Ela protege contra engano e restauração errada. Se o aparelho for perdido, use a sincronização na nuvem.</p>'+
       (l.length?'<ul class="list">'+l.map((z,i)=>({z:z,i:i})).reverse().map(o=>'<li><div class="li"><div class="grow">'+Auto.dm(o.z.d)+'<div class="s">'+Math.max(1,Math.round(o.z.j.length/1024))+' KB</div></div>'+UI.btn({label:'Restaurar',act:'auto',arg:'rest:'+o.i,cls:'sm'})+'</div></li>').join('')+'</ul>':'<p class="sub">Ainda não há cópias.</p>')}); }
 };
 [['revisar','erros',['rev','fc','dom']],['revisar','fila',['rev']],['revisar','cards',['fc']],['edital','lacunas',['dom']],['treinar','resultados',['rev','fc','dom']]].forEach(([tab,sub,tp])=>{ const f=Screens[tab][sub]; Screens[tab][sub]=function(){ return Auto.junta(f.apply(this,arguments),Auto.card(tp,tab+'-'+sub)); }; });
@@ -1475,7 +1475,7 @@ Screens.hoje.plano=(function(old){ return function(){ const r=old.apply(this,arg
 /* o cronômetro de Ferramentas ganha a entrada do modo foco */
 Screens.ferramentas.cron=(function(old){ return function(){ const r=old(); r.body=r.body.replace('<p class="sub">Escolha um bloco.','<div class="row-btns" style="margin-bottom:12px">'+UI.btn({label:'Abrir o modo foco',icon:'target',act:'foco',cls:'sm'})+'</div><p class="sub">Escolha um bloco.'); return r; }; })(Screens.ferramentas.cron);
 
-/* Biblioteca › Backup: backup sem desenhos e espaço usado */
+/* Perfil › Dados e backup: backup sem desenhos e espaço usado */
 Screens.biblioteca.backup=(function(old){ return function(){ const r=old(), n=Des.ids().length, o=Des.orfaos().length;
   r.body=r.body.replace('<textarea id="bk-out"',UI.btn({label:'Copiar backup sem desenhos',act:'bib',arg:'copiar-sem'})+'<textarea id="bk-out"');
   r.body=r.body.replace('<section class="card" data-card="bk-c"',UI.card({id:'bk-des',title:'Desenhos e espaço',body:'<p>'+(n?D.plural(n,'desenho salvo','desenhos salvos'):'Nenhum desenho salvo ainda.')+' O backup comum inclui os desenhos; use “sem desenhos” se ele ficar grande demais.</p><div class="des-med">'+Des.medidor()+'</div>'+(o?'<div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Apagar '+D.plural(o,'desenho sem caderno','desenhos sem caderno'),act:'des',arg:'orfaos',cls:'sm'})+'</div>':'')})+'<section class="card" data-card="bk-c"');
@@ -1914,7 +1914,7 @@ const Sync={
     try{ const dl=Object.assign({},rem.data); Store.leisPoe(dl.leis); delete dl.leis; localStorage.setItem(Store.KEY,JSON.stringify(Store.migrate(dl))); this.s.base=rem.updated_at; this.s.sujo=false; this.salva(); }catch(e){ this.aplicando=false; this.erro='Não consegui salvar os dados da nuvem neste aparelho.'; return; }
     location.reload(); },
   conflito(rem){ this.rem=rem; if(document.querySelector('#layer .sheet')) return; const d=new Date(rem.updated_at);
-    UI.sheet({title:'Os dados são diferentes',body:'<p>Este aparelho e a nuvem têm dados diferentes. A nuvem foi atualizada em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.</p><p class="note">Quem você não escolher será substituído. Na dúvida, toque em “Decidir depois” e copie um backup em Biblioteca › Backup.</p><div class="row-btns">'+UI.btn({label:'Decidir depois',act:'sync',arg:'depois'})+UI.btn({label:'Manter os deste aparelho',act:'sync',arg:'local'})+UI.btn({label:'Usar os da nuvem',style:'danger solid',act:'sync',arg:'nuvem'})+'</div>'}); },
+    UI.sheet({title:'Os dados são diferentes',body:'<p>Este aparelho e a nuvem têm dados diferentes. A nuvem foi atualizada em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.</p><p class="note">Quem você não escolher será substituído. Na dúvida, toque em “Decidir depois” e copie um backup em Perfil › Dados e backup.</p><div class="row-btns">'+UI.btn({label:'Decidir depois',act:'sync',arg:'depois'})+UI.btn({label:'Manter os deste aparelho',act:'sync',arg:'local'})+UI.btn({label:'Usar os da nuvem',style:'danger solid',act:'sync',arg:'nuvem'})+'</div>'}); },
   dmarca(id){ if(!this.ativo()||this.aplicando) return; const s=this.s; (s.dsujo||(s.dsujo={}))[id]=new Date().toISOString(); this.salva(); clearTimeout(this._t); this._t=setTimeout(()=>this.sync(),4000); },
   dpend(){ return !!(this.s&&this.s.dsujo&&Object.keys(this.s.dsujo).length); },
   /* desenhos: uma linha por desenho; vale o mais recente; apagar aqui apaga na nuvem e vice-versa */
@@ -1931,7 +1931,7 @@ const Sync={
     for(const id of loc){ if(id in rem) continue; if(mapa[id]&&!sujo[id]){ localStorage.removeItem(Des.PRE+id); delete Des.cache[id]; delete mapa[id]; mudou++; } else await sobe(id); }
     for(const id in sujo) if(!tem[id]&&!(id in rem)) delete sujo[id];
     this.salva(); if(mudou&&!Des.full&&!document.querySelector('#layer .sheet')) App.render(true); },
-  tela(){ if(S.tab==='biblioteca'&&S.sub.biblioteca==='backup'&&!document.querySelector('#layer .sheet')) App.render(true); },
+  tela(){ if(S.tab==='perfil'&&S.sub.perfil==='dados'&&!document.querySelector('#layer .sheet')) App.render(true); },
   card(){ const s=this.s, on=this.ativo(); let b;
     if(on){ const hh=this.ok?new Date(this.ok).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
       b='<p>Conectado como <b>'+UI.esc(s.email||'')+'</b>.</p><p class="note">'+(this.erro?UI.esc(this.erro):s.sujo?'Há alterações ainda não enviadas.':hh?'Tudo enviado às '+hh+'.':'Aguardando a primeira sincronização.')+'</p><div class="row-btns">'+UI.btn({label:'Sincronizar agora',act:'sync',arg:'agora'})+UI.btn({label:'Sair',act:'sync',arg:'sair'})+'</div>'; }

@@ -54,8 +54,8 @@ const Data = {
       help:['Aqui você treina com questões suas e faz simulados cronometrados.','Sem questões suas, o simulado vira uma folha de respostas com cronômetro.','Primeiro passo: escolha um simulado e toque em “Iniciar”.']},
     {id:'ferramentas',label:'Ferramentas',subs:[['menu','Início'],['fichas','Modelo de ficha'],['quadros','Quadros'],['normas','Normas'],['cron','Cronômetros'],['notas','Anotações'],['checks','Checklists'],['diario','Diário de estudo']],
       help:['Modelo de ficha, quadros, normas, cronômetros, anotações, checklists e diário de estudo ficam aqui.','Tudo é salvo sozinho enquanto você escreve.','Primeiro passo: abra “Checklists” e veja a Preparação do dia 1.']},
-    {id:'biblioteca',label:'Biblioteca',subs:[['fontes','Fontes'],['livros','Livros'],['prova','Prova e prazos'],['backup','Backup']],
-      help:['Links, livros, regras da prova e backup ficam aqui.','Todo link mostra se está “confirmado” ou “não testado”.','Primeiro passo: confira a Retificação nº 05 e toque em “Marcar Retificação nº 05 como conferida”.']},
+    {id:'biblioteca',label:'Biblioteca',subs:[['fontes','Fontes'],['livros','Livros'],['prova','Prova e prazos']],
+      help:['Links, livros e regras da prova ficam aqui. O backup fica no Perfil (toque no avatar).','Todo link mostra se está “confirmado” ou “não testado”.','Primeiro passo: confira a Retificação nº 05 e toque em “Marcar Retificação nº 05 como conferida”.']},
     {id:'jogos',label:'Jogos',subs:[['inicio','Jogar'],['trilha','Trilha'],['placar','Placar']],
       help:['Jogos curtos para fixar o conteúdo do edital e do guia.','Recuperar erros vale mais XP; estudar ou jogar em dias seguidos aumenta a sequência.','Primeiro passo: abra a Trilha e comece pela fase 1.']}
   ],
@@ -158,7 +158,7 @@ const Data = {
     ['folder','Sub-abas','No topo de cada aba há sub-abas. A sublinhada é a que está aberta.'],
     ['target','Botão principal','Cada tela tem no máximo um botão escuro e arredondado. É a ação mais comum ali.'],
     ['pencil','Onde registrar','Erros, notas e questões novas são criados pelo botão principal da tela, marcado com “+”.'],
-    ['copy','Backup','Em Biblioteca › Backup você copia seus dados. Copie uma vez por semana.']],
+    ['copy','Backup','Em Perfil › Dados e backup você copia seus dados. Copie uma vez por semana.']],
   frasesVazio:{}
 };
 

@@ -35,15 +35,15 @@ const carrega=f=>fetch(f,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 0; return
 window.BANCO_PRONTO=Promise.race([Promise.all([carrega('banco-questoes.js'),carrega('conteudo-extra.js?v=20261218h')]),
   new Promise(ok=>setTimeout(ok,6000))]);
 </script>
-<script src="dados.js?v=20261218h"></script>
-<script src="app.js?v=20261218p"></script>
+<script src="dados.js?v=20261218r"></script>
+<script src="app.js?v=20261218r"></script>
 <script src="desempenho.js?v=20261218i"></script>
 <script src="plano-conteudo.js?v=20261218h"></script>
 <script src="plano-dia.js?v=20261218h"></script>
 <script src="jogos.js?v=20261218h"></script>
 <script src="fontes.js?v=20261218h"></script>
 <script src="visual.js?v=20261218q"></script>
-<script src="perfil.js?v=20261218q"></script>
+<script src="perfil.js?v=20261218r"></script>
 <script src="leis-stub.js?v=20261218h"></script>
 <script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 </body>
