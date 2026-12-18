@@ -2355,7 +2355,7 @@ Jg.quaCartoes=function(){ const u=Jg.ultQ, b=document.getElementById('jg-qf'); i
   u.err.forEach(x=>Fc.cria('jq_'+u.s.qid+'_'+x.key,u.s.qn+' — '+x.lab,x.t,'')); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
 /* ===== FORCA DO EDITAL: adivinhe o termo pela definição, letra a letra ===== */
 Jg.forNorm=function(c){ return String(c).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(); };
-Jg.forOk=function(t){ const n=Jg.forNorm(t).replace(/[^A-Z]/g,'').length; return n>=4&&n<=18&&String(t).length<=28; };
+Jg.forOk=function(t){ if(!Jg.semCitacao(t)) return false; const n=Jg.forNorm(t).replace(/[^A-Z]/g,'').length; return n>=4&&n<=18&&String(t).length<=28; };
 Jg.forSets=function(){ const L=Jg.SETS.mem.map(s=>{ const it=[]; s.pares.forEach((p,i)=>[[p[0],p[1]],[p[1],p[0]]].forEach((x,d)=>{ if(Jg.forOk(x[0])&&x[1].length<=160&&x[0]!==x[1]) it.push({t:x[0],h:x[1],k:i*2+d}); }));
     return {id:'f-'+s.id,nome:s.nome,desc:'Descubra o termo pela dica, letra a letra. Base: '+s.nome.toLowerCase()+'.',nota:s.nota,a:Jg.TERA[s.id]||'',itens:()=>it,n:it.length}; }).filter(s=>s.n>=5);
   try{ const F=Fc.todos().filter(c=>c.f&&c.v&&c.f.length<=160&&Jg.forOk(c.v)); if(F.length>=5) L.push({id:'f-fc',nome:'Meus flashcards',desc:'O verso do cartão é a palavra; a frente é a dica. Os erros voltam para Revisar.',nota:'',a:'',fc:true,n:F.length,itens:()=>F.map((c,k)=>({t:c.v,h:c.f,k:k,fid:c.id}))}); }catch(e){}
@@ -2389,7 +2389,8 @@ Jg.forCartoes=function(){ const u=Jg.ultF, b=document.getElementById('jg-ff'); i
 /* ===== CAÇA-PALAVRAS TEMÁTICO: ache no quadro os termos de um assunto, guiada pelas dicas ===== */
 Jg.CACD=[[0,1],[1,0],[1,1],[-1,1]];
 Jg.cacNorm=function(t){ return Jg.forNorm(t).replace(/[^A-Z0-9]/g,''); };
-Jg.cacOk=function(t){ const n=Jg.cacNorm(t).length; return n>=4&&n<=12&&String(t).length<=28; };
+Jg.semCitacao=function(t){ const s=String(t).trim(); return !(/[0-9§º°]/.test(s)||/^(art\b|arts\b|lei\b|cf\b|decreto\b|portaria\b|resolu)/i.test(s)); };
+Jg.cacOk=function(t){ if(!Jg.semCitacao(t)) return false; const n=Jg.cacNorm(t).length; return n>=4&&n<=12&&String(t).length<=28; };
 Jg.cacSets=function(){ const L=Jg.SETS.mem.map(s=>{ const it=[]; s.pares.forEach((p,i)=>[[p[0],p[1]],[p[1],p[0]]].forEach((x,d)=>{ if(Jg.cacOk(x[0])&&x[1].length<=160&&x[0]!==x[1]) it.push({t:x[0],h:x[1],k:i*2+d,par:i}); }));
     return {id:'c-'+s.id,nome:s.nome,desc:'Ache no quadro os termos pelas dicas. Base: '+s.nome.toLowerCase()+'.',nota:s.nota,a:Jg.TERA[s.id]||'',itens:()=>it,n:it.length}; }).filter(s=>s.n>=5);
   try{ const F=Fc.todos().filter(c=>c.f&&c.v&&c.f.length<=160&&Jg.cacOk(c.v)); if(F.length>=5) L.push({id:'c-fc',nome:'Meus flashcards',desc:'O verso do cartão é o termo escondido; a frente é a dica. Os cartões que pedirem dica voltam para Revisar.',nota:'',a:'',fc:true,n:F.length,itens:()=>F.map((c,k)=>({t:c.v,h:c.f,k:k,par:k,fid:c.id}))}); }catch(e){}
@@ -3102,21 +3103,40 @@ Jg.impCard=function(){ const L=Jg.impSets(); if(!L.length) return '';
 Jg._bosCard5=Jg.bosCard; Jg.bosCard=function(){ return Jg._bosCard5()+Jg.impCard(); };
 /* ===== CONSTRUA O SUS: cada acerto em Política de Saúde ergue uma obra numa cidade de 12 terrenos; a cidade fica salva ===== */
 Jg.NOME.sus='Construa o SUS';
-/* obra: [sigla no desenho, nome, cor] */
-Jg.SUS_OB={ubs:['UBS','Unidade Básica de Saúde','#5BE3F0'],caps:['CAPS','CAPS','#FF9BD2'],upa:['UPA','UPA 24 horas','#FFB36B'],samu:['SAMU','SAMU','#FF6B6B'],hosp:['H','Hospital','#8C7BFF'],visa:['VISA','Vigilância Sanitária','#7BE0A3'],praca:['AS','Academia da Saúde','#D4F25A'],cons:['CONS','Conselho de Saúde','#FFC857'],sec:['SMS','Secretaria de Saúde','#A592FF'],farm:['FARM','Farmácia','#9AD0FF']};
+/* obra: [sigla, nome completo, cor, rótulo curto, o que faz no SUS] */
+Jg.SUS_OB={sec:['SMS','Secretaria de Saúde','#A592FF','Secretaria','comanda a saúde no município'],cons:['CONS','Conselho de Saúde','#FFC857','Conselho','controle social: a comunidade fiscaliza e propõe (Lei 8.142)'],visa:['VISA','Vigilância Sanitária','#7BE0A3','Vigilância','vigilância sanitária e epidemiológica (CF, art. 200)'],praca:['AS','Academia da Saúde','#D4F25A','Academia','promoção da saúde e modos de vida saudáveis'],ubs:['UBS','Unidade Básica de Saúde','#5BE3F0','UBS','porta de entrada preferencial e coordenadora do cuidado'],farm:['FARM','Farmácia','#9AD0FF','Farmácia','assistência farmacêutica: os medicamentos do SUS'],caps:['CAPS','CAPS','#FF9BD2','CAPS','cuidado em saúde mental, na RAPS'],upa:['UPA','UPA 24 horas','#FFB36B','UPA','urgência e emergência, 24 horas'],samu:['SAMU','SAMU','#FF6B6B','SAMU','atendimento móvel de urgência'],hosp:['H','Hospital','#8C7BFF','Hospital','atenção hospitalar, de maior complexidade']};
 Jg.SUS_N=12;
-/* o assunto do acerto escolhe a obra; na rede de atenção, as obras se revezam */
-Jg.susObra=function(a,n){ const m={'pol-aps':'ubs','pol-vigilancia':'visa','pol-promocao':'praca','pol-reforma':'cons','pol-marcos':'sec'};
-  if(a==='pol-redes') return ['caps','upa','samu','hosp'][n%4]; return m[a]||'farm'; };
-Jg.susCid=function(){ const j=Jg.est(), s=j.sus=(j.sus&&typeof j.sus==='object')?j.sus:{}; if(!Array.isArray(s.p)) s.p=[]; if(typeof s.c!=='number') s.c=0; return s; };
-Jg.susAdd=function(a){ const s=Jg.susCid(); if(s.p.length>=Jg.SUS_N){ s.c++; s.p=[]; } const o=Jg.susObra(a,s.p.length); s.p.push(o); Store.save(); return o; };
+/* a cidade é construída sempre nesta ordem, de cima para baixo: gestão e prevenção, atenção básica, rede de atenção */
+Jg.SUS_PLANO=['sec','cons','visa','praca','ubs','ubs','ubs','farm','caps','upa','samu','hosp'];
+Jg.SUS_FAIXAS=['Gestão e prevenção','Atenção básica','Rede de atenção'];
+Jg.susObra=function(a,n){ return Jg.SUS_PLANO[Math.min(Math.max(n,0),Jg.SUS_N-1)]; };
+Jg.susCid=function(){ const j=Jg.est(), s=j.sus=(j.sus&&typeof j.sus==='object')?j.sus:{}; if(!Array.isArray(s.p)) s.p=[]; if(typeof s.c!=='number') s.c=0; s.p=s.p.slice(0,Jg.SUS_N).map((_,i)=>Jg.SUS_PLANO[i]); return s; };
+Jg.susAdd=function(a){ const s=Jg.susCid(); if(s.p.length>=Jg.SUS_N){ s.c++; s.p=[]; } const o=Jg.SUS_PLANO[s.p.length]; s.p.push(o); Store.save(); return o; };
+/* símbolo de cada obra, desenhado em torno de (0,0) */
+Jg.susGl=function(o,cor){ const k='#140D3F', F='fill="'+k+'"';
+  return ({sec:'<path d="M-7 10V-10" stroke="'+k+'" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M-6 -10h14l-4 5 4 5H-6z" '+F+'/>',
+    cons:'<circle cx="-8" cy="-4" r="3.3" '+F+'/><circle cx="0" cy="-4" r="3.3" '+F+'/><circle cx="8" cy="-4" r="3.3" '+F+'/><path d="M-12.5 8a4.5 4.5 0 019 0zM-4.5 8a4.5 4.5 0 019 0zM3.5 8a4.5 4.5 0 019 0z" '+F+'/>',
+    visa:'<path d="M0-11l9.5 3.6v6.4c0 5.6-4 9.2-9.5 11.4-5.5-2.2-9.5-5.8-9.5-11.4v-6.4z" '+F+'/><path d="M-4 0l3 3.2L4.6-3" fill="none" stroke="'+cor+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    praca:'<path d="M0 10C-12 3-12-7-5.8-7 -2.6-7-1-5 0-3 1-5 2.6-7 5.8-7 12-7 12 3 0 10z" '+F+'/>',
+    ubs:'<path d="M-3.5-10h7v6.5h6.5v7h-6.5V10h-7V3.5H-10v-7h6.5z" '+F+'/>',
+    farm:'<g transform="rotate(-40)"><rect x="-11.5" y="-5.2" width="23" height="10.4" rx="5.2" '+F+'/><path d="M0-5.2v10.4" stroke="'+cor+'" stroke-width="1.8"/></g>',
+    caps:'<circle r="10.5" fill="none" stroke="'+k+'" stroke-width="2.4"/><circle cx="-3.6" cy="-3" r="1.7" '+F+'/><circle cx="3.6" cy="-3" r="1.7" '+F+'/><path d="M-5.2 3.4q5.2 5 10.4 0" fill="none" stroke="'+k+'" stroke-width="2.2" stroke-linecap="round"/>',
+    upa:'<text y="5" text-anchor="middle" font-size="14" font-weight="800" '+F+'>24h</text>',
+    samu:'<path d="M-13 6V-6h14l6.5 5H13V6z" '+F+'/><circle cx="-6" cy="7" r="3" '+F+' stroke="'+cor+'" stroke-width="1.4"/><circle cx="7" cy="7" r="3" '+F+' stroke="'+cor+'" stroke-width="1.4"/><path d="M-8.2-2.2h1.8v-1.9h1.8v1.9h1.8v1.8h-1.8v1.9h-1.8v-1.9h-1.8z" fill="'+cor+'"/>',
+    hosp:'<text y="8" text-anchor="middle" font-size="23" font-weight="800" '+F+'>H</text>'})[o]||''; };
 Jg.susSvg=function(novo){ const s=Jg.susCid(), N=Jg.SUS_N; let g='';
-  for(let i=0;i<N;i++){ const x=(i%6)*60, y=Math.floor(i/6)*66, o=s.p[i];
-    g+='<rect x="'+(x+3)+'" y="'+(y+60)+'" width="54" height="4" rx="2" fill="rgba(255,255,255,.28)"/>';
-    if(!o){ g+='<rect x="'+(x+9)+'" y="'+(y+40)+'" width="42" height="18" rx="5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="4 4"/>'; continue; }
-    const d=Jg.SUS_OB[o]||Jg.SUS_OB.farm;
-    g+='<g'+(novo&&i===s.p.length-1?' class="su-new"':'')+'><polygon points="'+(x+5)+','+(y+26)+' '+(x+30)+','+(y+8)+' '+(x+55)+','+(y+26)+'" fill="'+d[2]+'" opacity=".6"/><rect x="'+(x+9)+'" y="'+(y+26)+'" width="42" height="34" rx="4" fill="'+d[2]+'"/><text x="'+(x+30)+'" y="'+(y+48)+'" text-anchor="middle" font-size="'+(d[0].length>3?10:12)+'" font-weight="800" fill="#140D3F">'+d[0]+'</text></g>'; }
-  return '<svg class="su-city" viewBox="0 0 360 132" role="img" aria-label="Cidade com '+s.p.length+' de '+N+' obras">'+g+'</svg>'; };
+  for(let r=0;r<3;r++){ const y0=r*108;
+    g+='<text x="6" y="'+(y0+13)+'" font-size="9" font-weight="700" letter-spacing=".9" fill="currentColor" opacity=".6">'+Jg.SUS_FAIXAS[r].toUpperCase()+'</text>'; }
+  for(let i=0;i<N;i++){ const r=Math.floor(i/4), cx=(i%4)*90+45, y0=r*108, o=s.p[i], d=Jg.SUS_OB[o||Jg.SUS_PLANO[i]], prox=i===s.p.length;
+    g+='<rect x="'+(cx-38)+'" y="'+(y0+78)+'" width="76" height="4" rx="2" fill="currentColor" opacity=".14"/>';
+    if(!o){ g+='<g'+(prox?' class="su-next"':'')+'><rect x="'+(cx-29)+'" y="'+(y0+44)+'" width="58" height="32" rx="5" fill="none" stroke="'+(prox?'#7C5CFF':'currentColor')+'" stroke-width="2" stroke-dasharray="5 4" opacity="'+(prox?1:.35)+'"/><text x="'+cx+'" y="'+(y0+65)+'" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" opacity="'+(prox?.8:.35)+'">'+(i+1)+'</text></g>'+
+        '<text x="'+cx+'" y="'+(y0+98)+'" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="'+(prox?.85:.45)+'">'+d[3]+'</text>'; continue; }
+    g+='<g'+(novo&&i===s.p.length-1?' class="su-new"':'')+'><polygon points="'+(cx-36)+','+(y0+44)+' '+cx+','+(y0+21)+' '+(cx+36)+','+(y0+44)+'" fill="'+d[2]+'"/><polygon points="'+(cx-36)+','+(y0+44)+' '+cx+','+(y0+21)+' '+(cx+36)+','+(y0+44)+'" fill="#140D3F" opacity=".22"/>'+
+      '<rect x="'+(cx-29)+'" y="'+(y0+44)+'" width="58" height="34" rx="4" fill="'+d[2]+'"/><g transform="translate('+cx+','+(y0+61)+')">'+Jg.susGl(o,d[2])+'</g></g>'+
+      '<text x="'+cx+'" y="'+(y0+98)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">'+d[3]+'</text>'; }
+  return '<svg class="su-city" viewBox="0 0 360 324" role="img" aria-label="Cidade com '+s.p.length+' de '+N+' obras">'+g+'</svg>'; };
+Jg.susProx=function(){ const s=Jg.susCid(); return s.p.length>=Jg.SUS_N?'':Jg.SUS_OB[Jg.SUS_PLANO[s.p.length]][1]; };
+
 /* perguntas: os jogos de Escolha certa dos assuntos de Política de Saúde, sem texto-base e sem os flashcards pessoais */
 Jg.susPool=function(){ const out=[];
   try{ (Jg.lista('ter')||[]).forEach(s=>{ if(s.fc||s.txt) return; const a=s.a||''; if(Jg.impEixo(a)!=='pol') return; let L; try{ L=s.itens(); }catch(e){ return; }
@@ -3127,8 +3147,8 @@ Jg.susSets=function(){ const todas=Jg.susPool(), por={};
   todas.forEach(x=>{ (por[x.a]=por[x.a]||[]).push(x); });
   const nome=a=>{ try{ return findAssunto(a).a[1]; }catch(_){ return a; } };
   const nota='Base: os jogos de Escolha certa de Política de Saúde. Confira nas fontes do edital, em Ferramentas › Normas.';
-  const L=Object.keys(por).filter(a=>por[a].length>=6).map(a=>({id:'su-'+a,nome:nome(a),desc:'Cada acerto ergue uma obra: '+(a==='pol-redes'?'CAPS, UPA, SAMU e hospital':Jg.SUS_OB[Jg.susObra(a,0)][1])+'.',a:a,nota:nota,itens:()=>por[a]}));
-  if(L.length>=2) L.push({id:'su-todos',nome:'Todos os assuntos',desc:'Perguntas misturadas, cada acerto ergue uma obra diferente.',a:'',nota:nota,itens:()=>todas});
+  const L=Object.keys(por).filter(a=>por[a].length>=6).map(a=>({id:'su-'+a,nome:nome(a),desc:'Cada acerto ergue a próxima obra da cidade.',a:a,nota:nota,itens:()=>por[a]}));
+  if(L.length>=2) L.push({id:'su-todos',nome:'Todos os assuntos',desc:'Perguntas misturadas de todos os assuntos de Política de Saúde.',a:'',nota:nota,itens:()=>todas});
   return L; };
 Jg._lista6=Jg.lista; Jg.lista=function(t){ return t==='sus'?Jg.susSets():Jg._lista6(t); };
 Jg._INI6=Jg.INI; Jg.INI=function(t,s){ if(t==='sus'){ try{ Jg.regIni(t,s); }catch(e){} return Jg.susIni(s); } return Jg._INI6(t,s); };
@@ -3146,8 +3166,8 @@ Jg.susPinta=function(){ const g=Jg.g; if(!g||g.tipo!=='sus'||!g.cur) return; con
   const ops=c.op.map((t,k)=>'<li><button type="button" class="jg-oi'+(F?(k===c.ok?' ok':(k===g.pick?' no':'')):'')+'"'+(F?' disabled':' data-jg="suv:'+k+'"')+(!F&&k===0?' data-foco':'')+'><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+E(t)+'</b></span></button></li>').join('');
   let fim='';
   if(F){ const ok=g.pick===c.ok;
-    fim='<p class="jg-dica '+(ok?'ok':'no')+'" role="status">'+(ok?'Obra erguida: '+E(Jg.SUS_OB[g.novo][1])+'.':'Sem obra desta vez. O certo é: '+E(it.c)+'.')+'</p>'+(it.ex?'<p class="tb-ex">'+E(it.ex)+'</p>':'')+'<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="sun">'+(g.i+1>=g.n?'Ver a cidade':'Próxima pergunta')+'</button></div>'; }
-  Jg.tela('<div class="jg-hud"><span class="jg-chip">Pergunta '+(g.i+1)+' de '+g.n+'</span><span class="jg-chip">'+D.plural(g.obras,'obra nova','obras novas')+'</span></div>'+Jg.susSvg(F&&g.pick===c.ok)+
+    fim='<p class="jg-dica '+(ok?'ok':'no')+'" role="status">'+(ok?'Obra erguida: '+E(Jg.SUS_OB[g.novo][1])+', que '+E(Jg.SUS_OB[g.novo][4])+'.':'Sem obra desta vez. O certo é: '+E(it.c)+'.')+'</p>'+(it.ex?'<p class="tb-ex">'+E(it.ex)+'</p>':'')+'<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="sun">'+(g.i+1>=g.n?'Ver a cidade':'Próxima pergunta')+'</button></div>'; }
+  Jg.tela('<div class="jg-hud"><span class="jg-chip">Pergunta '+(g.i+1)+' de '+g.n+'</span><span class="jg-chip">'+D.plural(g.obras,'obra nova','obras novas')+'</span>'+(Jg.susProx()?'<span class="jg-chip">Próxima: '+E(Jg.susProx())+'</span>':'')+'</div>'+Jg.susSvg(F&&g.pick===c.ok)+
     '<div class="jg-q"><small>Acerte para construir</small>'+E(it.q)+'</div><ul class="jg-ord">'+ops+'</ul>'+fim); };
 Jg.susResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='sus'||g.fase!==0||g.lock||!g.cur||g.cur.op[k]===undefined) return; const c=g.cur, it=c.it, ok=k===c.ok;
   g.pick=k; g.fase=1;
@@ -3164,10 +3184,10 @@ Jg.susFim=function(){ const g=Jg.g; if(!g||g.tipo!=='sus') return; const n=g.n, 
   try{ g.err.forEach(x=>Jg.cartaoErro('jg_'+x.sid+'_'+x.k,x.q,x.c,x.a));
     if(g.err.length){ Store.save(); const el=document.querySelector('.jg-fim'); if(el) el.insertAdjacentHTML('afterbegin','<p class="jg-nota">Salvo na sua revisão: '+D.plural(g.err.length,'flashcard para revisar','flashcards para revisar')+'.</p>'); } }catch(e){ console.error(e); } };
 Jg.susCard=function(){ const L=Jg.susSets(); if(!L.length) return ''; const cd=Jg.susCid();
-  return UI.card({id:'jg-sus',title:'Construa o SUS',sum:cd.p.length+' de '+Jg.SUS_N+' obras na sua cidade',body:'<p class="sub">Cada acerto em Política de Saúde ergue uma obra: UBS, CAPS, UPA, hospital e outras. A cidade fica salva entre as partidas e os erros viram flashcards.</p>'+Jg.susSvg(false)+'<ul class="jg-l">'+
+  return UI.card({id:'jg-sus',title:'Construa o SUS',sum:cd.p.length+' de '+Jg.SUS_N+' obras na sua cidade',body:'<p class="sub">Cada acerto em Política de Saúde ergue a próxima obra da cidade, na ordem do SUS: primeiro a gestão e a prevenção, depois a atenção básica e, por fim, a rede de urgência e especializada. A cidade fica salva entre as partidas e os erros viram flashcards.</p>'+Jg.susSvg(false)+'<ul class="jg-l">'+
   L.map(s=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:sus:'+s.id+'">'+Jg.gi('sus','sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('sus',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'}); };
 Jg._bosCard6=Jg.bosCard; Jg.bosCard=function(){ return Jg._bosCard6()+Jg.susCard(); };
-{ const css=document.createElement('style'); css.textContent='.su-city{display:block;width:100%;height:auto;margin:4px 0 12px}.su-new{transform-box:fill-box;transform-origin:50% 100%;animation:supop .6s ease-out}@keyframes supop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.su-new{animation:none}}'; document.head.appendChild(css); }
+{ const css=document.createElement('style'); css.textContent='.su-city{display:block;width:100%;max-width:460px;height:auto;margin:6px auto 14px;color:var(--ink,currentColor)}.su-next{animation:supulse 1.6s ease-in-out infinite}@keyframes supulse{50%{opacity:.45}}.su-new{transform-box:fill-box;transform-origin:50% 100%;animation:supop .6s ease-out}@keyframes supop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.su-new,.su-next{animation:none}}'; document.head.appendChild(css); }
 /* ===== DESAFIOS COMPACTOS: Chefão, Tribunal, Impostor e Construa o SUS viram 4 botões lado a lado; o cartão completo só abre no botão tocado ===== */
 Jg.dsDef=function(){ const cd=(()=>{ try{ return Jg.susCid().p.length; }catch(e){ return 0; } })(), nb=(()=>{ try{ return (Jg.bosSets()||[]).length; }catch(e){ return 0; } })();
   return [['bos','Chefão da semana','Seu ponto fraco vira um chefão',nb>0,()=>Jg._bosCard4()],
