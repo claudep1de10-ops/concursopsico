@@ -72,7 +72,7 @@ const UI = {
   esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); },
   ic(n,cls){ return '<svg class="i '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+Data.icons[n]+'</svg>'; },
   /* botão: estilo primary | secondary | danger */
-  btn(o){ if(/^Fechar( modo foco)?$/.test(o.label)) return '<button type="button" class="btn btn-secondary" data-act="'+o.act+'" aria-label="'+o.label+'" style="width:48px;min-width:48px;flex:none;margin-left:auto;padding:0;font-size:24px;line-height:1">×</button>';
+  btn(o){ if(/^Fechar( modo foco)?$/.test(o.label)) return '<button type="button" class="btn btn-secondary" data-act="'+o.act+'" aria-label="'+o.label+'" style="width:48px;min-width:48px;flex:none;margin-left:auto;padding:0;font-size:var(--fs-b);line-height:1">×</button>';
     const a=o.act?' data-act="'+o.act+'"'+(o.arg!=null?' data-arg="'+UI.esc(o.arg)+'"':''):'';
     return '<button type="button" class="btn btn-'+(o.style||'secondary')+(o.cls?' '+o.cls:'')+'"'+a+(o.disabled?' disabled':'')+'>'+(o.icon?UI.ic(o.icon):'')+UI.esc(o.label)+'</button>'; },
   /* cartão com cabeçalho (título à esquerda, ação à direita) e conteúdo recolhível */
@@ -205,7 +205,7 @@ const Rev = {
     return '<li><button type="button" class="li" data-act="rev-abrir" data-arg="'+UI.esc(x.a+'|'+x.base+'|'+x.tag)+'"><div class="grow"><div class="t">'+UI.esc(f.a[1])+'</div><div class="s">'+UI.eixoTag(f.eixo)+' '+UI.tag(late?'warn':'rev',Rev.depois[x.tag])+' '+por+' · '+Rev.quando(x)+'</div></div>'+UI.ic('go','go')+'</button></li>'; },
   cardBody(modo){ const v=Rev.vencidas(); if(!v.length) return UI.empty(modo==='fila'?{em:'leaf',text:'Nenhuma revisão para hoje. Ao marcar um assunto como estudado, as revisões chegam aqui na data certa.',label:'Ir ao Edital',act:'goto',arg:'edital/esp'}:{em:'leaf',text:'Nenhuma revisão para hoje. Ao marcar um assunto como estudado, as revisões chegam aqui na data certa.'});
     const er=v.filter(x=>x.ori==='erro'), es=v.filter(x=>x.ori!=='erro');
-    const grupo=(t,s,l)=>l.length?'<h3 class="sec-h" style="font-size:16px;margin:16px 0 2px">'+t+'</h3><p class="sub" style="margin:0 0 6px">'+s+'</p><ul class="list">'+l.map(Rev.li).join('')+'</ul>':'';
+    const grupo=(t,s,l)=>l.length?'<h3 class="sec-h" style="font-size:var(--fs-b);margin:16px 0 2px">'+t+'</h3><p class="sub" style="margin:0 0 6px">'+s+'</p><ul class="list">'+l.map(Rev.li).join('')+'</ul>':'';
     return '<p class="sub">'+D.plural(v.length,'revisão para hoje','revisões para hoje')+'. Rever o que você errou ou estudou depois de 1 dia, 1 semana e 1 mês é o que fixa. Cada item é um cartão: responda de cabeça, vire e diga como foi.</p>'+
       (modo==='aba'?'':'<div class="row-btns">'+UI.btn({label:'Começar as revisões',style:'primary',icon:'refresh',act:'goto',arg:'revisar/fila'})+'</div>')+
       grupo('Questões que você errou','Refaça a questão sem olhar. Hoje confere se fixou.',er)+
@@ -546,7 +546,7 @@ Screens.hoje={
  '.rd-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px}'+
  '.rd-txt{line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'+
  '.rd-hoje .rd-txt{-webkit-line-clamp:unset}'+
- '.rd-nota{font-size:14px;opacity:.7}'+
+ '.rd-nota{font-size:var(--fs-s);opacity:.7}'+
  '.rd-acoes{margin-top:12px}'+
  '.rd-feito .rd-item{flex-direction:row;opacity:.6}.rd-feito .rd-item .tag{display:none}.rd-feito .rd-txt{-webkit-line-clamp:1}'+
  '.trail .tr-st:not(.tr-cur):not(.on) .tr-s{-webkit-line-clamp:1}'+
@@ -799,7 +799,7 @@ const Cad={
       else if(b.t==='erros'){ if(Err.lista().some(e=>e.a===id)) g.nota+=caixa(Cad.bt('Abrir','bl:'+a),'<p class="sub">'+UI.esc(Cad.resumo(b,id))+'</p>'); }
       else if(b.t==='desenho') g.nota+=caixa(Cad.bt(b.fechado?'Abrir':'Recolher','fecha:'+a),b.fechado?'':Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i));
       else g.nota+=caixa('',Cad.corpo(b,'cadernos.'+id+'.'+i+'.',id,i)); });
-    const h=t=>'<h3 class="sec-h" style="font-size:16px;margin:16px 0 8px">'+t+'</h3>';
+    const h=t=>'<h3 class="sec-h" style="font-size:var(--fs-b);margin:16px 0 8px">'+t+'</h3>';
     return (Cad.lixo&&Cad.lixo.id===id?Cad.bt('Desfazer apagar','volta:'+id):'')+
       h('Minhas anotações')+(g.nota||'<p class="sub">Toque em “Adicionar bloco” para começar.</p>')+
       h('Fontes (vídeos, artigos, livros)')+(g.fonte||'<p class="sub">Nenhuma fonte salva. Registre na tela Hoje.</p>')+
@@ -1784,7 +1784,7 @@ const App = {
   },
   /* tour de 5 passos, pode pular */
   tour(i){ S.tour=i; const p=Data.tourPassos[i]; if(!p){ UI.close(); Store.data.config.tourVisto=true; Store.save(); return; }
-    UI.sheet({title:p[1],body:'<div class="dots" aria-hidden="true">'+Data.tourPassos.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div><p style="font-size:16px"><span aria-hidden="true" class="tour-i">'+UI.ic(p[0])+'</span><br>'+UI.esc(p[2])+'</p><p class="sub">Passo '+(i+1)+' de 5</p><div class="row-btns">'+UI.btn({label:'Pular tour',act:'tour-skip'})+UI.btn({label:i===4?'Começar':'Próximo',style:'primary',act:'tour-next'})+'</div>'}); },
+    UI.sheet({title:p[1],body:'<div class="dots" aria-hidden="true">'+Data.tourPassos.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div><p style="font-size:var(--fs-b)"><span aria-hidden="true" class="tour-i">'+UI.ic(p[0])+'</span><br>'+UI.esc(p[2])+'</p><p class="sub">Passo '+(i+1)+' de 5</p><div class="row-btns">'+UI.btn({label:'Pular tour',act:'tour-skip'})+UI.btn({label:i===4?'Começar':'Próximo',style:'primary',act:'tour-next'})+'</div>'}); },
   init(){
     Store.load(); Qz.carregaFixas(); Auto.snap(false); Sim.backfill(); Err.backfill(); try{ Auto.dom(undefined,true); }catch(e){} UI.banner();
     document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; if(el.classList.contains('ov')&&e.target!==el) return; App.act(el.dataset.act,el.dataset.arg,el); });
@@ -2939,7 +2939,7 @@ Jg.bosFim=function(){ const g=Jg.g; if(!g||g.tipo!=='bos') return; clearTimeout(
 Jg.bosCard=function(){ const L=Jg.bosSets(); if(!L.length) return '';
   return UI.card({id:'jg-bos',title:'Chefão da semana',sum:'Seu ponto fraco vira um chefão',body:'<p class="sub">Cada acerto tira vida do chefão; cada erro custa uma das suas 3 vidas. As questões são do banco, as que você mais errou vêm primeiro.</p><ul class="jg-l">'+
     L.map(s=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:bos:'+s.id+'">'+Jg.gi('bos','sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('bos',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'}); };
-{ const css=document.createElement('style'); css.textContent='.bs-boss{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 14px}.bs-svg{width:132px;height:auto;animation:bsf 3s ease-in-out infinite}.bs-nm{font-size:14px;font-weight:800;text-align:center;opacity:.85}.bs-hp{width:100%}.bs-hp i{background:#FF6B6B;transition:width .5s}'+
+{ const css=document.createElement('style'); css.textContent='.bs-boss{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 14px}.bs-svg{width:132px;height:auto;animation:bsf 3s ease-in-out infinite}.bs-nm{font-size:var(--fs-s);font-weight:800;text-align:center;opacity:.85}.bs-hp{width:100%}.bs-hp i{background:#FF6B6B;transition:width .5s}'+
   '.bs-b>*{flex-shrink:0}.bs-hr{display:inline-flex;gap:4px;align-items:center}.bs-hr svg{width:16px;height:16px;color:#FF6B6B}.bs-hr .off{opacity:.25}'+
   '.bs-boss.hit .bs-svg{animation:bsh .45s}.bs-boss.atk .bs-svg{animation:bsa .45s}@keyframes bsf{50%{transform:translateY(-4px)}}@keyframes bsh{20%{transform:translateX(-8px) rotate(-4deg);filter:brightness(1.6)}60%{transform:translateX(6px)}}@keyframes bsa{30%{transform:scale(1.14)}}'+
   '@media(prefers-reduced-motion:reduce){.bs-svg,.bs-boss.hit .bs-svg,.bs-boss.atk .bs-svg{animation:none}}'; document.head.appendChild(css); }
@@ -2998,7 +2998,7 @@ Jg.tbFim=function(){ const g=Jg.g; if(!g||g.tipo!=='tb') return; const tot=g.n*2
 Jg.tbCard=function(){ return UI.card({id:'jg-tb',title:'Tribunal da ética',sum:'Absolva ou condene e cite a regra',body:'<p class="sub">Um caso curto por vez: você decide se o psicólogo agiu bem e escolhe o artigo do Código de Ética que justifica. Os casos errados viram flashcards.</p><ul class="jg-l">'+
   Jg.tbSets().map(s=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:tb:'+s.id+'">'+Jg.gi('tb','sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('tb',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'}); };
 Jg._bosCard4=Jg.bosCard; Jg.bosCard=function(){ return Jg._bosCard4()+Jg.tbCard(); };
-{ const css=document.createElement('style'); css.textContent='.tb-c{padding:18px;border-radius:22px;background:rgba(255,255,255,.12);font-size:16px;font-weight:700;line-height:1.4}.tb-c small{display:block;margin-bottom:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.tb-p{margin:0;font-weight:800;font-size:16px}.tb-ex{margin:0;font-size:16px;line-height:1.45}.jg-ot small{display:block;font-weight:500;opacity:.8;font-size:14px}'; document.head.appendChild(css); }
+{ const css=document.createElement('style'); css.textContent='.tb-c{padding:18px;border-radius:22px;background:rgba(255,255,255,.12);font-size:var(--fs-b);font-weight:700;line-height:1.4}.tb-c small{display:block;margin-bottom:6px;font-size:var(--fs-s);font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.tb-p{margin:0;font-weight:800;font-size:var(--fs-b)}.tb-ex{margin:0;font-size:var(--fs-b);line-height:1.45}.jg-ot small{display:block;font-weight:500;opacity:.8;font-size:var(--fs-s)}'; document.head.appendChild(css); }
 /* ===== IMPOSTOR: quatro itens, três vão juntos e um é o impostor; nas afirmações, o impostor é a que está errada ===== */
 Jg.NOME.imp='Impostor';
 /* conjuntos que não trazem o assunto: mesma ligação que a tela de jogos usa */
@@ -3154,7 +3154,7 @@ Jg.bosCard=function(){ const D0=Jg.dsDef(); if(!D0.length) return ''; const sel=
 document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('[data-hd]'):null; if(b) Jg.dsToggle(b.dataset.hd); });
 { const css=document.createElement('style'); css.textContent='.jd-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}@media(min-width:760px){.jd-g{grid-template-columns:repeat(4,1fr)}}'+
   '.jd-t{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}'+
-  '.jd-t[aria-expanded="true"]{border-color:#5F46E7;box-shadow:0 0 0 2px rgba(95,70,231,.28)}.jd-t span{min-width:0}.jd-t b{display:block;font-size:14px;line-height:1.2}.jd-t small{display:block;margin-top:2px;font-size:12px;line-height:1.25;opacity:.75}'; document.head.appendChild(css); }
+  '.jd-t[aria-expanded="true"]{border-color:#5F46E7;box-shadow:0 0 0 2px rgba(95,70,231,.28)}.jd-t span{min-width:0}.jd-t b{display:block;font-size:var(--fs-b);line-height:1.2}.jd-t small{display:block;margin-top:2px;font-size:var(--fs-s);line-height:1.25;opacity:.75}'; document.head.appendChild(css); }
 /* espera também o HTML terminar de executar os scripts em sequência (plano-dia.js e outros), para a primeira tela já sair com o plano unificado */
 const DOM_PRONTO=document.readyState==='loading'?new Promise(ok=>document.addEventListener('DOMContentLoaded',ok,{once:true})):Promise.resolve();
 Promise.all([BANCO_PRONTO,DOM_PRONTO]).then(()=>{ App.init(); App.tmRestore(); A11y.liga(); Sync.start(); });

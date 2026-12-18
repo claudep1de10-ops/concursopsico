@@ -87,9 +87,9 @@ setTimeout(todas,300);
 
 const css=document.createElement('style'); css.textContent=
 'textarea{min-height:180px;resize:vertical}'+
-'.pd-h{margin:16px 0 6px;font-size:14px;color:var(--txt2d)}.pd-blk{display:block;list-style:none}'+
+'.pd-h{margin:16px 0 6px;font-size:var(--fs-s);color:var(--txt2d)}.pd-blk{display:block;list-style:none}'+
 '.pd-g{margin:8px 0 4px}.pd-gh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--line)}'+
-'.pd-gh span{font-size:14px;color:var(--txt2d);font-variant-numeric:tabular-nums;white-space:nowrap}'+
+'.pd-gh span{font-size:var(--fs-s);color:var(--txt2d);font-variant-numeric:tabular-nums;white-space:nowrap}'+
 '.pd-li{width:100%;text-align:left;background:none;border:0;font:inherit;color:inherit;cursor:pointer;align-items:center;gap:12px;min-height:48px}'+
 '.pd-ck{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--card);transition:background var(--t),border-color var(--t)}'+
 '.pd-ck svg{width:16px;height:16px;stroke:#fff}'+
