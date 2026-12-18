@@ -1268,3 +1268,67 @@ html[data-tema=noite] .page.t-hoje{--w-b:#3A2A0A;--w-t:#FFD98A;--w-l:#8A6218;--o
 .page.t-revisar .chart{gap:12px;border-bottom-width:1px}
 .page.t-revisar .chart div{font-size:var(--fs-2);overflow-wrap:anywhere}
 
+
+/* ===== POLIMENTO (camada final: uma cor de destaque, menos "botão", menos peso) =====
+   Para voltar ao visual anterior, apague tudo daqui até o fim do arquivo. */
+:root{--seg-bg:#F0EFEA;--seg-on:#fff}
+html[data-tema=noite]{--seg-bg:#22222E;--seg-on:#34305E}
+
+/* tipografia e cabeçalho: sem gradiente em texto nem faixa colorida */
+html h1,html[data-tema=noite] h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:currentColor;color:var(--txt)}
+.head::after{display:none}
+.head{box-shadow:0 1px 0 var(--line)}
+
+/* cartões: sem faixa de gradiente no topo, sombra discreta */
+.card::before{display:none}
+.card{border-radius:22px;box-shadow:0 1px 2px rgba(14,14,14,.04)}
+html[data-tema=noite] .card{box-shadow:none}
+
+/* abas de cima (Plano · Revisões · Ritmo · Prazos): texto com sublinhado, sem pílula */
+html .subtabs{gap:4px;padding:0 14px;border-bottom:1px solid var(--line)}
+html .subtabs button,html[data-tema=noite] .subtabs button{min-height:46px;padding:0 14px;border-radius:0;background:none;box-shadow:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--txt2d);font-weight:600;transform:none}
+html .subtabs button[aria-selected=true],html[data-tema=noite] .subtabs button[aria-selected=true]{background:none;box-shadow:none;color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+html .subtabs button:active{transform:none;background:var(--pri-soft)}
+
+/* navegação principal: aba ativa em indigo, sem bloco escuro nem brilho */
+html .nav button[aria-current=page],html[data-tema=noite] .nav button[aria-current=page]{background:none;color:var(--pri);box-shadow:none}
+html .nav button[aria-current=page] svg{stroke:var(--pri)}
+html .nav button:not(.brand):active{background:var(--pri-soft)}
+@media (min-width:900px){
+  html .nav button[aria-current=page],html[data-tema=noite] .nav button[aria-current=page]{background:var(--pri-soft)}
+}
+
+/* chips (filtros): contorno fino; selecionado = tom suave de indigo, não bloco cheio */
+html .chip,html .seg button{border-width:1px;border-color:var(--line);background:var(--card);box-shadow:none;font-weight:600;color:var(--txt2d)}
+html .chip[aria-pressed=true],html .seg button[aria-pressed=true],
+html[data-tema=noite] .chip[aria-pressed=true],html[data-tema=noite] .seg button[aria-pressed=true]{background:var(--pri-soft);border-color:var(--pri);color:var(--pri);box-shadow:none;font-weight:700}
+html[data-tema=noite] .chip,html[data-tema=noite] .seg button{border-color:var(--line);background:transparent}
+
+/* seletor de tempo do dia (1 h · 2 h · 3 h · 4 h): controle segmentado compacto */
+[data-card=h-plano] .chips,[data-card^=pd-] .chips{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;background:var(--seg-bg);border-radius:12px;margin:2px 0 18px}
+[data-card=h-plano] .chip,[data-card^=pd-] .chip,
+html[data-tema=noite] [data-card=h-plano] .chip,html[data-tema=noite] [data-card^=pd-] .chip{min-height:36px;min-width:52px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--txt2d);font-weight:600}
+[data-card=h-plano] .chip[aria-pressed=true],[data-card^=pd-] .chip[aria-pressed=true],
+html[data-tema=noite] [data-card=h-plano] .chip[aria-pressed=true],html[data-tema=noite] [data-card^=pd-] .chip[aria-pressed=true]{background:var(--seg-on);color:var(--pri);font-weight:700;box-shadow:0 1px 3px rgba(14,14,14,.14)}
+
+/* destaque do dia (65 dias para a prova): cartão claro, número grande em indigo, "Semana 1 de 10" é só texto */
+html .hero,html[data-tema=noite] .hero,html .rcard.rhero,html .rhero{background:var(--card);background-image:none;color:var(--txt);border:1px solid var(--line);box-shadow:0 1px 2px rgba(14,14,14,.04);border-radius:24px}
+html .hero .hi,html .rhero .hi{opacity:1;color:var(--txt2d);font-weight:500}
+html .hero .big b,html .rhero .rbig b,html .rcard.rhero .rbig b{color:var(--pri);text-shadow:none}
+html .hero .big span,html .rhero .rbig{color:var(--txt2d)}
+html .hero .wk,html .rhero .wk{display:block;margin-top:10px;padding:0;background:none;border-radius:0;box-shadow:none;color:var(--txt2d);font-size:var(--fs-b);font-weight:600}
+html .hero .dp-n{color:var(--txt2d);opacity:1}
+html .dp-esc{background:var(--pri-soft)}
+html .dp-esc em{background:var(--txt2d)}
+html .dp-esc u{color:var(--txt2d);opacity:1}
+html .dp-esc i{background:var(--pri)}
+
+/* botão principal e barras: cor sólida, sem brilho */
+html .btn-primary{background:var(--pri);box-shadow:none}
+html[data-tema=noite] .btn-primary{background:#6C56EA}
+html .bar>i,html .bar.esp>i,html .bar.pol>i,html .bar.por>i,html .bar.teal>i,html .bar.viol>i,html .bar.azul>i,html .bar.done>i{background:var(--pri);box-shadow:none}
+html .bar{background:var(--seg-bg)}
+html[data-tema=noite] .bar{background:#2C2C3A}
+
+/* etiquetas: informação, não botão */
+html .tag{box-shadow:none}
