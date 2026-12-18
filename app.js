@@ -1608,7 +1608,7 @@ const App = {
       content=wide?'<div class="md'+(r.md.full?' md-full':'')+(r.md.rail?' md-rail':'')+'"><aside class="md-list">'+r.md.list+'</aside><section class="md-detail">'+det+'</section></div>':(hasD?det:r.md.list); }
     else content=r.body;
     if(!im) content=(r.first||'')+Guia.topo(r)+content+(S.tab==='biblioteca'?Meus.card():'');
-    document.getElementById('main').innerHTML=head+'<div class="lay"><div class="page'+(keep?'':' enter')+'">'+content+'</div>'+(S.tab==='hoje'?App.rail():'')+'</div>';
+    document.getElementById('main').innerHTML=head+'<div class="lay"><div class="page t-'+S.tab+(keep?'':' enter')+'">'+content+'</div>'+(S.tab==='hoje'?App.rail():'')+'</div>';
     /* botão principal (no máximo 1 por tela) */
     const act=r.fab||r.primary, dock=document.getElementById('dock');
     if(act){ const b=UI.btn({label:act.label,icon:act.icon,style:'primary',act:act.act,arg:act.arg,disabled:act.disabled});
