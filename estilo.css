@@ -841,7 +841,7 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 .jg-item.urg{box-shadow:0 0 0 3px #FF6B6B,0 16px 36px -12px rgba(255,107,107,.9)}
 .jg-cd{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-d);font-weight:800;letter-spacing:-.04em;color:#D4F25A;text-shadow:0 0 40px rgba(212,242,90,.7);pointer-events:none}
 .jg-bins{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px}
-.jg-bin{position:relative;min-height:72px;border:0;border-radius:20px 20px 16px 16px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 70%,#140D3F));color:#140D3F;font:inherit;font-size:var(--fs-b);font-weight:800;line-height:1.2;padding:10px 10px 10px 40px;cursor:pointer;text-align:left;box-shadow:0 8px 0 -2px rgba(0,0,0,.28);transition:transform .12s}
+.jg-bin{position:relative;min-height:72px;border:0;border-radius:20px 20px 16px 16px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 88%,#140D3F));color:#140D3F;font:inherit;font-size:var(--fs-b);font-weight:800;line-height:1.2;padding:10px 10px 10px 40px;cursor:pointer;text-align:left;box-shadow:0 8px 0 -2px rgba(0,0,0,.28);transition:transform .12s}
 .jg-bin:active{transform:translateY(3px)}
 .jg-bin kbd{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:8px;background:rgba(20,13,63,.85);color:#fff;font:inherit;font-size:var(--fs-b);font-weight:800;display:grid;place-items:center}
 .jg-bin.hit{animation:jghit .4s}
@@ -1015,6 +1015,8 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 /* ===== Jogos: pausa ===== */
 .jg-p{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .jg-p .jg-i{width:18px;height:18px}.jg-p:hover{background:rgba(255,255,255,.18)}.jg-p[hidden]{display:none}
+/* o botão Pausar divide a classe .jg-p com as partículas de confete (position:fixed, 9px, sem toque): aqui ele volta a ser um botão normal */
+.jg-h .jg-p{position:static;width:auto;height:auto;z-index:auto;pointer-events:auto;animation:none;border-radius:99px;flex:none}
 .jg>.jg-pz{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(110% 70% at 85% -10%,#4A35D0 0%,rgba(74,53,208,0) 60%),#140D3F}
 .jg-pzi{width:min(420px,100%);display:grid;gap:14px;justify-items:center}.jg-pzi .jg-i{width:64px;height:64px;color:#D4F25A}
 .jg-pzi h3{margin:0;font-size:var(--fs-t);font-weight:800;letter-spacing:-.03em;color:#fff}.jg-pzi p{margin:0 0 6px;font-size:var(--fs-b);color:rgba(255,255,255,.82)}.jg-pzi .jg-btn{width:100%}
