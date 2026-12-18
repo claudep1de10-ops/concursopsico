@@ -1040,9 +1040,20 @@ const Auto={ SK:'estudo:v1:snap',
     if(o.k){ const x=a.log.find(z=>!z.feito&&z.k===o.k); if(x){ if(o.upd) x.txt=o.txt; x.t=t; return; } }
     a.log.push({id:'a'+t.toString(36)+Math.random().toString(36).slice(2,4),t:t,k:o.k||'',tipo:o.tipo,txt:o.txt,und:o.und,feito:false});
     if(a.log.length>60) a.log.splice(0,a.log.length-60); },
-  lista(tp){ const lim=Date.now()-14*864e5; return (((Store.data.auto||{}).log)||[]).filter(z=>!z.feito&&z.t>lim&&(!tp||tp.indexOf(z.tipo)>=0)).slice().reverse().slice(0,8); },
-  card(tp,id){ const l=Auto.lista(tp); if(!l.length) return '';
-    return UI.card({id:'au-'+id,title:'Feito automaticamente',body:'<p class="note">O app fez isto sozinho. Toque em Desfazer se não quiser.</p><ul class="list">'+l.map(z=>'<li><div class="li" style="align-items:flex-start"><div class="grow">'+UI.esc(z.txt)+'<div class="s">'+new Date(z.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'</div></div>'+UI.btn({label:'Desfazer',act:'auto',arg:'undo:'+z.id,cls:'sm'})+'</div></li>').join('')+'</ul>'}); },
+  lista(tp,dias){ const lim=Date.now()-(dias||14)*864e5; return (((Store.data.auto||{}).log)||[]).filter(z=>!z.feito&&z.t>lim&&(!tp||tp.indexOf(z.tipo)>=0)).slice().reverse().slice(0,dias?30:8); },
+  /* card recolhido por padrão; só mostra os últimos 2 dias; revisões criadas por erros viram uma linha só, sem Desfazer */
+  card(tp,id){ const l=Auto.lista(tp,2); if(!l.length) return '';
+    const er=Store.data.erros||{}, rv=l.filter(z=>z.tipo==='rev'&&((z.und||{}).keys||[]).length), ou=l.filter(z=>z.tipo!=='rev');
+    let nr=0; const tm={}; rv.forEach(z=>{ const u=z.und||{}; nr+=(u.keys||[]).length; const e=er[u.eid]; if(e&&e.a&&findAssunto(e.a)) tm[e.a]=1; });
+    const ts=Object.keys(tm), nt=ts.length;
+    const nd=ou.filter(z=>z.tipo==='dom').length, nf=ou.filter(z=>z.tipo==='fc').length, p=[];
+    if(nd) p.push(D.plural(nd,'nota ajustada','notas ajustadas')); if(nf) p.push(D.plural(nf,'flashcard criado','flashcards criados')); if(nr) p.push(D.plural(nr,'revisão criada','revisões criadas'));
+    if(!p.length) return '';
+    const dt=z=>new Date(z.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    const row=(txt,z,btn)=>'<li><div class="li" style="align-items:flex-start"><div class="grow">'+UI.esc(txt)+'<div class="s">'+dt(z)+'</div></div>'+btn+'</div></li>';
+    let h=''; if(nr) h+=row(D.plural(nr,'revisão criada','revisões criadas')+' porque você errou questões '+(nt===1?'de “'+findAssunto(ts[0]).a[1]+'”':nt>1?'em '+nt+' temas':'desses temas'),rv[0],'');
+    h+=ou.map(z=>row(z.txt,z,UI.btn({label:'Desfazer',act:'auto',arg:'undo:'+z.id,cls:'sm'}))).join('');
+    return UI.card({id:'au-'+id,title:'Feito automaticamente',collapsed:true,sum:p.join(' · '),body:'<p class="note">O app fez isto sozinho nos últimos 2 dias. Toque em Desfazer se não quiser.</p><ul class="list">'+h+'</ul>'}); },
   junta(r,h){ if(h){ if(r.md) r.md.list+=h; else r.body+=h; } return r; },
   /* 1 e 2: o que sai de um erro */
   erro(id){ Auto.rev(id); Auto.fc(id); },
@@ -1050,7 +1061,7 @@ const Auto={ SK:'estudo:v1:snap',
     const t=D.mk(D.parse(e.data)), ks=[]; Store.data.revisoes=Store.data.revisoes||{};
     Rev.tipos(e.a).forEach(tag=>{ const k=e.a+'|'+e.data+'|'+tag; if(Store.data.revisoes[k]) return; Store.data.revisoes[k]={a:e.a,base:e.data,tag:tag,prox:Rev.teto(Rev.mais(t,Rev.dias[tag])),feita:'',hist:[],ori:'erro'}; ks.push(k); });
     e.rv=ks;
-    if(ks.length) Auto.log({tipo:'rev',txt:D.plural(ks.length,'revisão criada','revisões criadas')+' para “'+findAssunto(e.a).a[1]+'”, por causa de um erro',und:{keys:ks,eid:id}});
+    if(ks.length) Auto.log({tipo:'rev',txt:D.plural(ks.length,'revisão criada','revisões criadas')+' para “'+findAssunto(e.a).a[1]+'”, porque você errou questões desse tema',und:{keys:ks,eid:id}});
     Store.save(); },
   fc(id){ const e=Store.data.erros&&Store.data.erros[id]; if(!e||!e.corrigir||!e.a||!findAssunto(e.a)||(e.noauto&&e.noauto.fc)) return;
     const fid='fe_'+id, q=e.qid&&(Store.data.questoes||{})[e.qid], nome=findAssunto(e.a).a[1], fl=Store.data.flashcards=Store.data.flashcards||{}, old=fl[fid];
