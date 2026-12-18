@@ -72,7 +72,8 @@ const UI = {
   esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); },
   ic(n,cls){ return '<svg class="i '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+Data.icons[n]+'</svg>'; },
   /* botão: estilo primary | secondary | danger */
-  btn(o){ const a=o.act?' data-act="'+o.act+'"'+(o.arg!=null?' data-arg="'+UI.esc(o.arg)+'"':''):'';
+  btn(o){ if(/^Fechar( modo foco)?$/.test(o.label)) return '<button type="button" class="btn btn-secondary" data-act="'+o.act+'" aria-label="'+o.label+'" style="width:48px;min-width:48px;flex:none;margin-left:auto;padding:0;font-size:24px;line-height:1">×</button>';
+    const a=o.act?' data-act="'+o.act+'"'+(o.arg!=null?' data-arg="'+UI.esc(o.arg)+'"':''):'';
     return '<button type="button" class="btn btn-'+(o.style||'secondary')+(o.cls?' '+o.cls:'')+'"'+a+(o.disabled?' disabled':'')+'>'+(o.icon?UI.ic(o.icon):'')+UI.esc(o.label)+'</button>'; },
   /* cartão com cabeçalho (título à esquerda, ação à direita) e conteúdo recolhível */
   card(o){ const col=S.collapsed[o.id]!=null?S.collapsed[o.id]:!!o.collapsed;
@@ -1656,7 +1657,7 @@ const App = {
     w.className='tmw'+(T.done?' done':'');
     w.innerHTML='<div class="tmw-h" aria-hidden="true"><i></i></div><div class="tmw-l">'+UI.esc(T.label)+'</div><div class="tmw-t" id="tmv">'+App.tmTxt()+'</div><div class="tmw-s" role="status">'+msg+'</div><div class="tmw-b">'+
       (T.done?'':'<button type="button" class="tmw-k" data-act="tm-pause" aria-label="'+(T.run?'Pausar':'Continuar')+'">'+UI.ic(T.run?'pause':'play')+'</button><button type="button" class="tmw-k" data-act="foco" aria-label="Modo foco">'+UI.ic('target')+'</button>')+
-      '<button type="button" class="tmw-k tmw-x" data-act="tm-close" aria-label="'+(T.done?'Fechar cronômetro':'Encerrar cronômetro')+'">'+(T.done?'Fechar':'×')+'</button></div>'; },
+      '<button type="button" class="tmw-k tmw-x" data-act="tm-close" aria-label="'+(T.done?'Fechar cronômetro':'Encerrar cronômetro')+'">'+'×'+'</button></div>'; },
   /* cria o cronômetro flutuante: pode ser arrastado pela tela */
   tmMk(){ const w=document.createElement('div'); w.id='tmw'; w.setAttribute('role','region'); w.setAttribute('aria-label','Cronômetro');
     let pos=null; try{ pos=JSON.parse(localStorage.getItem('estudo:tmpos')); }catch(e){}
