@@ -241,6 +241,8 @@ function edFiltro(){ const inp=document.getElementById('ed-q'); if(!inp) return;
 
 /* ---------- ETAPA 6: responder revisões ---------- */
 Rev.FIM='2027-02-20';  /* último dia de estudo (sábado antes da prova) */
+/* revisão criada por erro nunca nasce depois do último dia de estudo */
+Rev.teto=function(p){ return p>Rev.FIM?Rev.FIM:p; };
 Rev.chave=function(x){ return x.a+'|'+x.base+'|'+x.tag; };
 /* respostas usam só os degraus do guia (1, 7 e 30 dias):
    Acertei = conclui a revisão; Errei = volta amanhã; Com dúvida = repete o mesmo intervalo do item. */
@@ -1038,7 +1040,7 @@ const Auto={ SK:'estudo:v1:snap',
   erro(id){ Auto.rev(id); Auto.fc(id); },
   rev(id){ const e=Store.data.erros&&Store.data.erros[id]; if(!e||e.rv||!e.a||!findAssunto(e.a)||(e.noauto&&e.noauto.rev)||!D.parse(e.data)) return;
     const t=D.mk(D.parse(e.data)), ks=[]; Store.data.revisoes=Store.data.revisoes||{};
-    Rev.tipos(e.a).forEach(tag=>{ const k=e.a+'|'+e.data+'|'+tag; if(Store.data.revisoes[k]) return; Store.data.revisoes[k]={a:e.a,base:e.data,tag:tag,prox:Rev.mais(t,Rev.dias[tag]),feita:'',hist:[],ori:'erro'}; ks.push(k); });
+    Rev.tipos(e.a).forEach(tag=>{ const k=e.a+'|'+e.data+'|'+tag; if(Store.data.revisoes[k]) return; Store.data.revisoes[k]={a:e.a,base:e.data,tag:tag,prox:Rev.teto(Rev.mais(t,Rev.dias[tag])),feita:'',hist:[],ori:'erro'}; ks.push(k); });
     e.rv=ks;
     if(ks.length) Auto.log({tipo:'rev',txt:D.plural(ks.length,'revisão criada','revisões criadas')+' para “'+findAssunto(e.a).a[1]+'”, por causa de um erro',und:{keys:ks,eid:id}});
     Store.save(); },
@@ -1068,7 +1070,9 @@ const Auto={ SK:'estudo:v1:snap',
   nota(c){ if(!c||c[0]<Auto.MIN) return null; const p=c[1]/c[0]; return p<0.4?0:p<0.6?1:p<0.8?2:3; },
   fx(D0,i){ return ((D0&&D0.fx)||[]).indexOf(i)>=0||(i===2&&!!(D0&&D0.noauto)); },
   fmt(x){ return (Math.round(x*10)/10).toString().replace('.',','); },
-  dom(ids,quiet){ const C=Auto.contagem(), dm=Store.data.dominio=Store.data.dominio||{}; let mud=false;
+  /* N1: se o banco não carregou, as questões fixas guardadas só em forma resumida (sem enunciado) ficam fora da conta; então não recalcula nem grava notas */
+  bancoFalta(){ const B=window.BANCO_QUESTOES; if(B&&Array.isArray(B.questoes)) return false; return Object.values(Store.data.questoes||{}).some(q=>q&&!q.e); },
+  dom(ids,quiet){ if(Auto.bancoFalta()) return; const C=Auto.contagem(), dm=Store.data.dominio=Store.data.dominio||{}; let mud=false;
     (ids||Auto.todosIds()).forEach(aid=>{ if(!aid||!findAssunto(aid)) return; const cs=C[aid]||[[0,0],[0,0],[0,0],[0,0]]; let D0=dm[aid];
       if(!D0){ if(!cs.some(c=>c[0])) return; D0=dm[aid]={notas:[null,null,null,null],data:''}; }
       if(!Array.isArray(D0.notas)) D0.notas=[null,null,null,null];
@@ -1107,9 +1111,9 @@ const Auto={ SK:'estudo:v1:snap',
   snaps(){ try{ const l=JSON.parse(localStorage.getItem(Auto.SK)||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } },
   snap(force){ try{ if(!Store.ok||!Store.data) return; const hoje=D.iso(D.today()), l=Auto.snaps(); if(!force&&l.length&&l[l.length-1].d===hoje) return;
       l.push({d:hoje,h:Date.now(),j:Store.ser()}); while(l.length>3) l.shift();
-      try{ localStorage.setItem(Auto.SK,JSON.stringify(l)); }catch(e){ try{ localStorage.setItem(Auto.SK,JSON.stringify(l.slice(-1))); }catch(e2){} } }catch(e){} },
+      try{ localStorage.setItem(Auto.SK,JSON.stringify(l)); Auto.snapErro=false; }catch(e){ try{ localStorage.setItem(Auto.SK,JSON.stringify(l.slice(-1))); Auto.snapErro=false; UI.toast('Falta espaço: o app guardou só a cópia de hoje. Faça um backup em Biblioteca › Backup.'); }catch(e2){ Auto.snapErro=true; UI.toast('Não foi possível gravar a cópia automática de hoje. Faça um backup em Biblioteca › Backup.'); } } }catch(e){} },
   snapCard(){ const l=Auto.snaps();
-    return UI.card({id:'au-snap',title:'Cópias automáticas deste aparelho',collapsed:!l.length,sum:l.length?'':'Ainda não há cópias.',body:'<p class="note">O app guarda sozinho uma cópia por dia (as 3 últimas) ao abrir. Ela protege contra engano e restauração errada. Se o aparelho for perdido, use a sincronização na nuvem.</p>'+
+    return UI.card({id:'au-snap',title:'Cópias automáticas deste aparelho',collapsed:!l.length,sum:l.length?'':'Ainda não há cópias.',body:(Auto.snapErro?'<div class="aviso erro"><div><b>A última cópia automática falhou</b>Falta espaço neste aparelho. Faça um backup manual em Biblioteca › Backup.</div></div>':'')+'<p class="note">O app guarda sozinho uma cópia por dia (as 3 últimas) ao abrir. Ela protege contra engano e restauração errada. Se o aparelho for perdido, use a sincronização na nuvem.</p>'+
       (l.length?'<ul class="list">'+l.map((z,i)=>({z:z,i:i})).reverse().map(o=>'<li><div class="li"><div class="grow">'+Auto.dm(o.z.d)+'<div class="s">'+Math.max(1,Math.round(o.z.j.length/1024))+' KB</div></div>'+UI.btn({label:'Restaurar',act:'auto',arg:'rest:'+o.i,cls:'sm'})+'</div></li>').join('')+'</ul>':'<p class="sub">Ainda não há cópias.</p>')}); }
 };
 [['revisar','erros',['rev','fc','dom']],['revisar','fila',['rev']],['revisar','cards',['fc']],['edital','lacunas',['dom']],['treinar','resultados',['rev','fc','dom']]].forEach(([tab,sub,tp])=>{ const f=Screens[tab][sub]; Screens[tab][sub]=function(){ return Auto.junta(f.apply(this,arguments),Auto.card(tp,tab+'-'+sub)); }; });
@@ -1237,7 +1241,7 @@ Object.assign(Err,{
     if(op==='vd'){ e.vd=e.vd?'':D.iso(D.today()); Store.save(); UI.close(); UI.toast(e.vd?'Vai aparecer em “Erros para ver depois”':'Saiu de “ver depois”'); return App.render(true); }
     if(op==='rev'||op==='estudar'||op==='ficha'){ if(!f){ UI.toast('Escolha o assunto deste erro primeiro.'); return Err.form(id); }
       if(op==='rev'){ const t=D.today(), base=D.iso(t), ks=[]; Store.data.revisoes=Store.data.revisoes||{};
-        Rev.tipos(e.a).forEach(tag=>{ const k=e.a+'|'+base+'|'+tag; if(Store.data.revisoes[k]) return; Store.data.revisoes[k]={a:e.a,base:base,tag:tag,prox:Rev.mais(t,Rev.dias[tag]),feita:'',hist:[],ori:'erro'}; ks.push(k); });
+        Rev.tipos(e.a).forEach(tag=>{ const k=e.a+'|'+base+'|'+tag; if(Store.data.revisoes[k]) return; Store.data.revisoes[k]={a:e.a,base:base,tag:tag,prox:Rev.teto(Rev.mais(t,Rev.dias[tag])),feita:'',hist:[],ori:'erro'}; ks.push(k); });
         e.rv=(Array.isArray(e.rv)?e.rv:[]).concat(ks); Store.save(); UI.close(); UI.toast(ks.length?'Revisões agendadas: '+ks.map(k=>Rev.nome[k.split('|')[2]]).join(', '):'Este assunto já tem revisões agendadas hoje.'); return App.render(true); }
       if(op==='estudar'){ UI.close(); S.gavFech=false; S.tab='edital'; S.sub.edital=f.eixo; S.detail.edital=e.a; S.dsub.edital='visao'; return App.render(); }
       if(op==='ficha'){ const i=Data.ficha.findIndex(x=>/^Erros e motivo/i.test(x)), cur=String(Store.getp(['fichas',e.a,String(i)])||''),

@@ -13,13 +13,16 @@ const plural=(n,a,b)=>D.plural(n,a,b);
 const no=(d,[a,b])=>(!a||d>=a)&&(!b||d<=b);
 const mpE=k=>Data.eixos[k].meta*100/Data.eixos[k].q;                       /* meta de cada eixo, em % */
 const mpT=()=>EX.reduce((a,k)=>a+Data.eixos[k].meta,0)*100/EX.reduce((a,k)=>a+Data.eixos[k].q,0); /* 35 de 50 = 70% */
+const W=r=>r.w==null?(r.ok?1:0):r.w;   /* peso da resposta: acerto com dúvida em simulado vale 0,5, como na nota de domínio */
+const fa=x=>(Math.round(x*10)/10).toString().replace('.',',');
+const pl2=(n,a,b)=>fa(n)+' '+(n===1?a:b);
 const eixoDe=a=>{ const f=a&&findAssunto(a); return f?f.eixo:''; };
 
 /* ---------- dados brutos: uma linha por resposta (treino + simulados finalizados com gabarito) ---------- */
 function respostas(){ const L=[];
   Object.values(Store.data.questoes||{}).forEach(q=>(q.hist||[]).forEach(h=>{ if(h&&h.d) L.push({d:h.d,ok:!!h.ok,a:q.a||'',k:Qz.eixo(q),seg:h.seg||0}); }));
   Sim.feitos().filter(x=>Sim.Q[x.modo]).forEach(x=>Sim.areas(x.modo).forEach(([k,a,b])=>{ for(let n=a;n<=b;n++){ if(!(x.g&&x.g[n])) continue;
-    const q=x.qs&&Sim.bq(x.qs[n]); L.push({d:x.data,ok:!!(x.r&&x.r[n]===x.g[n]),a:(q&&q.a)||'',k,seg:0}); } }));
+    const q=x.qs&&Sim.bq(x.qs[n]); { const ok=!!(x.r&&x.r[n]===x.g[n]); L.push({d:x.data,ok:ok,w:ok?((x.m&&x.m[n])?0.5:1):0,a:(q&&q.a)||'',k,seg:0}); } } }));
   return L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0); }
 
 /* ---------- filtros, janela de datas e período anterior ---------- */
@@ -35,17 +38,17 @@ function modelo(){
   else if(per!=='all'){ const n=+per; win=[shift(hoje,1-n),hoje]; prev=[shift(win[0],-n),shift(win[0],-1)]; rotulo='Últimos '+n+' dias'; }
   const ALL=respostas(), fl=r=>(!disc||r.k===disc)&&(!ass||r.a===ass), F=ALL.filter(fl);
   return {per,disc,ass,win,prev,rotulo,hoje,ALL,F,L:F.filter(r=>no(r.d,win)),P:prev?F.filter(r=>no(r.d,prev)):null}; }
-const st=L=>{ const n=L.length, ac=L.filter(r=>r.ok).length; return {n,ac,er:n-ac,p:pc(ac,n)}; };
+const st=L=>{ const n=L.length, ac=Math.round(L.reduce((s,r)=>s+W(r),0)*10)/10; return {n,ac,er:n-ac,p:pc(ac,n)}; };
 const dias=L=>new Set(L.map(r=>r.d)).size;
 const tempoFmt=s=>s>=60?Math.floor(s/60)+' min '+(s%60)+' s':s+' s';
 
 /* projeção na prova: aproveitamento de cada eixo x peso do eixo (25, 15 e 10), na mesma conta de Sim.calc */
 function projecao(L){ let sm=0,w=0,c=0,peq=false;
-  EX.forEach(k=>{ const Lk=L.filter(r=>r.k===k); if(!Lk.length) return; const q=Data.eixos[k].q; sm+=Lk.filter(r=>r.ok).length/Lk.length*q; w+=q; c++; if(Lk.length<MIN_B) peq=true; });
+  EX.forEach(k=>{ const Lk=L.filter(r=>r.k===k); if(!Lk.length) return; const q=Data.eixos[k].q; sm+=Lk.reduce((s,r)=>s+W(r),0)/Lk.length*q; w+=q; c++; if(Lk.length<MIN_B) peq=true; });
   return w?{eq:Math.round(sm*50/w),c,peq}:null; }
 
 /* estatística por assunto do edital; "perda" = acertos que faltam para atingir a meta do eixo naquele volume de questões */
-function assuntos(L,disc){ const G={}; L.forEach(r=>{ if(r.a&&findAssunto(r.a)){ const g=G[r.a]=G[r.a]||{n:0,ac:0}; g.n++; if(r.ok) g.ac++; } });
+function assuntos(L,disc){ const G={}; L.forEach(r=>{ if(r.a&&findAssunto(r.a)){ const g=G[r.a]=G[r.a]||{n:0,ac:0}; g.n++; g.ac+=W(r); } });
   const out=[]; Object.keys(Data.eixos).filter(k=>!disc||k===disc).forEach(k=>Data.eixos[k].assuntos.forEach(a=>{
     const g=G[a[0]]||{n:0,ac:0}, mp=mpE(k), p=g.n?Math.round(g.ac*100/g.n):null, mr=Math.round(mp);
     out.push({id:a[0],k,nome:a[1],prio:a[2],n:g.n,ac:g.ac,er:g.n-g.ac,p,mp:mr,perda:g.n?g.n*mp/100-g.ac:0,
@@ -61,7 +64,7 @@ const li=(t,s,r)=>'<li><div class="li"><div class="grow"><div class="t">'+t+'</d
 const delta=(a,b,u)=>{ if(a==null||b==null) return UI.tag('nt','sem base'); const d=a-b; return UI.tag(d>0?'ok':d<0?'alta':'nt',d===0?'igual':(d>0?'+':'')+d+(u||'')); };
 const linhaAss=a=>'<li><button type="button" class="li dp-li" data-act="open-edital" data-arg="'+a.k+'|'+a.id+'"><div class="grow">'+
   '<div class="dp-rt"><span class="t">'+E(a.nome)+'</span><b>'+tx(a.p)+'</b></div>'+barra(a.p,a.k,a.mp)+
-  '<div class="s">'+a.ac+' de '+a.n+' · '+plural(a.er,'erro','erros')+' · Prioridade '+E(a.prio)+'</div>'+
+  '<div class="s">'+fa(a.ac)+' de '+a.n+' · '+pl2(a.er,'erro','erros')+' · Prioridade '+E(a.prio)+'</div>'+
   '<div class="dp-tg">'+UI.eixoTag(a.k)+UI.tag(ST[a.s][0],ST[a.s][1])+'</div></div>'+UI.ic('chev','go')+'</button></li>';
 
 function filtros(m){
@@ -86,16 +89,16 @@ function resumo(){ const m=modelo(), v=vazio(m); if(v) return {body:v};
       '<div class="dp-esc" role="img" aria-label="Projeção de '+eq+' em 50; mínimo 25, meta 35"><i style="width:'+eq*2+'%"></i><em style="left:50%"></em><em style="left:70%"></em><u style="left:50%">mín. 25</u><u style="left:70%">meta 35</u></div>'+
       '<p class="dp-n">Aproveitamento de cada disciplina x o peso dela na prova (25, 15 e 10 questões)'+(pj.c<3?'. Calculada só com '+pj.c+' de 3 disciplinas, as que têm respostas':'')+(pj.peq?'. Há disciplina com menos de '+MIN_B+' respostas: o número ainda oscila':'')+'.</p></div>'; }
   else { const mp=m.ass?Math.round(mpE(eixoDe(m.ass))):m.disc?Math.round(mpE(m.disc)):null;
-    h+='<div class="hero"><div class="hi">Aproveitamento · '+E(m.rotulo)+'</div><div class="big"><b>'+tx(s.p)+'</b><span>'+s.ac+' de '+s.n+'</span></div>'+(mp!=null?'<span class="wk">'+(s.p>=mp?'Na meta de ':'Meta de ')+mp+'%</span>':'')+(s.n<MIN_B?'<p class="dp-n">Menos de '+MIN_B+' respostas: o número ainda oscila muito.</p>':'')+'</div>'; }
+    h+='<div class="hero"><div class="hi">Aproveitamento · '+E(m.rotulo)+'</div><div class="big"><b>'+tx(s.p)+'</b><span>'+fa(s.ac)+' de '+s.n+'</span></div>'+(mp!=null?'<span class="wk">'+(s.p>=mp?'Na meta de ':'Meta de ')+mp+'%</span>':'')+(s.n<MIN_B?'<p class="dp-n">Menos de '+MIN_B+' respostas: o número ainda oscila muito.</p>':'')+'</div>'; }
   const tm=m.L.filter(r=>r.seg>0), tmed=tm.length?Math.round(tm.reduce((a,r)=>a+r.seg,0)/tm.length):null;
-  h+='<div class="dp-g">'+kpi(s.n,'questões respondidas')+kpi(tx(s.p),'aproveitamento',s.ac+' acertos e '+s.er+' erros')+kpi(dias(m.L),'dias com questões')+
+  h+='<div class="dp-g">'+kpi(s.n,'questões respondidas')+kpi(tx(s.p),'aproveitamento',fa(s.ac)+' acertos e '+fa(s.er)+' erros')+kpi(dias(m.L),'dias com questões')+
     kpi(tmed==null?'—':tempoFmt(tmed),'tempo médio por questão',tmed==null?'só o treino registra tempo':'treino, '+tm.length+' respostas · prova: 3 min 36 s')+'</div>';
   /* por disciplina, com a meta do guia e o que falta */
   if(!m.ass){ const rows=EX.filter(k=>!m.disc||k===m.disc).map(k=>{ const Lk=m.L.filter(r=>r.k===k), a=st(Lk), q=Data.eixos[k].q, meta=Data.eixos[k].meta, mr=Math.round(mpE(k)), proj=a.n?a.ac/a.n*q:null; return {k,a,q,meta,mr,proj,falta:proj==null||a.n<MIN?0:Math.max(0,meta-proj)}; });
     const foco=rows.slice().sort((x,y)=>y.falta-x.falta)[0];
     h+=(!m.disc&&foco&&foco.falta>=.5?strip('<b>Priorize '+E(Data.eixos[foco.k].curto)+'.</b> No ritmo atual faltam cerca de '+Math.ceil(foco.falta)+' acertos para a meta desta disciplina.'):'')+
       UI.card({id:'dp-d',title:'Por disciplina',body:rows.map(r=>'<div class="dp-d"><div class="dp-rt"><span>'+UI.eixoTag(r.k)+(r.a.n&&r.a.n<MIN_B?' '+UI.tag('nt','Poucos dados'):'')+'</span><b>'+tx(r.a.p)+'</b></div>'+barra(r.a.p,r.k,r.mr)+
-        '<div class="s">'+(r.a.n?r.a.ac+' de '+r.a.n+' · na prova: cerca de '+Math.round(r.proj)+' de '+r.q+' · meta '+r.meta+' ('+r.mr+'%)':'Sem respostas neste período · meta '+r.meta+' de '+r.q)+'</div></div>').join('')+'<p class="note">O traço na barra é a meta de segurança sugerida pelo guia.</p>'}); }
+        '<div class="s">'+(r.a.n?fa(r.a.ac)+' de '+r.a.n+' · na prova: cerca de '+Math.round(r.proj)+' de '+r.q+' · meta '+r.meta+' ('+r.mr+'%)':'Sem respostas neste período · meta '+r.meta+' de '+r.q)+'</div></div>').join('')+'<p class="note">O traço na barra é a meta de segurança sugerida pelo guia.</p>'}); }
   /* prioridades */
   const A=assuntos(m.L,m.disc).filter(a=>(!m.ass||a.id===m.ass)&&a.n>=MIN&&a.perda>0).sort((x,y)=>y.perda-x.perda||(x.prio==='Alta'?0:1)-(y.prio==='Alta'?0:1)).slice(0,3);
   if(!m.ass) h+=UI.card({id:'dp-p',title:'Onde você mais perde pontos',body:A.length?'<ul class="list">'+A.map(linhaAss).join('')+'</ul><div class="row-btns" style="margin-top:12px">'+UI.btn({label:'Ver todos os assuntos',act:'sub',arg:'assuntos',cls:'sm'})+'</div>'+
@@ -112,10 +115,10 @@ function resumo(){ const m=modelo(), v=vazio(m); if(v) return {body:v};
 
 /* ---------- EVOLUÇÃO ---------- */
 function baldes(L,modo){
-  if(modo==='volume'){ const n=L.length, B=n>=400?100:n>=160?50:n>=60?20:10, o=[]; for(let i=0;i<n;i+=B){ const x=L.slice(i,i+B); o.push({rot:(i+1)+'–'+(i+x.length),n:x.length,ac:x.filter(r=>r.ok).length}); } return {o,un:'faixa de '+B+' questões'}; }
+  if(modo==='volume'){ const n=L.length, B=n>=400?100:n>=160?50:n>=60?20:10, o=[]; for(let i=0;i<n;i+=B){ const x=L.slice(i,i+B); o.push({rot:(i+1)+'–'+(i+x.length),n:x.length,ac:x.reduce((s,r)=>s+W(r),0)}); } return {o,un:'faixa de '+B+' questões'}; }
   const span=dd(L[0].d,L[L.length-1].d), un=span<=14?'dia':span<=98?'semana':'mês', G={};
   L.forEach(r=>{ let k=r.d; if(un==='semana'){ const d=dt(k); d.setDate(d.getDate()-(d.getDay()+6)%7); k=D.iso(d); } else if(un==='mês') k=k.slice(0,7);
-    const g=G[k]=G[k]||{n:0,ac:0}; g.n++; if(r.ok) g.ac++; });
+    const g=G[k]=G[k]||{n:0,ac:0}; g.n++; g.ac+=W(r); });
   return {o:Object.keys(G).sort().map(k=>({rot:un==='mês'?k.slice(5)+'/'+k.slice(2,4):fd(k),n:G[k].n,ac:G[k].ac})),un}; }
 function grafico(B,meta){ const W=Math.max(300,B.length*50+44), Y=p=>140-p*1.2; let s='';
   [0,50,100].forEach(v=>{ s+='<line x1="38" x2="'+(W-4)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="32" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'%</text>'; });
@@ -141,7 +144,7 @@ function evolucao(){ const m=modelo(), v=vazio(m); if(v) return {body:v}; let h=
       (u?'<p style="margin-top:8px">Na última barra firme você fez <b>'+Math.round(u.ac*100/u.n)+'%</b>, '+(()=>{ const d=Math.round(u.ac*100/u.n)-Math.round(w.ac*100/w.n); return d===0?'igual à anterior.':(d>0?'<b>+':'<b>')+d+' pontos</b> em relação à anterior.'; })()+'</p>':''); }
   h+=UI.card({id:'dp-e',title:'Aproveitamento ao longo do tempo',body:UI.chips('dpvis',[['tempo','Por período'],['volume','Por volume']],'tempo')+'<div style="margin-top:12px">'+corpo+'</div>'});
   /* constância */
-  const c=constancia(m), sem={}; m.L.forEach(r=>{ const d=dt(r.d); d.setDate(d.getDate()-(d.getDay()+6)%7); const k=D.iso(d), g=sem[k]=sem[k]||{n:0,ac:0}; g.n++; if(r.ok) g.ac++; });
+  const c=constancia(m), sem={}; m.L.forEach(r=>{ const d=dt(r.d); d.setDate(d.getDate()-(d.getDay()+6)%7); const k=D.iso(d), g=sem[k]=sem[k]||{n:0,ac:0}; g.n++; g.ac+=W(r); });
   const sp=Object.values(sem).filter(g=>g.n>=MIN_B).map(g=>Math.round(g.ac*100/g.n));
   h+=UI.card({id:'dp-k',title:'Constância',body:'<div class="dp-g">'+kpi(c.ativos+' de '+c.total,'dias com questões','domingo sem questões não conta como falta')+kpi(c.porDia,'questões por dia de estudo')+kpi(c.seq,'dias seguidos até agora','a sequência pula domingos')+kpi(c.pausa,'maior pausa no período','dias úteis sem questões')+'</div>'+
     (sp.length>=3?'<p>Entre as semanas com '+MIN_B+' ou mais respostas, o aproveitamento foi de <b>'+Math.min(...sp)+'%</b> a <b>'+Math.max(...sp)+'%</b>, uma variação de <b>'+(Math.max(...sp)-Math.min(...sp))+' pontos</b>.</p>':'<p class="note">A oscilação entre semanas aparece com 3 semanas de '+MIN_B+' ou mais respostas.</p>')});
