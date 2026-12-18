@@ -634,7 +634,7 @@ function avgCls(a){ return a==null?'n':a<1?'r':a<2?'y':'g'; }
 function avgTxt(a){ return a==null?'sem dados suficientes':(a.toFixed(1).replace('.',','))+(a<1?' · fraco':a<2?' · em construção':' · firme'); }
 function findAssunto(id){ for(const k in Data.eixos){ const a=Data.eixos[k].assuntos.find(x=>x[0]===id); if(a) return {eixo:k,a}; } return null; }
 function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',primary:null}; const ex=Data.eixos[f.eixo]; const ds=S.dsub.edital={etapas:'visao',fichas:'caderno'}[S.dsub.edital]||S.dsub.edital||'visao'; let body='',primary=null,fab=null;
-  const head='<div class="card accent-'+f.eixo+'"><div class="card-b" style="padding-top:12px"><div class="chips" style="gap:6px">'+UI.eixoTag(f.eixo)+UI.tag(f.a[2]==='Alta'?'alta':'media','Prioridade '+f.a[2])+'<span class="avg '+avgCls(avgOf(id))+'">Domínio: '+avgTxt(avgOf(id))+'</span></div><h2 style="margin-top:8px;font-size:20px">'+f.a[1]+'</h2></div></div>';
+  const head='<div class="card ed-head accent-'+f.eixo+'"><div class="card-b"><div class="chips">'+UI.eixoTag(f.eixo)+UI.tag(f.a[2]==='Alta'?'alta':'media','Prioridade '+f.a[2])+'<span class="avg '+avgCls(avgOf(id))+'">Domínio: '+avgTxt(avgOf(id))+'</span></div><h2 class="ed-h2">'+f.a[1]+'</h2></div></div>';
   if(ds==='visao'){ const a=avgOf(id);
     const c=Data.conteudo[id]||{};
     const Qd=((window.CONTEUDO_EXTRA||{}).quadros||{})[id];
@@ -660,7 +660,7 @@ function assuntoDetail(id){ const f=findAssunto(id); if(!f) return {body:'',prim
   return {md:{list,detail:has?d.body:'<div class="card"><div class="card-b">'+UI.empty({em:'notes',text:'Escolha um assunto à esquerda para ver o edital, as etapas e o caderno.'})+'</div></div>',has,title:has?d.title:'',dseg:has?d.dseg:null},
     primary:has?d.primary:pri('Onde estudar agora?','edital','onde'), fab:has?d.fab:null}; }; });
 Screens.edital.lacunas=function(){ const all=[]; for(const k in Data.eixos) Data.eixos[k].assuntos.forEach(a=>all.push({k,a}));
-  const grid=Object.keys(Data.eixos).map(k=>'<h3 class="sec-h" style="font-size:16px;margin:12px 0 8px">'+UI.eixoTag(k)+'</h3><div class="grid-gaps">'+Data.eixos[k].assuntos.map(a=>{ const v=avgOf(a[0]); return '<button type="button" class="tile '+avgCls(v)+'" data-act="open-edital" data-arg="'+k+'|'+a[0]+'"><b>'+a[1]+'</b><span class="sub">'+(v==null?'sem nota':avgTxt(v))+'</span></button>'; }).join('')+'</div>').join('');
+  const grid=Object.keys(Data.eixos).map(k=>'<h3 class="sec-h ed-sec">'+UI.eixoTag(k)+'</h3><div class="grid-gaps">'+Data.eixos[k].assuntos.map(a=>{ const v=avgOf(a[0]); return '<button type="button" class="tile '+avgCls(v)+'" data-act="open-edital" data-arg="'+k+'|'+a[0]+'"><b>'+a[1]+'</b><span class="sub">'+(v==null?'sem nota':avgTxt(v))+'</span></button>'; }).join('')+'</div>').join('');
   return {body:UI.card({id:'l-leg',title:'Mapa de lacunas',body:'<div class="legend"><span><i class="sw r"></i>Vermelho 0–1 (fraco)</span><span><i class="sw y"></i>Amarelo 1–2 (em construção)</span><span><i class="sw g"></i>Verde 2–3 (firme)</span><span><i class="sw n"></i>Sem nota</span></div>'+grid}),
     primary:pri('Onde estudar agora?','edital','onde')}; };
 
@@ -3155,5 +3155,7 @@ document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.targ
 { const css=document.createElement('style'); css.textContent='.jd-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}@media(min-width:760px){.jd-g{grid-template-columns:repeat(4,1fr)}}'+
   '.jd-t{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}'+
   '.jd-t[aria-expanded="true"]{border-color:#5F46E7;box-shadow:0 0 0 2px rgba(95,70,231,.28)}.jd-t span{min-width:0}.jd-t b{display:block;font-size:14px;line-height:1.2}.jd-t small{display:block;margin-top:2px;font-size:12px;line-height:1.25;opacity:.75}'; document.head.appendChild(css); }
-BANCO_PRONTO.then(()=>{ App.init(); App.tmRestore(); A11y.liga(); Sync.start(); });
+/* espera também o HTML terminar de executar os scripts em sequência (plano-dia.js e outros), para a primeira tela já sair com o plano unificado */
+const DOM_PRONTO=document.readyState==='loading'?new Promise(ok=>document.addEventListener('DOMContentLoaded',ok,{once:true})):Promise.resolve();
+Promise.all([BANCO_PRONTO,DOM_PRONTO]).then(()=>{ App.init(); App.tmRestore(); A11y.liga(); Sync.start(); });
 

@@ -1174,3 +1174,50 @@ html[data-tema=noite] .page.t-hoje{--w-b:#3A2A0A;--w-t:#FFD98A;--w-l:#8A6218;--o
 .page.t-hoje .pd-li.ok .t{opacity:.7}
 .page.t-hoje .mini>div{min-width:0}
 @media (max-width:560px){.page.t-hoje .minis{grid-template-columns:1fr}}
+
+/* ---------- EDITAL: visual único (só dentro de .page.t-edital; escala --fs-N, cantos 14/18, bordas 1px, múltiplos de 4px) ---------- */
+.page.t-edital .card{border-radius:18px;border:1px solid var(--line);margin:0 0 16px}
+.page.t-edital .card-b{padding:8px 16px 16px}
+.page.t-edital .card-b>p{font-size:var(--fs-3);line-height:1.5}
+.page.t-edital .card-b>p.sub,.page.t-edital .card-b>p.note{font-size:var(--fs-2);line-height:1.5}
+.page.t-edital .card.ed-head>.card-b{padding:16px}
+.page.t-edital .ed-head .chips{gap:8px}
+.page.t-edital .ed-h2{margin:12px 0 0;font-size:var(--fs-4);font-weight:700;line-height:1.25}
+.page.t-edital .tag{font-size:var(--fs-1);padding:4px 12px}
+.page.t-edital .avg{font-size:var(--fs-2);padding:4px 12px;border-radius:999px}
+.page.t-edital .row-btns{gap:12px}
+.page.t-edital .row-btns .btn{min-height:48px}
+.page.t-edital .subtabs button{min-height:44px}
+/* busca */
+.page.t-edital input[type=search]{min-height:48px;padding:12px 16px;border:1px solid var(--txt2);border-radius:14px;font-size:var(--fs-3)}
+/* cartões de eixo */
+.page.t-edital .gv{border-radius:18px;border:1px solid var(--line);box-shadow:none;margin:0 0 16px}
+.page.t-edital .gv.on{border-color:var(--pri);box-shadow:none}
+.page.t-edital .gv-h{min-height:72px;padding:12px 16px;gap:12px}
+.page.t-edital .gv-ring{width:48px;height:48px}
+.page.t-edital .gv-ring::before{inset:6px}
+.page.t-edital .gv-ring b{font-size:var(--fs-1)}
+.page.t-edital .gv-t b{font-size:var(--fs-4);font-weight:700}
+.page.t-edital .gv-t>span{font-size:var(--fs-2)}
+.page.t-edital .gv-seg{height:8px;border-radius:4px;margin:8px 0!important}
+.page.t-edital .gv-b{padding:0 8px 8px;border-top:1px solid var(--line)}
+.page.t-edital .gv-ex{padding:12px 8px 8px}
+.page.t-edital .gv-b .li{min-height:56px;padding:8px}
+.page.t-edital .sel>li.on{border-radius:14px}
+.page.t-edital .gl{width:24px;height:24px;border-width:2px;margin-right:12px}
+.page.t-edital .gl-v{border-color:var(--txt2)}
+.page.t-edital .gv-cnt .gl{width:16px;height:16px;margin:0 8px 0 0}
+/* citação do edital e complemento */
+.page.t-edital .ed-l{font-size:var(--fs-1);letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+.page.t-edital .ed-q{margin:0 0 12px;padding:12px 16px;border-radius:0 14px 14px 0;font-size:var(--fs-3);overflow-wrap:anywhere}
+.page.t-edital .gu-b{margin:16px 0 0;padding:12px 16px;border:1px dashed var(--txt2);border-radius:14px;background:transparent}
+.page.t-edital .gu-b p{font-size:var(--fs-2);line-height:1.5}
+/* mapa de lacunas */
+.page.t-edital .ed-sec{font-size:var(--fs-3);margin:16px 0 8px}
+.page.t-edital .grid-gaps{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+@media (max-width:560px){.page.t-edital .grid-gaps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.page.t-edital .tile{min-height:88px;padding:12px;gap:8px;border-width:1px;border-radius:14px}
+.page.t-edital .tile b{font-size:var(--fs-2);line-height:1.3;overflow-wrap:anywhere}
+.page.t-edital .tile .sub{font-size:var(--fs-1);line-height:1.3}
+.page.t-edital .legend{font-size:var(--fs-2);gap:8px 16px}
+.page.t-edital .sw{width:16px;height:16px;border-width:1px}
