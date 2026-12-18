@@ -1311,18 +1311,6 @@ html[data-tema=noite] [data-card=h-plano] .chip,html[data-tema=noite] [data-card
 [data-card=h-plano] .chip[aria-pressed=true],[data-card^=pd-] .chip[aria-pressed=true],
 html[data-tema=noite] [data-card=h-plano] .chip[aria-pressed=true],html[data-tema=noite] [data-card^=pd-] .chip[aria-pressed=true]{background:var(--seg-on);color:var(--pri);font-weight:700;box-shadow:0 1px 3px rgba(14,14,14,.14)}
 
-/* destaque do dia (65 dias para a prova): cartão claro, número grande em indigo, "Semana 1 de 10" é só texto */
-html .hero,html[data-tema=noite] .hero,html .rcard.rhero,html .rhero{background:var(--card);background-image:none;color:var(--txt);border:1px solid var(--line);box-shadow:0 1px 2px rgba(14,14,14,.04);border-radius:24px}
-html .hero .hi,html .rhero .hi{opacity:1;color:var(--txt2d);font-weight:500}
-html .hero .big b,html .rhero .rbig b,html .rcard.rhero .rbig b{color:var(--pri);text-shadow:none}
-html .hero .big span,html .rhero .rbig{color:var(--txt2d)}
-html .hero .wk,html .rhero .wk{display:block;margin-top:10px;padding:0;background:none;border-radius:0;box-shadow:none;color:var(--txt2d);font-size:var(--fs-b);font-weight:600}
-html .hero .dp-n{color:var(--txt2d);opacity:1}
-html .dp-esc{background:var(--pri-soft)}
-html .dp-esc em{background:var(--txt2d)}
-html .dp-esc u{color:var(--txt2d);opacity:1}
-html .dp-esc i{background:var(--pri)}
-
 /* botão principal e barras: cor sólida, sem brilho */
 html .btn-primary{background:var(--pri);box-shadow:none}
 html[data-tema=noite] .btn-primary{background:#6C56EA}
