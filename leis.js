@@ -836,6 +836,4 @@ function clique(ev){ const m=ev.target.closest('mark.x'); if(m){m.classList.remo
   g[chave(i)]={n:n,v:hoje()+dias*DIA}; try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}
   tela('<div class="fin"><div class="ck" aria-hidden="true">✓</div><h2>Bloco concluído</h2><p>Ele volta em <b>'+dias+(dias>1?' dias':' dia')+'</b>.</p></div>'+bt('lista','Ver os blocos','ir')); } }
 window.TreinoLei={abrir:inicio};
-const antes=Screens.ferramentas.menu;
-Screens.ferramentas.menu=function(){ const r=antes.apply(this,arguments); r.body+='<div class="fer-grade" style="margin-top:12px"><button type="button" class="fer" onclick="TreinoLei.abrir()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 012-2h12v15H7a2 2 0 00-2 2zM5 20a1 1 0 001 1h13M14 7.5c-.6-.9-3.5-.8-3.5.8 0 1.5 3.5 1.4 3.5 2.9s-2.9 1.8-3.6.8"/></svg><span>Treino de Lei</span></button></div>'; return r; };
 })();

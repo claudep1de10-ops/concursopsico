@@ -2774,10 +2774,15 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) Jg.pausa(
 Data.icons.moon='<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
 Data.icons.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>';
 const Tema={ k:'estudo:tema',
-  get(){ try{ return localStorage.getItem(Tema.k)==='noite'?'noite':'claro'; }catch(e){ return 'claro'; } },
+  /* sem escolha manual salva, segue o tema do aparelho; ao tocar no botão de tema a escolha passa a valer */
+  get(){ let v=null; try{ v=localStorage.getItem(Tema.k); }catch(e){}
+    if(v==='noite'||v==='claro') return v;
+    try{ return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'noite':'claro'; }catch(e){ return 'claro'; } },
   aplica(){ const n=Tema.get()==='noite', h=document.documentElement; if(n) h.setAttribute('data-tema','noite'); else h.removeAttribute('data-tema'); const m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',n?'#0F0F14':'#FDFDF9'); },
   alterna(){ try{ localStorage.setItem(Tema.k,Tema.get()==='noite'?'claro':'noite'); }catch(e){} Tema.aplica(); App.render(true); } };
 Tema.aplica();
+try{ const mq=window.matchMedia('(prefers-color-scheme: dark)'), seg=()=>{ let v=null; try{ v=localStorage.getItem(Tema.k); }catch(e){} if(v!=='noite'&&v!=='claro'){ Tema.aplica(); if(window.App&&App.render) App.render(true); } };
+  if(mq.addEventListener) mq.addEventListener('change',seg); else if(mq.addListener) mq.addListener(seg); }catch(e){}
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 /* ===== Espaço do dia: registro, ficha, caderno, erros e revisão ligados a uma data do Roteiro ===== */
