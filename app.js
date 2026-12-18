@@ -2913,11 +2913,11 @@ Jg.regResp=function(k,a,n,ac){ if(!a||!findAssunto(a)||!(n>0)) return; const j=J
 [['terFim','ter'],['forFim','for'],['ordFim','ord']].forEach(([f,k])=>{ const F=Jg[f]; Jg[f]=function(){ const g=Jg.g; let reg=null;
   try{ if(g&&g.tipo===k&&g.s&&!g.s.fc&&g.s.a){ if(k==='ord'){ const n=g.o.length; reg=[g.s.a,n,Math.max(0,n-Math.max(0,g.tent-1))]; } else reg=[g.s.a,g.nb||g.fila.length,g.ac]; } }catch(e){}
   const r=F.apply(this,arguments); try{ if(reg) Jg.regResp(k,reg[0],reg[1],reg[2]); }catch(e){} return r; }; });
-/* ===== CHEFÃO DA SEMANA: o assunto mais fraco vira um chefão; cada acerto tira vida dele, cada erro custa uma das 3 vidas ===== */
+/* ===== CHEFÃO DA SEMANA: o assunto mais fraco vira um chefão em 3 fases; cada acerto o fere, cada erro faz ele contra-atacar (5 energias) ===== */
 Jg.NOME.bos='Chefão';
 Jg._lista3=Jg.lista; Jg.lista=function(t){ return t==='bos'?Jg.bosSets():Jg._lista3(t); };
 Jg._INI3=Jg.INI; Jg.INI=function(t,s){ if(t==='bos'){ try{ Jg.regIni(t,s); }catch(e){} return Jg.bosIni(s); } return Jg._INI3(t,s); };
-Jg._act3=Jg.act; Jg.act=function(a){ const c=String(a).split(':')[0]; if(c==='bs'){ Jg.bosResp(+String(a).split(':')[1]); return; } if(c==='bsn'){ Jg.bosNext(); return; } return Jg._act3.apply(Jg,arguments); };
+Jg._act3=Jg.act; Jg.act=function(a){ const c=String(a).split(':')[0]; if(c==='bs'){ Jg.bosResp(+String(a).split(':')[1]); return; } if(c==='bsn'){ Jg.bosNext(); return; } if(c==='bsv'){ Jg.bosCont(); return; } return Jg._act3.apply(Jg,arguments); };
 Jg._recTxt3=Jg.recTxt; Jg.recTxt=function(t,id){ if(t==='bos'){ const r=Jg.est().rec[id]; return r?'Melhor: '+D.plural(r.v,'acerto','acertos'):'Ainda sem partidas'; } return Jg._recTxt3.apply(Jg,arguments); };
 Object.assign(Jg.IC,{g_bos:'<path d="M5.5 10L4 3.5l5 3.2zM18.5 10L20 3.5l-5 3.2z"/><path d="M3 15c-.8-6.500 3.500-10.500 9-10.500S20.800 8.500 21 15c0 3.500-2.500 5.500-5.500 5.500h-7C5.500 20.500 3 18.500 3 15z"/><circle cx="8.700" cy="12.500" r="2.200" style="fill:var(--c2,#B02A5B)"/><circle cx="15.300" cy="12.500" r="2.200" style="fill:var(--c2,#B02A5B)"/><path d="M8.500 17.200q3.500 2 7 0" fill="none" style="stroke:var(--c2,#B02A5B)" stroke-width="1.700" stroke-linecap="round"/>'});
 Jg.GI.bos='g_bos'; Jg.GC.bos=['#FF7A7A','#B02A5B'];
@@ -2937,41 +2937,125 @@ Jg.bosSets=function(){ const L=Jg.bosAlvos(), out=[], vis={}; if(!L.length) retu
   const mk=(id,rot,sel)=>{ const r=Jg.bosEscolhe(sel); if(!r||vis[r.c.id]) return; vis[r.c.id]=1; const c=r.c;
     out.push({id:id,nome:'Chefão: '+c.nome,desc:rot+' · '+r.why+'.',nota:'Vem do banco de questões da plataforma. O gabarito é o do banco: em caso de dúvida, confira na prova original.',a:c.id,k:c.k,c:c,itens:()=>c.pool}); };
   mk('bs-geral','Seu ponto mais fraco',L); ['esp','por','pol'].forEach(k=>mk('bs-'+k,Data.eixos[k].curto,L.filter(c=>c.k===k))); return out; };
-Jg.bosSvg=function(k){ const c={esp:'#7C66FF',pol:'#2FB38A',por:'#E8703A'}[k]||'#7C66FF';
-  return '<svg class="bs-svg" viewBox="0 0 160 130" aria-hidden="true"><path d="M44 38L34 8l26 17zM116 38l10-30-26 17z" fill="'+c+'"/><path d="M20 98C14 54 42 26 80 26s66 28 60 72c-2 14-14 24-30 24H50c-16 0-28-10-30-24z" fill="'+c+'"/><ellipse cx="80" cy="60" rx="46" ry="30" fill="#fff" opacity=".12"/><circle cx="58" cy="64" r="14" fill="#fff"/><circle cx="102" cy="64" r="14" fill="#fff"/><circle cx="61" cy="67" r="6.500" fill="#140D3F"/><circle cx="105" cy="67" r="6.500" fill="#140D3F"/><path d="M40 46l32 9M120 46l-32 9" stroke="#140D3F" stroke-width="6" stroke-linecap="round"/><path d="M52 94q28 20 56 0z" fill="#140D3F"/><path d="M62 95l6 10 6-9M86 96l6 9 6-10" fill="#fff"/></svg>'; };
-Jg.bosVidas=function(v){ return [1,2,3].map(i=>'<span class="'+(i<=v?'':'off')+'">'+Jg.svg('heart')+'</span>').join(''); };
+/* ---- mecânica: 5 energias; o chefão tem 1 segmento de vida por questão (8 a 10); só acerto tira vida; erro = contra-ataque (-1 energia) e a questão volta; 4 acertos seguidos devolvem 1 energia ---- */
+Jg.BOS_MAX=5;
+Jg.bosCor=function(k){ return {esp:'#7C66FF',pol:'#2FB38A',por:'#E8703A'}[k]||'#7C66FF'; };
+Jg.bosFase=function(g){ const r=(g.n-g.hit)/g.n; return g.hit>=g.n?'v':r>2/3?'1':r>1/3?'2':'3'; };
+Jg.bosSvg=function(k){ const c=Jg.bosCor(k), d='#140D3F', S='stroke="'+d+'" stroke-linecap="round" fill="none"';
+  return '<svg class="bs-svg" viewBox="0 0 200 176" aria-hidden="true">'+
+    '<path class="a1 a2" d="M142 52l16-40-36 24z" fill="'+c+'"/><path class="a3 av" d="M142 52l8-18-22 10z" fill="'+c+'"/><path class="g3" d="M168 26l8 10-11 3z" fill="'+c+'"/><path d="M58 52L42 12l36 24z" fill="'+c+'"/>'+
+    '<path d="M28 118C20 62 54 32 100 32s80 30 72 86c-3 18-18 30-38 30H66c-20 0-35-12-38-30z" fill="'+c+'"/><ellipse cx="100" cy="76" rx="56" ry="32" fill="#fff" opacity=".12"/>'+
+    '<g class="g2" '+S+' stroke-width="2.6"><path d="M96 34l-6 16 10 8-8 14"/></g><g class="g3" '+S+' stroke-width="2.6"><path d="M142 52l-10 14 12 6M58 62l12 10-6 12"/></g>'+
+    '<circle class="g3" cx="140" cy="104" r="9" fill="'+d+'" opacity=".25"/><g class="g3"><rect x="72" y="38" width="42" height="11" rx="3" transform="rotate(-12 93 43)" fill="#F4E4C1"/><path d="M86 41v6M96 39v6M106 37v6" stroke="#C9B58A" stroke-width="1.6"/></g>'+
+    /* olhos */
+    '<g class="a1"><circle cx="70" cy="84" r="17" fill="#fff"/><circle cx="130" cy="84" r="17" fill="#fff"/><circle cx="73" cy="87" r="8" fill="'+d+'"/><circle cx="127" cy="87" r="8" fill="'+d+'"/><path d="M46 62l36 12M154 62l-36 12" '+S+' stroke-width="7"/></g>'+
+    '<g class="a2"><circle cx="70" cy="84" r="17" fill="#fff"/><circle cx="130" cy="84" r="17" fill="#fff"/><circle cx="72" cy="88" r="7" fill="'+d+'"/><circle cx="128" cy="92" r="6" fill="'+d+'"/><path d="M113 84a17 17 0 0134 0z" fill="'+c+'"/><path d="M46 62l36 12M120 74l32-8" '+S+' stroke-width="7"/></g>'+
+    '<g class="a3"><circle cx="70" cy="84" r="17" fill="#fff"/><circle cx="130" cy="84" r="17" fill="#fff"/><g '+S+' stroke-width="2.4"><circle cx="70" cy="84" r="11"/><circle cx="70" cy="84" r="5.5"/><circle cx="130" cy="84" r="11"/><circle cx="130" cy="84" r="5.5"/></g><path d="M50 70q18-8 32 2M118 72q14-10 32-2" '+S+' stroke-width="5"/></g>'+
+    '<g class="av"><circle cx="70" cy="84" r="17" fill="#fff"/><circle cx="130" cy="84" r="17" fill="#fff"/><path d="M60 74l20 20M80 74l-20 20M120 74l20 20M140 74l-20 20" '+S+' stroke-width="5"/></g>'+
+    /* boca */
+    '<g class="a1"><path d="M52 112q48 38 96 0z" fill="'+d+'"/><path d="M62 114l7 12 7-10M92 120l8 11 8-11M122 116l7 10 7-12" fill="#fff"/></g>'+
+    '<g class="a2"><path d="M62 120h76" '+S+' stroke-width="6"/><path d="M74 114v12M88 114v12M102 114v12M116 114v12M130 114v12" '+S+' stroke-width="2.4" opacity=".7"/></g>'+
+    '<g class="a3"><path d="M64 122q9-9 18 0t18 0 18 0 18 0" '+S+' stroke-width="5"/></g>'+
+    '<g class="av"><path d="M74 118q26 12 52 0z" fill="'+d+'"/><ellipse cx="100" cy="128" rx="9" ry="8" fill="#FF8FB1"/></g>'+
+    /* suor, estrelas, bandeira */
+    '<path class="g2" d="M170 58q9 13 0 20-9-7 0-20z" fill="#8EE0FF"/><path class="g3" d="M30 74q9 13 0 20-9-7 0-20z" fill="#8EE0FF"/>'+
+    '<g class="g3 bs-sts" fill="#D4F25A" font-size="16" text-anchor="middle"><text x="52" y="26">★</text><text x="100" y="14">★</text><text x="148" y="26">★</text></g>'+
+    '<g class="av"><path d="M178 160V104" '+S+' stroke-width="3"/><path d="M178 104h-24l7 8-7 8h24z" fill="#fff"/></g></svg>'; };
+Jg.bosVidas=function(v,m){ m=m||Jg.BOS_MAX; return Array.from({length:m},(_,i)=>'<span class="'+(i+1<=v?'':'off')+'">'+Jg.svg('heart')+'</span>').join(''); };
+Jg.bosSeg=function(g){ return Array.from({length:g.n},(_,i)=>'<i class="'+(i<g.n-g.hit?'':'off')+'"></i>').join(''); };
+Jg.bosFaseNome=function(f){ return {'1':'Confiante','2':'Abalado','3':'Cambaleando','v':'Derrotado'}[f]; };
+Jg.BOS_FALA={ini:['Quer me enfrentar em <b>%</b>? Vamos ver o que você sabe.','Eu sou a sua maior dúvida em <b>%</b>!'],
+  h1:['Hmpf! Foi só um arranhão.','Boa... mas ainda estou de pé.','Você estudou, hein?'],
+  h2:['Ai! Isso doeu de verdade!','Minhas rachaduras! Como você sabe isso?','Não... de novo não!'],
+  h3:['Tô vendo estrelas...','Mais um golpe e eu caio!','Para... por favor!'],
+  f2:['Fase 2! Você me irritou... e me machucou.'],f3:['Fase 3! Estou cambaleando, mas não desisto!'],
+  e:['Ha! Errou! Toma essa!','Sinto meu poder voltando!','Mais um passo para mim!','Essa doeu em você, não em mim!'],
+  r:['Sequência! Você recuperou 1 de energia.'],v:['Impossível... você venceu...']};
+Jg.bosFala=function(k,s){ const L=Jg.BOS_FALA[k]; return L[Math.floor(Math.random()*L.length)].replace('%',s||''); };
+Jg.bosSom=function(t){ if(Store.data.config.sons===false) return; try{ if(!Jg.ac){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; Jg.ac=new AC(); } const a=Jg.ac; if(a.resume) a.resume();
+    const S={hit:[[392,0,'square'],[587,.07,'square'],[880,.14,'triangle']],hurt:[[170,0,'sawtooth'],[120,.1,'sawtooth'],[85,.22,'sawtooth']],heal:[[523,0,'sine'],[784,.1,'sine'],[1047,.2,'sine']],
+      ph:[[300,0,'square'],[450,.08,'square'],[300,.16,'square']],win:[[523,0,'triangle'],[659,.12,'triangle'],[784,.24,'triangle'],[1047,.38,'triangle'],[784,.56,'triangle'],[1047,.68,'triangle'],[1319,.82,'triangle']],lose:[[392,0,'sawtooth'],[330,.2,'sawtooth'],[262,.4,'sawtooth'],[196,.66,'sawtooth']]}[t]||[];
+    S.forEach(([f,d,ty])=>{ const o=a.createOscillator(), g=a.createGain(), st=a.currentTime+d; o.type=ty; o.frequency.value=f; g.gain.setValueAtTime(.0001,st); g.gain.exponentialRampToValueAtTime(.16,st+.02); g.gain.exponentialRampToValueAtTime(.0001,st+.2); o.connect(g); g.connect(a.destination); o.start(st); o.stop(st+.22); }); }catch(e){} };
 Jg.bosIni=function(s){ const c=s.c, Q=Store.data.questoes||{}, tx=(window.BANCO_QUESTOES||{}).textos||{}, pr={};
   c.pool.forEach(x=>{ const h=((Q[x.id]||{}).hist||[]).filter(z=>z&&z.d), u=h[h.length-1]; pr[x.id]=(!u?1:u.ok?0:2)+Math.random()*.9; });
   const fila=Jg.shuffle(c.pool.slice().sort((a,b)=>pr[b.id]-pr[a.id]).slice(0,10)).map(x=>{ const t=x.tb&&tx[x.tb], q=Q[x.id]||{};
     return {k:x.id,q:x.e,alt:x.alt.slice(),ok:'ABCDE'.indexOf(x.g),j:String(q.j||x.j||''),tt:t?(t.titulo||''):'',t:t?t.txt:'',re:0}; });
-  Jg.g={tipo:'bos',s:s,fila:fila,i:0,n:fila.length,hit:0,vidas:3,err:[],antes:Jg.nivel(),lock:false}; Jg.bosPerg(); };
-Jg.bosPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='bos') return; if(g.vidas<=0||g.hit>=g.n||g.i>=g.fila.length) return Jg.bosFim(); g.cur=g.fila[g.i]; g.lock=false; const it=g.cur, pct=Math.round((g.n-g.hit)*100/g.n);
-  Jg.tela('<div class="jg-hud"><span class="jg-chip bs-hr" id="bs-v" role="img" aria-label="'+D.plural(g.vidas,'vida','vidas')+'">'+Jg.bosVidas(g.vidas)+'</span><span class="jg-chip" id="jg-n">'+(it.re?'Mais uma chance':'Golpe '+Math.min(g.hit+1,g.n)+' de '+g.n)+'</span></div>'+
-    '<div class="bs-boss" id="bs-boss">'+Jg.bosSvg(g.s.c.k)+'<div class="bs-nm">'+UI.esc(g.s.nome)+'</div><div class="jg-tb bs-hp" role="img" aria-label="Vida do chefão: '+pct+'%"><i id="bs-hp" style="width:'+pct+'%"></i></div></div>'+
-    (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-q"><small>Acerte para ferir o chefão</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Escolha a alternativa certa.</p><div id="bs-nx"></div>'+
+  Jg.g={tipo:'bos',s:s,fila:fila,i:0,n:fila.length,hit:0,vidas:Jg.BOS_MAX,seq:0,melhor:0,err:[],erk:{},fala:Jg.bosFala('ini',s.nome.replace(/^Chefão: /,'')),antes:Jg.nivel(),lock:false}; Jg.bosPerg(); };
+Jg.bosArena=function(g,fim){ const f=Jg.bosFase(g), nm=g.s.nome.replace(/^Chefão: /,'');
+  return '<div class="bs-arena'+(fim?' bs-end':'')+'" id="bs-ar" data-f="'+f+'"><div class="bs-say" id="bs-say" aria-live="polite"><span>'+g.fala+'</span></div>'+
+    '<div class="bs-boss" id="bs-boss">'+Jg.bosSvg(g.s.c.k)+'</div>'+
+    '<div class="bs-nm">'+UI.esc(nm)+' <small id="bs-fn">'+Jg.bosFaseNome(f)+'</small></div>'+
+    '<div class="bs-hp" id="bs-hp" role="img" aria-label="Vida do chefão: '+(g.n-g.hit)+' de '+g.n+'">'+Jg.bosSeg(g)+'</div>'+
+    '<div class="bs-me"><span>Sua energia</span><span class="bs-hr" id="bs-v" role="img" aria-label="'+D.plural(g.vidas,'energia','energias')+'">'+Jg.bosVidas(g.vidas)+'</span></div></div>'; };
+Jg.bosPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='bos') return; if(g.vidas<=0) return Jg.bosFim(false); if(g.hit>=g.n||g.i>=g.fila.length) return Jg.bosFim(g.hit>=g.n); g.cur=g.fila[g.i]; g.lock=false; const it=g.cur;
+  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">'+(it.re?'Mais uma chance':'Golpe '+Math.min(g.hit+1,g.n)+' de '+g.n)+'</span>'+(g.seq>=2?'<span class="jg-chip" id="bs-sq">Sequência ×'+g.seq+'</span>':'')+'</div>'+Jg.bosArena(g)+
+    (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-q"><small>Acerte para ferir o chefão</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Escolha a alternativa certa. Erro = contra-ataque.</p><div id="bs-nx"></div>'+
     '<ul class="jg-ord">'+it.alt.map((t,k)=>'<li><button type="button" class="jg-oi" id="bs-op'+k+'" data-jg="bs:'+k+'"><span class="jg-on" aria-hidden="true">'+'ABCDE'[k]+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>'); const bb=document.getElementById('jg-b'); if(bb) bb.classList.add('bs-b'); };
-Jg.bosResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='bos'||g.lock) return; g.lock=true; const it=g.cur, ok=k===it.ok, m=document.getElementById('jg-m'), bo=document.getElementById('bs-boss');
+Jg.bosPop=function(txt,cor,alvo){ const ar=document.getElementById('bs-ar'), al=document.getElementById(alvo||'bs-boss'); if(!ar||!al) return; const e=document.createElement('b'), r=al.getBoundingClientRect(), q=ar.getBoundingClientRect();
+  e.className='bs-pop'; e.textContent=txt; e.style.cssText='left:'+Math.round(r.left-q.left+r.width/2-14)+'px;top:'+Math.round(r.top-q.top+(alvo?0:r.height*.3))+'px;color:'+cor; ar.appendChild(e); setTimeout(()=>{ if(e.parentNode) e.parentNode.removeChild(e); },1000); };
+Jg.bosAnim=function(c){ const ar=document.getElementById('bs-ar'); if(!ar) return; ar.classList.remove('hit','atk','ph'); void ar.offsetWidth; ar.classList.add(c); };
+Jg.bosDiz=function(txt){ const e=document.getElementById('bs-say'); if(e) e.innerHTML='<span>'+txt+'</span>'; };
+Jg.bosResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='bos'||g.lock) return; g.lock=true; const it=g.cur, ok=k===it.ok, m=document.getElementById('jg-m');
   it.alt.forEach((x,j)=>{ const e=document.getElementById('bs-op'+j); if(!e) return; e.disabled=true; if(j===it.ok) e.classList.add('ok'); else if(j===k) e.classList.add('no'); });
-  const anim=c=>{ if(!bo) return; bo.classList.remove('hit','atk'); void bo.offsetWidth; bo.classList.add(c); };
-  if(ok){ g.hit++; Jg.som('ok'); anim('hit'); const pct=Math.round((g.n-g.hit)*100/g.n), h=document.getElementById('bs-hp'); if(h) h.style.width=pct+'%'; if(m){ m.className='jg-dica ok'; m.textContent=g.hit>=g.n?'Golpe final!':'Acertou! O chefão perde vida.'; } Jg.burst(document.getElementById('bs-op'+k),10);
-    clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; g.i++; Jg.bosPerg(); },g.hit>=g.n?900:1200); return; }
-  g.vidas--; Jg.som('no'); anim('atk'); const v=document.getElementById('bs-v'); if(v){ v.innerHTML=Jg.bosVidas(g.vidas); v.setAttribute('aria-label',D.plural(g.vidas,'vida','vidas')); }
-  if(!it.re){ g.err.push(it); if(g.vidas>0) g.fila.push(Object.assign({},it,{re:1})); }
-  if(m){ m.className='jg-dica no'; m.textContent='Não foi. O certo é '+'ABCDE'[it.ok]+') '+it.alt[it.ok]+(it.j?' · '+(it.j.length>240?it.j.slice(0,240)+'…':it.j):''); }
+  const ar=document.getElementById('bs-ar'), f0=Jg.bosFase(g);
+  if(ok){ g.hit++; g.seq++; g.melhor=Math.max(g.melhor,g.seq); const f=Jg.bosFase(g), segs=document.querySelectorAll('#bs-hp i'); if(segs[g.n-g.hit]) segs[g.n-g.hit].classList.add('off');
+    const hp=document.getElementById('bs-hp'); if(hp) hp.setAttribute('aria-label','Vida do chefão: '+(g.n-g.hit)+' de '+g.n); if(ar) ar.dataset.f=f; const fn=document.getElementById('bs-fn'); if(fn) fn.textContent=Jg.bosFaseNome(f);
+    Jg.bosAnim('hit'); Jg.bosPop('-1','#FFD166'); Jg.burst(document.getElementById('bs-boss'),10);
+    if(g.hit>=g.n){ Jg.bosSom('hit'); Jg.bosDiz(Jg.bosFala('v')); if(m){ m.className='jg-dica ok'; m.textContent='Golpe final!'; } clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g===g) Jg.bosFim(true); },1300); return; }
+    let fala=Jg.bosFala('h'+f);
+    if(f!==f0){ Jg.bosSom('ph'); Jg.bosAnim('ph'); fala=Jg.bosFala('f'+f); } else Jg.bosSom('hit');
+    let extra=''; if(g.seq>=4&&g.seq%4===0&&g.vidas<Jg.BOS_MAX){ g.vidas++; const v=document.getElementById('bs-v'); if(v){ v.innerHTML=Jg.bosVidas(g.vidas); v.setAttribute('aria-label',D.plural(g.vidas,'energia','energias')); } Jg.bosPop('+1','#7BE0A3','bs-v'); Jg.bosSom('heal'); extra=' '+Jg.bosFala('r'); }
+    Jg.bosDiz(fala); if(m){ m.className='jg-dica ok'; m.textContent='Acertou! O chefão perde 1 de vida.'+extra; }
+    clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; g.i++; Jg.bosPerg(); },f!==f0?1800:1400); return; }
+  g.vidas--; g.seq=0; Jg.bosSom('hurt'); Jg.bosAnim('atk'); Jg.bosPop('-1','#FF6B6B','bs-v'); const v=document.getElementById('bs-v'); if(v){ v.innerHTML=Jg.bosVidas(g.vidas); v.setAttribute('aria-label',D.plural(g.vidas,'energia','energias')); }
+  if(!g.erk[it.k]){ g.erk[it.k]=1; g.err.push(it); } if(g.vidas>0) g.fila.push(Object.assign({},it,{re:(it.re||0)+1}));
+  Jg.bosDiz(g.vidas>0?Jg.bosFala('e'):'Acabou a sua energia!');
+  if(m){ m.className='jg-dica no'; m.textContent='Contra-ataque! Você perdeu 1 de energia'+(g.vidas>0?' e esta pergunta volta no fim. ':'. ')+'O certo é '+'ABCDE'[it.ok]+') '+it.alt[it.ok]+(it.j?' · '+(it.j.length>240?it.j.slice(0,240)+'…':it.j):''); }
   const nx=document.getElementById('bs-nx'); if(nx) nx.innerHTML='<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="bsn">'+(g.vidas>0?'Continuar':'Ver resultado')+'</button></div>'; const b=nx&&nx.querySelector('button'); if(b) b.focus({preventScroll:true}); const bj=document.getElementById('jg-b'); if(bj) bj.scrollTop=0; };
 Jg.bosNext=function(){ const g=Jg.g; if(!g||g.tipo!=='bos'||!g.lock) return; g.i++; Jg.bosPerg(); };
-Jg.bosFim=function(){ const g=Jg.g; if(!g||g.tipo!=='bos') return; clearTimeout(Jg._to); const win=g.hit>=g.n, est=win?(g.vidas>=2?3:2):1, xp=g.hit*4+(win?15:0)+g.vidas*3, rec=Jg.grava(g.s.id,g.hit,false,xp); Jg.g=null;
-  Jg.fimTela({titulo:win?'Chefão derrotado':g.vidas<=0?'O chefão venceu desta vez':'O chefão fugiu',est:est,xp:xp,rec:rec,antes:g.antes,de:'bos:'+g.s.id,nota:g.s.nota||'',reverT:g.err.length?'Para rever':'',
-    stats:[['acertos',g.hit],['vidas',g.vidas]],rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.q.length>140?x.q.slice(0,140)+'…':x.q)+'</b><span>'+UI.esc('ABCDE'[x.ok]+') '+x.alt[x.ok])+'</span></li>').join(''),extra:''}); };
-{ const F=Jg.bosFim; Jg.bosFim=function(){ const g=Jg.g; F.apply(Jg,arguments); if(g&&!Jg.g&&g.err&&g.err.length){ try{ Jg.revisaErros(g); }catch(e){ console.error(e); } } }; }
+/* fim: primeiro a cena (vitória ou derrota), depois o resultado de sempre */
+Jg.bosFim=function(win){ const g=Jg.g; if(!g||g.tipo!=='bos') return; clearTimeout(Jg._to); win=!!win&&g.hit>=g.n;
+  const est=win?(g.vidas>=4?3:g.vidas>=2?2:1):1, xp=g.hit*4+(win?15:0)+g.vidas*3, rec=Jg.grava(g.s.id,g.hit,false,xp);
+  g.fala=win?Jg.bosFala('v'):'Ha! Eu venci. Estude e volte!'; Jg._bsF={g:g,win:win,est:est,xp:xp,rec:rec}; Jg.g=null;
+  const nm=g.s.nome.replace(/^Chefão: /,''), faltam=g.n-g.hit, titulo=win?(est===3?'Domínio total':est===2?'Vitória sólida':'Vitória suada'):'O chefão venceu desta vez';
+  const estrelas=win?'<div class="bs-m" role="img" aria-label="'+est+' de 3 estrelas">'+[1,2,3].map(n=>'<span class="'+(n<=est?'on':'')+'" style="--d:'+(600+n*260)+'ms">'+Jg.svg('star')+'</span>').join('')+'</div>':'';
+  const sts='<ul class="bs-st"><li><b>'+g.hit+' de '+g.n+'</b><span>golpes certeiros</span></li><li><b>'+g.vidas+' de '+Jg.BOS_MAX+'</b><span>energia restante</span></li><li><b>'+g.melhor+'</b><span>melhor sequência</span></li></ul>';
+  const msg=win?'Você derrubou o chefão de <b>'+UI.esc(nm)+'</b>. Cada golpe foi uma questão que você acertou: o chefão caiu porque você aprendeu.':'O chefão de <b>'+UI.esc(nm)+'</b> ainda tem '+D.plural(faltam,'segmento de vida','segmentos de vida')+'. Os seus erros viram revisão: volte mais forte.';
+  Jg.tela('<div class="bs-vit">'+Jg.bosArena(Object.assign({},g,{hit:win?g.n:g.hit}),true).replace('class="bs-arena bs-end"','class="bs-arena bs-end '+(win?'bs-ko':'bs-lose')+'"')+
+    '<h2 class="bs-ban '+(win?'w':'l')+'">'+(win?'Chefão derrotado!':'Você caiu!')+'</h2><p class="bs-tt">'+titulo+'</p>'+estrelas+sts+'<p class="bs-msg">'+msg+'</p>'+
+    '<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="'+(win?'bsv':'ini:bos:'+g.s.id)+'">'+(win?'Ver resultado e XP':'Tentar de novo')+'</button>'+(win?'':'<button type="button" class="jg-btn g" data-jg="bsv">Ver o que errei</button>')+'</div></div>');
+  Jg.bosSom(win?'win':'lose'); if(win){ const mm=()=>document.querySelector('.bs-m')||document.getElementById('bs-boss'); [200,900,1700].forEach(d=>setTimeout(()=>{ if(Jg._bsF&&document.querySelector('.bs-vit')) Jg.burst(mm(),18); },d)); } };
+Jg.bosCont=function(){ const F=Jg._bsF; if(!F) return; Jg._bsF=null; const g=F.g, win=F.win;
+  Jg.fimTela({titulo:win?'Chefão derrotado':'O chefão venceu desta vez',est:F.est,xp:F.xp,rec:F.rec,antes:g.antes,de:'bos:'+g.s.id,nota:g.s.nota||'',reverT:g.err.length?'Para rever':'',
+    stats:[['acertos',g.hit],['energia',g.vidas],['melhor sequência',g.melhor]],rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.q.length>140?x.q.slice(0,140)+'…':x.q)+'</b><span>'+UI.esc('ABCDE'[x.ok]+') '+x.alt[x.ok])+'</span></li>').join(''),extra:''});
+  if(g.err.length){ try{ Jg.revisaErros(g); }catch(e){ console.error(e); } } };
 /* cartão no topo de Jogar */
 Jg.bosCard=function(){ const L=Jg.bosSets(); if(!L.length) return '';
-  return UI.card({id:'jg-bos',title:'Chefão da semana',sum:'Seu ponto fraco vira um chefão',body:'<p class="sub">Cada acerto tira vida do chefão; cada erro custa uma das suas 3 vidas. As questões são do banco, as que você mais errou vêm primeiro.</p><ul class="jg-l">'+
+  return UI.card({id:'jg-bos',title:'Chefão da semana',sum:'Seu ponto fraco vira um chefão',body:'<p class="sub">Cada acerto fere o chefão e o enfraquece em 3 fases; cada erro faz ele contra-atacar e custa 1 das suas 5 energias. Acertou todas, ele cai. As questões são do banco, as que você mais errou vêm primeiro.</p><ul class="jg-l">'+
     L.map(s=>'<li class="jp-w"><button type="button" class="jp" data-jg="abrir:bos:'+s.id+'">'+Jg.gi('bos','sm')+'<span class="jp-t"><b>'+UI.esc(s.nome)+'</b><small>'+UI.esc(s.desc)+'</small><em>'+Jg.recTxt('bos',s.id)+'</em></span><span class="jp-go">'+Jg.svg('play')+'</span></button></li>').join('')+'</ul>'}); };
-{ const css=document.createElement('style'); css.textContent='.bs-boss{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 14px}.bs-svg{width:132px;height:auto;animation:bsf 3s ease-in-out infinite}.bs-nm{font-size:var(--fs-s);font-weight:800;text-align:center;opacity:.85}.bs-hp{width:100%}.bs-hp i{background:#FF6B6B;transition:width .5s}'+
-  '.bs-b>*{flex-shrink:0}.bs-hr{display:inline-flex;gap:4px;align-items:center}.bs-hr svg{width:16px;height:16px;color:#FF6B6B}.bs-hr .off{opacity:.25}'+
-  '.bs-boss.hit .bs-svg{animation:bsh .45s}.bs-boss.atk .bs-svg{animation:bsa .45s}@keyframes bsf{50%{transform:translateY(-4px)}}@keyframes bsh{20%{transform:translateX(-8px) rotate(-4deg);filter:brightness(1.6)}60%{transform:translateX(6px)}}@keyframes bsa{30%{transform:scale(1.14)}}'+
-  '@media(prefers-reduced-motion:reduce){.bs-svg,.bs-boss.hit .bs-svg,.bs-boss.atk .bs-svg{animation:none}}'; document.head.appendChild(css); }
+{ const css=document.createElement('style'); css.textContent=
+'.bs-b>*{flex-shrink:0}.bs-hr{display:inline-flex;gap:4px;align-items:center}.bs-hr svg{width:20px;height:20px;color:#FF6B6B}.bs-hr .off{opacity:.22}'+
+'.bs-arena{position:relative;border-radius:20px;padding:10px 14px 14px;background:radial-gradient(120% 90% at 50% 0%,#3A2A8C,#150F3A);color:#fff;overflow:hidden;margin:6px 0 14px}'+
+'.bs-arena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(255,40,40,.6));opacity:0}'+
+'.bs-say{min-height:40px;display:flex;justify-content:center;align-items:flex-end}.bs-say span{background:#fff;color:#140D3F;font-weight:700;font-size:var(--fs-s);padding:7px 12px;border-radius:14px;max-width:94%;text-align:center;position:relative;line-height:1.25}.bs-say span::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}'+
+'.bs-boss{display:flex;justify-content:center;margin:12px 0 4px}.bs-svg{width:min(210px,58vw);height:auto;transform-origin:50% 90%;transition:scale .7s,rotate .7s,filter .7s;animation:bsf 3s ease-in-out infinite}'+
+'.bs-svg .a1,.bs-svg .a2,.bs-svg .a3,.bs-svg .av,.bs-svg .g2,.bs-svg .g3{display:none}'+
+'[data-f="1"] .a1,[data-f="2"] .a2,[data-f="2"] .g2,[data-f="3"] .a3,[data-f="3"] .g2,[data-f="3"] .g3,[data-f="v"] .av,[data-f="v"] .g2,[data-f="v"] .g3{display:inline}'+
+'[data-f="2"] .bs-svg{scale:.94;filter:saturate(.85)}[data-f="3"] .bs-svg{scale:.86;rotate:-5deg;filter:saturate(.6) brightness(.95)}[data-f="v"] .bs-svg{scale:.8;filter:saturate(.4) brightness(.9)}'+
+'[data-f="v"] .bs-sts,.bs-sts{animation:bsbl 1s steps(2) infinite}'+
+'.bs-nm{text-align:center;font-weight:800;font-size:var(--fs-s)}.bs-nm small{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.16);font-weight:700}'+
+'.bs-hp{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin:10px 0 8px}.bs-hp i{height:13px;border-radius:4px;background:#FF6B6B;transition:background .4s,transform .4s}.bs-hp i.off{background:rgba(255,255,255,.14);transform:scaleY(.55)}'+
+'.bs-me{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;opacity:.95}'+
+'.bs-pop{position:absolute;font-size:26px;font-weight:900;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.5);animation:bspop 1s ease-out forwards;z-index:3}'+
+'.bs-arena.hit .bs-svg{animation:bsh .5s}.bs-arena.atk .bs-svg{animation:bsa .55s}.bs-arena.ph .bs-svg{animation:bsph .8s}.bs-arena.atk{animation:bssh .45s}.bs-arena.atk::after{animation:bsv .6s}.bs-arena.atk .bs-hr{animation:bssh .45s}'+
+'.bs-end .bs-svg{animation:none}.bs-ko .bs-svg{animation:bsko 1.3s ease-in forwards}.bs-lose .bs-svg{animation:bsf 2s ease-in-out infinite}.bs-ko::before{content:"";position:absolute;left:50%;top:-30%;width:150%;aspect-ratio:1;margin-left:-75%;background:repeating-conic-gradient(rgba(212,242,90,.20) 0 9deg,transparent 9deg 18deg);animation:bsrot 16s linear infinite;pointer-events:none}'+
+'.bs-vit{text-align:center}.bs-ban{margin:4px 0 0;font-size:28px;font-weight:900;animation:bspin .6s .4s both}.bs-ban.w{color:#9BB82E}.bs-ban.l{color:#E0457B}.bs-tt{margin:2px 0 8px;font-weight:700;opacity:.8}'+
+'.bs-m{display:flex;justify-content:center;gap:8px;margin:6px 0 10px}.bs-m span{width:46px;height:46px;color:rgba(128,128,128,.28)}.bs-m span svg{width:100%;height:100%}.bs-m span.on{color:#FFC857;animation:bsstar .55s var(--d) both}'+
+'.bs-st{list-style:none;padding:0;margin:8px 0;display:flex;gap:8px;justify-content:center}.bs-st li{flex:1;padding:8px 4px;border-radius:12px;background:rgba(124,102,255,.12);display:flex;flex-direction:column;gap:2px}.bs-st b{font-size:18px}.bs-st span{font-size:11px;opacity:.75}.bs-msg{margin:8px 4px 12px;line-height:1.4}'+
+'@keyframes bsf{50%{translate:0 -5px}}@keyframes bsbl{50%{opacity:.25}}@keyframes bsh{20%{translate:-12px 0;filter:brightness(2.2)}50%{translate:9px 0}80%{translate:-4px 0}}@keyframes bsa{30%{scale:1.28;translate:0 16px;filter:drop-shadow(0 0 18px #ff3b3b)}}@keyframes bsph{40%{filter:brightness(2.4) saturate(2);scale:1.1}}'+
+'@keyframes bssh{20%{translate:-7px 0}40%{translate:7px 0}60%{translate:-4px 0}80%{translate:3px 0}}@keyframes bsv{0%{opacity:0}30%{opacity:1}100%{opacity:0}}@keyframes bspop{0%{opacity:0;translate:0 10px}20%{opacity:1}100%{opacity:0;translate:0 -50px}}'+
+'@keyframes bsko{0%{}40%{translate:0 -12px;rotate:-8deg}100%{translate:0 30px;rotate:78deg;scale:.8}}@keyframes bsrot{to{rotate:360deg}}@keyframes bspin{0%{scale:.3;opacity:0}70%{scale:1.15}100%{scale:1;opacity:1}}@keyframes bsstar{0%{scale:0;rotate:-90deg}70%{scale:1.35}100%{scale:1}}'+
+'@media(prefers-reduced-motion:reduce){.bs-svg,.bs-arena,.bs-arena *,.bs-ko::before,.bs-ban,.bs-m span,.bs-sts{animation:none!important}}'; document.head.appendChild(css); }
 /* ===== TRIBUNAL DA ÉTICA: um caso curto; você absolve ou condena e escolhe a regra do Código de Ética que justifica ===== */
 Jg.NOME.tb='Tribunal da ética';
 Jg.TB_R={r9:'Art. 9º · Sigilo e confidencialidade',r10:'Art. 10 · Quebra do sigilo só pelo menor prejuízo e com o estritamente necessário',r8:'Art. 8º · Autorização dos responsáveis para atender criança ou adolescente',r13:'Art. 13 · Aos responsáveis, só o estritamente essencial',r14:'Art. 14 · Informar o usuário sobre registro e observação',r15:'Art. 15 · Destino dos arquivos confidenciais',r12:'Art. 12 · Em equipe, registrar só o necessário',r16:'Art. 16 · Ética em estudos e pesquisas',r20:'Art. 20 · Regras para divulgar serviços',r6:'Art. 6º · Encaminhar o que foge ao campo e compartilhar só o relevante',r4:'Art. 4º · Valor informado antes do início',r2:'Art. 2º · Vedações ao psicólogo',r18:'Art. 18 · Instrumentos psicológicos não vão a leigos'};
