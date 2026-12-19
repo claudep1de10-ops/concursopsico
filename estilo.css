@@ -1337,3 +1337,24 @@ html .tag{box-shadow:none}
   html[data-menu=aberto] .nav button:not(.brand) span{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
   html[data-menu=aberto] body::before{content:"";position:fixed;inset:0;z-index:35;background:rgba(14,14,20,.32)}
 }
+
+/* ===== Nave do edital (fliperama): arena por toque; o deslize lateral das abas já é bloqueado pelo .jg do jogo ===== */
+.nv-q{flex:none;max-height:26vh;overflow:auto;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.nv-q small{display:block;font-size:var(--fs-s);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#D4F25A}
+.nv-q p{margin:2px 0 0;font-size:var(--fs-b);font-weight:700;line-height:1.35}
+.nv-arena{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;min-height:240px}
+.nv-arena.ruim{border-color:#FF6B6B}
+.nv-card{position:absolute;left:0;top:0;box-sizing:border-box;padding:10px 12px;border-radius:16px;border-left:6px solid var(--c,#8C7BFF);background:#fff;color:#140D3F;font-size:14px;font-weight:700;line-height:1.28;overflow-wrap:anywhere;box-shadow:0 10px 24px -12px rgba(0,0,0,.7);will-change:transform;pointer-events:none}
+.nv-card.ok{background:#D4F25A;box-shadow:0 0 0 3px #D4F25A,0 0 26px rgba(212,242,90,.7)}
+.nv-card.cert{background:#EFFAC4;box-shadow:0 0 0 3px #D4F25A,0 0 26px rgba(212,242,90,.7)}
+.nv-card.mal{background:#FFD9D9;box-shadow:0 0 0 3px #FF6B6B}
+.nv-card.sai{opacity:0;transition:opacity .2s}
+.nv-line{position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(255,255,255,.28);pointer-events:none}
+.nv-ship{position:absolute;left:0;top:0;width:56px;height:56px;will-change:transform;pointer-events:none;z-index:2}
+.nv-ship svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 14px rgba(140,123,255,.8))}
+.nv-b{position:absolute;left:0;top:0;width:8px;height:22px;margin-left:-4px;border-radius:4px;background:#D4F25A;box-shadow:0 0 12px #D4F25A;will-change:transform;pointer-events:none;z-index:1}
+.nv-msg{position:absolute;left:10px;right:10px;top:10px;z-index:3;pointer-events:none;margin:0}
+.nv-msg[hidden]{display:none}
+.nv-fire{flex:none;width:100%;min-height:68px;border-radius:20px;border:0;background:#D4F25A;color:#140D3F;font:inherit;font-size:var(--fs-t);font-weight:800;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.nv-fire:active{filter:brightness(.92);transform:scale(.985)}
+@media(min-width:700px){.nv-card{font-size:15px}}
