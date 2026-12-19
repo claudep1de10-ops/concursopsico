@@ -1372,3 +1372,22 @@ html .tag{box-shadow:none}
 .nv-msg[hidden]{display:none}
 @media(min-width:700px){.nv-card{font-size:18px}}
 .jg:has(.nv-arena){touch-action:none;overscroll-behavior:none}
+
+/* ===== Chuva de termos: termos caem, o jogador arrasta cada um para a caixa certa ===== */
+.ch-arena::after{display:none}
+.ch-boxes{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;z-index:2}
+.ch-box{flex:1;min-width:0;min-height:68px;box-sizing:border-box;padding:8px 6px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:16px;border:2px solid var(--c,#8C7BFF);background:var(--cb,rgba(140,123,255,.24));transition:background .12s,border-color .12s}
+.ch-box b{font-size:14px;font-weight:800;line-height:1.15;color:#fff;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.ch-box.sobre{background:var(--c,#8C7BFF)}
+.ch-box.sobre b{color:#140D3F}
+.ch-box.ok{background:#D4F25A;border-color:#D4F25A}
+.ch-box.ok b{color:#140D3F}
+.ch-box.mal{background:#FF6B6B;border-color:#FF6B6B}
+.ch-t{position:absolute;left:0;top:0;box-sizing:border-box;padding:10px 12px;border-radius:16px;border-left:6px solid #D9D3F7;background:#fff;color:#140D3F;font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;box-shadow:0 10px 24px -12px rgba(0,0,0,.7);will-change:transform;pointer-events:none;z-index:1}
+.ch-t.arrasta{z-index:3;box-shadow:0 0 0 3px #fff,0 16px 30px -10px rgba(0,0,0,.8)}
+.ch-t.sai{opacity:0;transition:opacity .2s}
+.ch-arena.peq .ch-t{font-size:15px;padding:9px 10px}
+.ch-arena.peq .ch-box b{font-size:13px}
+.ch-q.ok{border-color:#D4F25A;background:rgba(212,242,90,.16)}
+.ch-q.no{border-color:#FF6B6B;background:rgba(255,107,107,.16)}
+@media(min-width:700px){.ch-t{font-size:18px}.ch-box b{font-size:16px}}
