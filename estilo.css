@@ -1347,7 +1347,10 @@ html .tag{box-shadow:none}
 .nv-card.ok{background:#D4F25A;box-shadow:0 0 0 3px #D4F25A,0 0 26px rgba(212,242,90,.7)}
 .nv-card.cert{background:#EFFAC4;box-shadow:0 0 0 3px #D4F25A,0 0 26px rgba(212,242,90,.7)}
 .nv-card.mal{background:#FFD9D9;box-shadow:0 0 0 3px #FF6B6B}
-.nv-card.sai{opacity:0;transition:opacity .2s}
+.nv-card.sai,.nv-it.sai{opacity:0;transition:opacity .2s}
+.nv-it{position:absolute;left:0;top:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#fff;will-change:transform;pointer-events:none;box-shadow:0 0 0 4px #D4F25A,0 8px 18px -8px rgba(0,0,0,.7)}
+.nv-it.bad{box-shadow:0 0 0 4px #FF6B6B,0 8px 18px -8px rgba(0,0,0,.7)}
+.nv-it svg{width:40px;height:40px;display:block}
 .nv-line{position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(255,255,255,.28);pointer-events:none}
 .nv-ship{position:absolute;left:0;top:0;width:56px;height:56px;will-change:transform;pointer-events:none;z-index:2}
 .nv-ship svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 14px rgba(140,123,255,.8))}
