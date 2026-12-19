@@ -1355,15 +1355,18 @@ html .tag{box-shadow:none}
 .nv-ship{position:absolute;left:0;top:0;width:56px;height:56px;will-change:transform;pointer-events:none;z-index:2}
 .nv-ship svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 14px rgba(140,123,255,.8))}
 .nv-b{position:absolute;left:0;top:0;width:8px;height:22px;margin-left:-4px;border-radius:4px;background:#FF6B6B;box-shadow:0 0 12px #FF6B6B;will-change:transform;pointer-events:none;z-index:1}
-.nv-b.p{width:16px;height:44px;margin-left:-8px;border-radius:8px;background:linear-gradient(0deg,#D4F25A,rgba(212,242,90,.35));box-shadow:0 0 16px #D4F25A}
-.nv-bts{flex:none;display:flex;gap:12px;margin-top:8px;padding-bottom:6px}
+.nv-b.p{background:#D4F25A;box-shadow:0 0 12px #D4F25A}
+.nv-bts{flex:none;display:flex;gap:14px;margin:8px auto 0;padding:0 6px 6px;width:100%;max-width:560px;box-sizing:border-box}
 .nv-btn{flex:1;min-height:62px;border:0;border-radius:18px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:transform .06s,box-shadow .06s}
 .nv-btn b{font-size:19px;font-weight:800;letter-spacing:.05em}
-.nv-btn small{font-size:12px;font-weight:700;opacity:.8}
+.nv-btn small{font-size:14px;font-weight:700;opacity:.85}
+.nv-col{position:absolute;left:0;top:0;bottom:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.07));border-left:1px dashed rgba(255,255,255,.16);border-right:1px dashed rgba(255,255,255,.16)}
+.nv-card.tg,.nv-it.tg{outline:3px dashed rgba(255,255,255,.9);outline-offset:4px}
+.jg:has(.nv-arena) .jg-ht span{display:none}
 .nv-btn.pg{background:#D4F25A;color:#1A1442;box-shadow:0 5px 0 #9DB83A}
 .nv-btn.at{background:#FF6B6B;color:#fff;box-shadow:0 5px 0 #C94444}
 .nv-btn.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35);filter:brightness(1.08)}
-.nv-msg{position:absolute;left:10px;right:10px;top:10px;z-index:3;pointer-events:none;margin:0}
+.nv-msg{position:absolute;left:10px;right:10px;top:auto;bottom:76px;z-index:3;pointer-events:none;margin:0}
 .nv-msg[hidden]{display:none}
 @media(min-width:700px){.nv-card{font-size:18px}}
 .jg:has(.nv-arena){touch-action:none;overscroll-behavior:none}
