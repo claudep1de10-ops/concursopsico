@@ -1322,3 +1322,18 @@ html[data-tema=noite] .bar{background:#2C2C3A}
 
 /* etiquetas: informação, não botão */
 html .tag{box-shadow:none}
+
+
+/* MENU LATERAL RECOLHÍVEL (iPad deitado): só ícones; ao tocar em "Meta" abre por cima do conteúdo */
+@media (min-width:900px){
+  :root{--side-w:76px;--side-open:240px}
+  .nav{width:var(--side-w);padding-left:calc(10px + var(--sal));padding-right:10px;overflow:hidden;z-index:40;transition:width .22s ease,box-shadow .22s ease}
+  .nav button.brand{font-size:0;gap:0;justify-content:center;padding:8px 0 16px}
+  .nav button:not(.brand){justify-content:center;gap:0;padding:0}
+  .nav button:not(.brand) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  html[data-menu=aberto] .nav{width:var(--side-open);overflow-y:auto;box-shadow:0 0 48px rgba(14,14,20,.28)}
+  html[data-menu=aberto] .nav button.brand{font-size:var(--fs-t);gap:10px;justify-content:flex-start;padding:8px 10px 16px}
+  html[data-menu=aberto] .nav button:not(.brand){justify-content:flex-start;gap:12px;padding:0 14px}
+  html[data-menu=aberto] .nav button:not(.brand) span{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+  html[data-menu=aberto] body::before{content:"";position:fixed;inset:0;z-index:35;background:rgba(14,14,20,.32)}
+}

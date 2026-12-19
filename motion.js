@@ -189,19 +189,31 @@ function deslize(dir){ const ab=Data.tabs.filter(t=>!SEM_BARRA[t.id]), t=ab.find
   const k=ab.indexOf(t)+dir; if(k<0||k>=ab.length) return; const n=ab[k];
   App.act('tab',n.id); if(dir<0&&n.subs&&n.subs.length>1) App.act('sub',n.subs[n.subs.length-1][0]); }
 let sw=null;
-const BLOQ='input,textarea,select,canvas,video,iframe,[contenteditable],.subtabs,[data-mo-drag],.jg,.ds-card,.tmw,.des-cv,.tb,.tbl-wrap,.ov,#layer,#nav,.nav,.head';
+const BLOQ='input,textarea,select,canvas,video,iframe,[contenteditable],.subtabs,[data-mo-drag],.jg,.ds-card,.tmw,.des-cv,.tb,.tbl-wrap,.ov,#layer,#nav,.nav';
 function bloqueado(el){ if(!el||!el.closest||el.closest(BLOQ)) return true;
   for(let e=el;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){ if(e.scrollWidth>e.clientWidth+4){ const o=getComputedStyle(e).overflowX; if(o==='auto'||o==='scroll') return true; } }
   return false; }
-document.addEventListener('touchstart',e=>{ sw=null; if(e.touches.length!==1||document.documentElement.dataset.imersivo) return; const t=e.touches[0];
+document.addEventListener('touchstart',e=>{ sw=null; if(e.touches.length!==1||document.documentElement.dataset.imersivo||document.documentElement.dataset.menu) return; const t=e.touches[0];
   if(t.clientX<24||t.clientX>window.innerWidth-24||bloqueado(e.target)) return; sw={x:t.clientX,y:t.clientY,t:Date.now()}; },{passive:true});
-document.addEventListener('touchmove',e=>{ if(sw&&e.touches.length>1) sw=null; },{passive:true});
+document.addEventListener('touchmove',e=>{ if(!sw) return; if(e.touches.length>1){ sw=null; return; } const t=e.touches[0], ax=Math.abs(t.clientX-sw.x), ay=Math.abs(t.clientY-sw.y); if(ay>45&&ay>ax) sw=null; },{passive:true});
 document.addEventListener('touchcancel',()=>{ sw=null; },{passive:true});
 document.addEventListener('touchend',e=>{ if(!sw) return; const s=sw; sw=null; const t=e.changedTouches[0]; if(!t) return;
-  const dx=t.clientX-s.x, dy=t.clientY-s.y; if(Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2||Date.now()-s.t>800) return;
+  const dx=t.clientX-s.x, dy=t.clientY-s.y; if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-s.t>1000) return;
   const L=document.getElementById('layer'); if((L&&L.children.length)||(S.detail&&S.detail[S.tab])||String(window.getSelection?window.getSelection():'')) return;
   try{ deslize(dx<0?1:-1); }catch(x){ console.error(x); } },{passive:true});
 
+
+/* =====================================================================
+   7. Menu lateral recolhível (iPad deitado, a partir de 900px): fica só com ícones; toque em "Meta" abre por cima do conteúdo
+   ===================================================================== */
+const MQ_MENU=window.matchMedia('(min-width:900px)');
+const menuAberto=()=>document.documentElement.dataset.menu==='aberto';
+function menuAbrir(a){ const h=document.documentElement; if(a) h.dataset.menu='aberto'; else delete h.dataset.menu; }
+document.addEventListener('click',e=>{ if(!MQ_MENU.matches||!e.target.closest) return;
+  if(e.target.closest('#nav .brand')){ e.stopImmediatePropagation(); e.preventDefault(); menuAbrir(!menuAberto()); return; }
+  if(!menuAberto()) return;
+  if(e.target.closest('#nav button')) setTimeout(()=>menuAbrir(false),0); else if(!e.target.closest('#nav')) menuAbrir(false); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&menuAberto()) menuAbrir(false); });
 
 window.Movimento={previsao:contas,medidor:gaugeHTML};
 
