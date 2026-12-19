@@ -379,7 +379,7 @@ const css=document.createElement('style'); css.textContent=base+'@media(prefers-
 
 /* =====================================================================
    NAVE DO EDITAL (fliperama 1 de 4)
-   A pergunta fica no topo; as 4 alternativas descem em fila. A nave desliza de lado e atira.
+   A pergunta fica no topo; 3 alternativas (1 certa, 2 erradas) descem em fila. Arraste a nave, ou toque onde quer: ela vai até lá e atira.
    Perde vida: acertar uma alternativa errada, ou deixar a certa chegar à linha da nave.
    Conteúdo: só BANCO_QUESTOES (gabarito em "g", assunto em "a"). Recorde, XP, metas e conquistas usam o Jg.grava.
    Erros voltam para Revisar › Erros pelo mesmo Jg.revisaErros dos outros jogos (origem "jogo").
@@ -391,7 +391,7 @@ const E=s=>UI.esc(s);
 const RM=()=>{ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const NOTA='Vem do banco de questões da plataforma. O gabarito é o do banco: em caso de dúvida, confira na prova original.';
-const LE=360, LA=150, RODADA=15;   /* enunciado e alternativas curtos o bastante para ler em voo */
+const LE=140, LA=50, RODADA=15;   /* enunciado e alternativas curtos o bastante para ler em voo (ajuste aqui se faltar/sobrar pergunta) */
 const DEP=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i,
   REF=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
 
@@ -410,15 +410,15 @@ Jg.navBase=function(){ const B=window.BANCO_QUESTOES; if(!B||!Array.isArray(B.qu
   const L=[]; B.questoes.forEach(x=>{ if(!x||x.tb||!x.a||!x.id||!Array.isArray(x.alt)||x.alt.length<4||typeof x.e!=='string'||x.e.length>LE||DEP.test(x.e)||Jg.DES_NEG.test(x.e)) return;
     const gi='ABCDE'.indexOf(x.g), c=x.alt[gi]; if(gi<0||typeof c!=='string'||!c||c.length>LA||REF.test(c)||!findAssunto(x.a)) return;
     const vis={}; vis[c]=1; const pool=x.alt.filter((a,i)=>{ if(i===gi||typeof a!=='string'||!a||a.length>LA||REF.test(a)||vis[a]) return false; vis[a]=1; return true; });
-    if(pool.length<3) return; L.push({k:x.id,a:x.a,q:x.e,c:c,pool:pool}); });
+    if(pool.length<2) return; L.push({k:x.id,a:x.a,q:x.e,c:c,pool:pool}); });
   Jg._navB={src:B,L:L}; return L; };
-Jg.navSets=function(){ const B=Jg.navBase(); if(B.length<8) return [];
+Jg.navSets=function(){ const B=Jg.navBase(); if(B.length<6) return [];
   const L=[{id:'n-mix',nome:'Mistura de assuntos',desc:'Um assunto diferente a cada pergunta, de todos os eixos.',nota:NOTA,itens:()=>Jg.navBase()}], por={};
   B.forEach(x=>{ (por[x.a]=por[x.a]||[]).push(x); });
   ['esp','pol','por'].forEach(e=>{ if(!Data.eixos[e]) return;
     const f=()=>Jg.navBase().filter(x=>{ const a=findAssunto(x.a); return a&&a.eixo===e; });
-    if(f().length>=8) L.push({id:'n-e-'+e,nome:Data.eixos[e].curto,desc:'Assuntos misturados deste eixo.',nota:NOTA,itens:f});
-    Data.eixos[e].assuntos.forEach(a=>{ const it=por[a[0]]; if(it&&it.length>=8) L.push({id:'n-'+a[0],nome:a[1],desc:D.plural(it.length,'pergunta','perguntas')+' de provas anteriores.',nota:NOTA,a:a[0],banco:true,eixo:e,itens:()=>it}); }); });
+    if(f().length>=6) L.push({id:'n-e-'+e,nome:Data.eixos[e].curto,desc:'Assuntos misturados deste eixo.',nota:NOTA,itens:f});
+    Data.eixos[e].assuntos.forEach(a=>{ const it=por[a[0]]; if(it&&it.length>=6) L.push({id:'n-'+a[0],nome:a[1],desc:D.plural(it.length,'pergunta','perguntas')+' de provas anteriores.',nota:NOTA,a:a[0],banco:true,eixo:e,itens:()=>it}); }); });
   return L; };
 /* rodízio entre assuntos, dando preferência às perguntas vistas há mais tempo */
 Jg.navRod=function(pool,n){ const V=Jg.est().nv||{}, G={}; pool.forEach(x=>{ (G[x.a]=G[x.a]||[]).push(x); });
@@ -429,19 +429,18 @@ Jg.navRod=function(pool,n){ const V=Jg.est().nv||{}, G={}; pool.forEach(x=>{ (G[
 Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
   if(base.length<6){ Jg.tela('<p class="jg-dica">Ainda não há questões suficientes neste tema.</p>'); return; }
   try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(e){}
-  const fila=base.map(it=>Object.assign({},it,{alts:Jg.shuffle([{t:it.c,ok:1}].concat(Jg.shuffle(it.pool.slice()).slice(0,3).map(t=>({t:t,ok:0}))))}));
+  const fila=base.map(it=>Object.assign({},it,{alts:Jg.shuffle([{t:it.c,ok:1}].concat(Jg.shuffle(it.pool.slice()).slice(0,2).map(t=>({t:t,ok:0}))))}));
   const g=Jg.g={tipo:'nav',s:s,fila:fila,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],antes:Jg.nivel(),fase:'cd',cards:[],bul:[],spawn:[],lastC:null,lastCol:[null,null],nextCol:0,cols:2,
     espera:0,vel:60,cool:0,last:null,raf:0,W:0,H:0,sx:0,tx:0,mn:0,mx:0,sy:0,lineY:0,cw:200,drag:null,key:0,msgT:0};
   Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span></div>'+
-    '<div class="nv-q" id="nv-q"><small id="nv-a"></small><p id="nv-e"></p></div>'+
+    '<div class="nv-q" id="nv-q"><p id="nv-e"></p></div>'+
     '<div class="jg-campo nv-arena" id="nv-ar" data-mo-drag>'+
       '<p class="jg-dica nv-msg" id="jg-m" role="status" aria-live="polite" hidden></p><div class="nv-line" id="nv-ln" aria-hidden="true"></div>'+
       '<div class="nv-ship" id="nv-ship" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4c8 9 11 20 11 30l8 11v8l-10-4H23l-10 4v-8l8-11C21 24 24 13 32 4z" fill="#8C7BFF" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="27" r="6" fill="#D4F25A"/><path d="M26 53h12l-6 9z" fill="#FFC857"/></svg></div>'+
-      '<div class="jg-cd" id="jg-cd" aria-hidden="true"></div></div>'+
-    '<button type="button" class="nv-fire" id="nv-fire" aria-label="Atirar">Atirar</button>',true);
+      '<div class="jg-cd" id="jg-cd" aria-hidden="true"></div></div>',true);
   g.ar=document.getElementById('nv-ar'); g.shipEl=document.getElementById('nv-ship');
   Jg.navMede(g); g.sx=g.tx=g.W/2; Jg.navNave(g); Jg.navLiga(g); Jg.navQ(g);
-  Jg.navMsg('Arraste para mover a nave. Toque ou use o botão para atirar. Atire só na certa: a bala acerta a primeira alternativa que encontrar.',8);
+  Jg.navMsg('Toque onde quer atirar. Só na certa.',5);
   Jg.navCont(['3','2','1','Vai'],0); };
 Jg.navMede=function(g){ const ar=g.ar; if(!ar) return; g.W=ar.clientWidth; g.H=ar.clientHeight; g.sy=Math.max(120,g.H-62); g.lineY=g.sy-6;
   g.cols=g.W>=320?2:1; g.cw=g.cols===2?Math.round(clamp((g.W-24)/2,140,340)):Math.max(120,g.W-16); g.mn=30; g.mx=Math.max(30,g.W-30); g.tx=clamp(g.tx,g.mn,g.mx); g.sx=clamp(g.sx,g.mn,g.mx);
@@ -453,13 +452,13 @@ Jg.navHud=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; const v=docum
   if(g.seq>=2){ cb.hidden=false; cb.innerHTML=Jg.svg('flame')+'Combo x'+g.seq; cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); } else cb.hidden=true; };
 /* pergunta no topo (ainda sem alternativas) */
 Jg.navQ=function(g){ const it=g.fila[g.i]; g.cards.forEach(c=>c.el.remove()); g.cards=[]; g.spawn=[]; g.lastC=null; g.lastCol=[null,null]; g.fase='cd';
-  const as=findAssunto(it.a), a=document.getElementById('nv-a'), e=document.getElementById('nv-e'), q=document.getElementById('nv-q'); if(a) a.textContent=as?as.a[1]:''; if(e) e.textContent=it.q; if(q) q.scrollTop=0;
+  const e=document.getElementById('nv-e'), q=document.getElementById('nv-q'); if(e) e.textContent=it.q; if(q) q.scrollTop=0;
   const j=Jg.est(); (j.nv=j.nv||{})[it.k]=Date.now(); Jg.navHud(); };
 Jg.navCont=function(a,i){ const g=Jg.g, e=document.getElementById('jg-cd'); if(!g||g.tipo!=='nav'||!e) return;
   if(i>=a.length){ e.textContent=''; g.last=null; Jg.navLanca(g,.25); g.raf=requestAnimationFrame(Jg.navLoop); return; }
   e.textContent=a[i]; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som(i<3?'tick':'vai'); Jg._to=Jg.to(()=>Jg.navCont(a,i+1),i<3?700:450); };
 /* começa a descida das alternativas; a cada pergunta a fila fica mais rápida (um pouco menos com "reduzir movimento") */
-Jg.navLanca=function(g,esp){ const it=g.fila[g.i], T=Math.max(4,7.6-.26*g.i)*(RM()?1.25:1); g.fase='jogo'; g.spawn=it.alts.slice(); g.lastC=null; g.lastCol=[null,null]; g.nextCol=Math.floor(Math.random()*g.cols); g.espera=esp; g.vel=(g.lineY+70)/T; };
+Jg.navLanca=function(g,esp){ const it=g.fila[g.i], T=Math.max(9,14-.35*g.i)*(RM()?1.25:1); g.fase='jogo'; g.spawn=it.alts.slice(); g.lastC=null; g.lastCol=[null,null]; g.nextCol=Math.floor(Math.random()*g.cols); g.espera=esp; g.vel=(g.lineY+70)/T; };
 Jg.navCarta=function(g,a,y,col){ const el=document.createElement('div'), it=g.fila[g.i], k=Math.max(0,it.alts.indexOf(a)); el.className='nv-card'; el.style.width=g.cw+'px'; el.style.setProperty('--c',Jg.COR[k%4]); el.textContent=a.t;
   g.ar.insertBefore(el,g.shipEl); const h=el.offsetHeight; if(col==null){ col=g.nextCol; g.nextCol=g.cols===2?1-col:0; }
   const folga=Math.max(0,g.W-16-g.cols*g.cw), x=g.cols===2?(col===0?8:g.W-8-g.cw)+(col===0?1:-1)*Math.random()*Math.min(14,folga/2):8;
@@ -468,7 +467,9 @@ Jg.navPos=function(c){ c.el.style.transform='translate3d('+c.x+'px,'+Math.round(
 Jg.navTiro=function(){ const g=Jg.g; if(!g||g.tipo!=='nav'||Jg.pz||g.fase!=='jogo'||g.cool>0||g.bul.length>=3) return; g.cool=.22;
   if(g.msgT>0) Jg.navMsg('');
   const el=document.createElement('i'); el.className='nv-b'; g.ar.insertBefore(el,g.shipEl); const b={el:el,x:g.sx,y:g.sy,py:g.sy}; g.bul.push(b); el.style.transform='translate3d('+Math.round(b.x)+'px,'+Math.round(b.y)+'px,0)'; };
-Jg.navLimpaTiros=function(g){ g.bul.forEach(b=>b.el.remove()); g.bul=[]; };
+Jg.navLimpaTiros=function(g){ g.bul.forEach(b=>b.el.remove()); g.bul=[]; g.pend=0; };
+/* toque: a nave vai até o ponto tocado e atira ao chegar (a bala só acerta o que estiver na linha dela) */
+Jg.navToque=function(g,cx){ if(Jg.g!==g||Jg.pz||g.fase!=='jogo') return; const r=g.ar.getBoundingClientRect(); g.tx=clamp(cx-r.left,g.mn,g.mx); g.pend=.6; };
 Jg.navSai=function(c){ c.out=true; c.el.classList.add('sai'); const e=c.el; setTimeout(()=>{ if(e.parentNode) e.remove(); },230); };
 
 /* ---------- laço: requestAnimationFrame, passo limitado, pausa congela tudo ---------- */
@@ -483,6 +484,7 @@ Jg.navStep=function(g,dt){
   g.sx+=(g.tx-g.sx)*Math.min(1,dt*18); Jg.navNave(g);
   if(g.msgT>0){ g.msgT-=dt; if(g.msgT<=0) Jg.navMsg(''); }
   if(g.fase!=='jogo') return;
+  if(g.pend>0){ g.pend-=dt; if(Math.abs(g.tx-g.sx)<8&&g.cool<=0){ g.pend=0; Jg.navTiro(); } else if(g.pend<=0) g.pend=0; }
   if(g.espera>0) g.espera-=dt; else if(g.spawn.length){ const pc=g.lastCol[g.nextCol]; if((!g.lastC||g.lastC.y>=-g.lastC.h*.35)&&(!pc||pc.out||pc.y>=12)) g.lastC=Jg.navCarta(g,g.spawn.shift()); }
   const v=g.vel*dt; g.cards.forEach(c=>{ c.y+=v; Jg.navPos(c); });
   for(let k=g.bul.length-1;k>=0;k--){ const b=g.bul[k]; b.py=b.y; b.y-=1500*dt; let hit=null;
@@ -509,7 +511,7 @@ Jg.navErra=function(g,motivo,hit){ if(g.fase!=='jogo') return; g.fase='fb'; cons
   Jg.navMsg((motivo==='tiro'?'Essa não é a certa. ':'A certa passou. ')+'A certa está em verde.'+(g.vidas<=0?' Fim das vidas.':''),0,'no');
   clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; if(g.vidas<=0) return Jg.navFim(); Jg.navProx(g); },Math.min(5200,2600+it.c.length*22)); };
 Jg.navProx=function(g){ if(g.i+1>=g.fila.length) return Jg.navFim(); g.i++; Jg.navQ(g); Jg.navLanca(g,.9); };
-Jg.navFim=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; cancelAnimationFrame(g.raf); if(g.ro) try{ g.ro.disconnect(); }catch(e){}
+Jg.navFim=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; cancelAnimationFrame(g.raf); if(g.off) g.off(); if(g.ro) try{ g.ro.disconnect(); }catch(e){}
   const n=g.fila.length, xp=g.ac*3+Math.min(10,g.mseq)+(g.vidas>0?10:0), pct=g.ac/n, est=g.vidas>0&&pct>=.85?3:pct>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
   Jg.fimTela({titulo:g.vidas>0?(est===3?'Mira certeira':'Rodada completa'):'Fim das vidas',est:est,xp:xp,rec:rec,antes:g.antes,de:'nav:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length],['maior combo','x'+g.mseq]],
@@ -517,17 +519,21 @@ Jg.navFim=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; cancelAnimati
 /* erros voltam para Revisar › Erros (origem "jogo"), no mesmo caminho dos outros jogos */
 { const F=Jg.navFim; Jg.navFim=function(){ const g=Jg.g; F.apply(Jg,arguments); if(g&&!Jg.g&&g.err&&g.err.length){ try{ Jg.revisaErros(g); }catch(e){ console.error(e); } } }; }
 
-/* ---------- controles: arrastar move a nave; toque rápido, segundo dedo ou botão atiram ---------- */
-Jg.navLiga=function(g){ const ar=g.ar, fb=document.getElementById('nv-fire');
+/* ---------- controles: arrastar move a nave (fundo parado); toque rápido manda a nave até o ponto e atira; 2º dedo atira ---------- */
+/* Os eventos do jogo são tratados na janela (fase de captura) e não seguem adiante: assim o deslize lateral de trocar de aba nunca os recebe. */
+Jg.navLiga=function(g){ const ar=g.ar, W=window, O={capture:true,passive:false};
+  const dentro=e=>!!(e.target&&e.target.closest&&e.target.closest('#nv-ar'));
+  const vivo=()=>{ if(Jg.g===g&&document.body.contains(ar)) return true; off(); return false; };
+  const dn=e=>{ if(!dentro(e)||!vivo()) return; e.stopPropagation(); e.preventDefault(); if(Jg.pz) return;
+    if(g.drag){ g.pend=0; Jg.navTiro(); return; }
+    g.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),s0:g.tx,mov:false}; try{ ar.setPointerCapture(e.pointerId); }catch(_){} };
+  const mv=e=>{ const d=g.drag; if(!d||d.id!==e.pointerId||!vivo()) return; e.stopPropagation(); if(Jg.pz) return; const dx=e.clientX-d.x0; if(Math.abs(dx)>10||Math.abs(e.clientY-d.y0)>10) d.mov=true; if(d.mov) g.tx=clamp(d.s0+dx*1.35,g.mn,g.mx); };
+  const up=e=>{ const d=g.drag; if(!d||d.id!==e.pointerId||!vivo()) return; e.stopPropagation(); g.drag=null; if(e.type==='pointerup'&&!d.mov&&performance.now()-d.t0<450) Jg.navToque(g,e.clientX); };
+  const tc=e=>{ if(!e.target||!e.target.closest||!e.target.closest('.jg')||!vivo()) return; e.stopPropagation(); if(e.cancelable&&dentro(e)) e.preventDefault(); };
+  const L=[['pointerdown',dn],['pointermove',mv],['pointerup',up],['pointercancel',up],['touchstart',tc],['touchmove',tc],['touchend',tc],['touchcancel',tc]];
+  function off(){ L.forEach(p=>W.removeEventListener(p[0],p[1],O)); }
+  L.forEach(p=>W.addEventListener(p[0],p[1],O)); g.off=off;
   ar.addEventListener('contextmenu',e=>e.preventDefault());
-  ar.addEventListener('touchmove',e=>{ e.preventDefault(); },{passive:false});
-  ar.addEventListener('pointerdown',e=>{ if(Jg.g!==g||Jg.pz) return; e.preventDefault();
-    if(g.drag){ Jg.navTiro(); return; }
-    g.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),s0:g.tx,mov:false}; try{ ar.setPointerCapture(e.pointerId); }catch(_){} });
-  ar.addEventListener('pointermove',e=>{ const d=g.drag; if(!d||d.id!==e.pointerId||Jg.pz) return; const dx=e.clientX-d.x0; if(Math.abs(dx)>10||Math.abs(e.clientY-d.y0)>10) d.mov=true; g.tx=clamp(d.s0+dx*1.35,g.mn,g.mx); });
-  const solta=e=>{ const d=g.drag; if(!d||d.id!==e.pointerId) return; g.drag=null; if(e.type==='pointerup'&&!d.mov&&performance.now()-d.t0<280) Jg.navTiro(); };
-  ar.addEventListener('pointerup',solta); ar.addEventListener('pointercancel',solta);
-  if(fb){ fb.addEventListener('pointerdown',e=>{ e.preventDefault(); Jg.navTiro(); }); fb.addEventListener('click',e=>e.preventDefault()); }
   if(window.ResizeObserver){ g.ro=new ResizeObserver(()=>{ if(Jg.g===g) Jg.navMede(g); }); g.ro.observe(ar); } };
 document.addEventListener('keydown',e=>{ const g=Jg.g; if(!g||g.tipo!=='nav'||Jg.pz||e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key;
   if(k==='ArrowLeft'){ g.key=-1; e.preventDefault(); } else if(k==='ArrowRight'){ g.key=1; e.preventDefault(); } else if(k===' '||k==='ArrowUp'){ e.preventDefault(); if(!e.repeat) Jg.navTiro(); } });

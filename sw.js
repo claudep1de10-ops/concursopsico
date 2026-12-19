@@ -1,6 +1,6 @@
 /* Service worker do app de estudos: abre sem internet e atualiza sozinho quando há rede.
    Aumente VERSAO para forçar limpeza do cache antigo. */
-const VERSAO='estudo-v12', FIXOS=['index.html','estilo.css','dados.js','app.js','desempenho.js','plano-conteudo.js','plano-dia.js','jogos.js','fontes.js','visual.js','perfil.js','motion.js','raiox.js','leis-stub.js','leis.js','banco-questoes.js','conteudo-extra.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
+const VERSAO='estudo-v13', FIXOS=['index.html','estilo.css','dados.js','app.js','desempenho.js','plano-conteudo.js','plano-dia.js','jogos.js','fontes.js','visual.js','perfil.js','motion.js','raiox.js','leis-stub.js','leis.js','banco-questoes.js','conteudo-extra.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 /* sempre tenta a rede primeiro (conteúdo que muda sem trocar o ?v=) */
 const REDE_PRIMEIRO=/(^|\/)(index\.html|banco-questoes\.js|conteudo-extra\.js)(\?|$)|\/$/;
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(VERSAO).then(c=>Promise.allSettled(FIXOS.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting())); });
