@@ -440,7 +440,7 @@ Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
   const fila=base.map(it=>Object.assign({},it));
   const g=Jg.g={tipo:'nav',s:s,fila:fila,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],bn:0,pend:0,lone:false,gotC:false,lv:1,antes:Jg.nivel(),fase:'cd',cards:[],bul:[],spawn:[],lastC:null,lastCol:[null,null],nextCol:0,cols:2,
     espera:0,vel:60,cool:0,last:null,raf:0,W:0,H:0,sx:0,tx:0,mn:0,mx:0,sy:0,hy:0,ty:0,ymin:50,follow:null,fmode:'',lineY:0,cw:200,drag:null,key:0,msgT:0};
-  Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span></div>'+
+  Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span><button type="button" class="jg-chip nv-mu" id="nv-mu">♪ Música</button></div>'+
     '<div class="nv-q" id="nv-q"><p id="nv-e"></p></div>'+
     '<div class="jg-campo nv-arena" id="nv-ar" data-mo-drag>'+
       '<p class="jg-dica nv-msg" id="jg-m" role="status" aria-live="polite" hidden></p>'+
@@ -448,7 +448,7 @@ Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
       '<div class="nv-col" id="nv-col" aria-hidden="true"></div>'+
       '<div class="nv-ship" id="nv-ship" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4c8 9 11 20 11 30l8 11v8l-10-4H23l-10 4v-8l8-11C21 24 24 13 32 4z" fill="#8C7BFF" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="27" r="6" fill="#D4F25A"/><path d="M26 53h12l-6 9z" fill="#FFC857"/></svg></div>'+
       '<div class="jg-cd" id="jg-cd" aria-hidden="true"></div></div>'+
-    '<div class="nv-bts"><button type="button" class="nv-btn pg" id="nv-bp" aria-label="Certo: tiro verde no bom"><b>CERTO</b><small>tiro verde</small></button><button type="button" class="nv-btn at" id="nv-bt" aria-label="Errado: tiro vermelho no ruim"><b>ERRADO</b><small>tiro vermelho</small></button></div>',true);
+    '<div class="nv-bts"><button type="button" class="nv-btn pg" id="nv-bp" aria-label="Certo: tiro verde no bom"><b>CERTO</b></button><button type="button" class="nv-btn at" id="nv-bt" aria-label="Errado: tiro vermelho no ruim"><b>ERRADO</b></button></div>',true);
   g.ar=document.getElementById('nv-ar'); g.shipEl=document.getElementById('nv-ship');
   Jg.navMede(g); g.sx=g.tx=Jg.navCx(g,0); Jg.navNave(g); Jg.navLiga(g); Jg.navQ(g);
   Jg.navMsg('Toque na tela para mover a nave. CERTO no bom, ERRADO no ruim.',6);
@@ -469,7 +469,7 @@ Jg.navQ=function(g){ const it=g.fila[g.i]; g.cards.forEach(c=>c.el.remove()); g.
   const e=document.getElementById('nv-e'), q=document.getElementById('nv-q'); if(e) e.textContent=it.q; if(q) q.scrollTop=0;
   const j=Jg.est(); (j.nv=j.nv||{})[it.k]=Date.now(); Jg.navHud(); };
 Jg.navCont=function(a,i){ const g=Jg.g, e=document.getElementById('jg-cd'); if(!g||g.tipo!=='nav'||!e) return;
-  if(i>=a.length){ e.textContent=''; g.last=null; Jg.navLanca(g,.25); g.raf=requestAnimationFrame(Jg.navLoop); return; }
+  if(i>=a.length){ e.textContent=''; g.last=null; Jg.navMus(true); Jg.navLanca(g,.25); g.raf=requestAnimationFrame(Jg.navLoop); return; }
   e.textContent=a[i]; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som(i<3?'tick':'vai'); Jg._to=Jg.to(()=>Jg.navCont(a,i+1),i<3?700:450); };
 /* começa a descida das alternativas; a cada pergunta a fila fica mais rápida (um pouco menos com "reduzir movimento") */
 /* começa a descida; o nível (1 a 4) sobe a cada 5 perguntas: 1, 2, 3 ou 4 alternativas; a partir do nível 2 caem também itens bons e ruins */
@@ -490,13 +490,30 @@ Jg.navCarta=function(g,a,y,col){ if(a.item) return Jg.navItem(g,a);
   const c={el:el,a:a,col:col,x:Math.round(x),y:y==null?-h-2:y,w:g.cw,h:h,ok:!!a.ok,out:false}; g.cards.push(c); g.lastCol[col]=c; Jg.navPos(c); return c; };
 Jg.navPos=function(c){ c.el.style.transform='translate3d('+c.x+'px,'+Math.round(c.y)+'px,0)'; };
 /* k='t' ERRADO (tiro vermelho, destrói o ruim); k='p' CERTO (tiro verde, carimba o bom). Ambos saem da nave, na coluna dela, e agem no alvo mais baixo acima. */
-Jg.navTiro=function(k){ const g=Jg.g; if(!g||g.tipo!=='nav'||Jg.pz||g.fase!=='jogo'||g.cool>0||g.bul.length>=4) return; g.cool=.12; k=k==='p'?'p':'t';
+Jg.navTiro=function(k){ const g=Jg.g; if(!g||g.tipo!=='nav'||Jg.pz||g.fase!=='jogo'||g.cool>0||g.bul.length>=4) return; g.cool=.12; k=k==='p'?'p':'t'; Jg.navPew(k);
   if(g.msgT>0) Jg.navMsg('');
   const el=document.createElement('i'); el.className='nv-b'+(k==='p'?' p':''); g.ar.insertBefore(el,g.shipEl); const b={el:el,k:k,x:g.tx,y:g.sy,py:g.sy}; g.bul.push(b); el.style.transform='translate3d('+Math.round(b.x)+'px,'+Math.round(b.y)+'px,0)'; };
 Jg.navLimpaTiros=function(g){ g.bul.forEach(b=>b.el.remove()); g.bul=[]; g.pend=0; g.follow=null; };
 /* toque na arena: a nave vai para a coluna tocada (os botões CERTO e ERRADO agem nessa coluna) */
 Jg.navToque=function(g,cx){ if(Jg.g!==g||Jg.pz) return; const r=g.ar.getBoundingClientRect(); g.tx=Jg.navCx(g,cx-r.left); };
 Jg.navSai=function(c){ c.out=true; c.el.classList.add('sai'); const e=c.el; setTimeout(()=>{ if(e.parentNode) e.remove(); },230); };
+
+/* ---------- som: tiro de nave e música de fundo (sintetizados na hora; seguem o interruptor de sons do app; a música tem botão próprio) ---------- */
+const AC_=()=>{ try{ if(Store.data.config.sons===false) return null; if(!Jg.ac){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; Jg.ac=new A(); } if(Jg.ac.resume) Jg.ac.resume(); return Jg.ac; }catch(e){ return null; } };
+const MU=()=>{ if(Jg._nm!=null) return Jg._nm; try{ return localStorage.getItem('estudo:navmus')!=='0'; }catch(e){ return true; } };
+/* CERTO ('p'): "pew" subindo, brilhante; ERRADO ('t'): laser descendo, grave */
+Jg.navPew=function(k){ const a=AC_(); if(!a) return; try{ const t=a.currentTime, o=a.createOscillator(), g=a.createGain(), v=k==='p';
+  o.type=v?'triangle':'sawtooth'; o.frequency.setValueAtTime(v?520:1300,t); o.frequency.exponentialRampToValueAtTime(v?1500:140,t+(v?.14:.2));
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v?.07:.06,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+(v?.16:.22));
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.25); }catch(e){} };
+/* música: arpejo em lá menor com baixo, bem baixa; o andamento sobe com o nível; para na pausa, na aba oculta e ao sair */
+Jg.navMus=function(on){ const g=Jg.g; if(!g||g.tipo!=='nav') return; if(g.mu){ clearInterval(g.mu.iv); g.mu=null; } if(!on||!MU()) return; const a=AC_(); if(!a) return;
+  const P=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]], F=n=>440*Math.pow(2,(n-69)/12), m={t:a.currentTime+.15,s:0}, AR=[0,1,2,1,0,1,2,1];
+  const nota=(f,t,d,ty,v)=>{ const o=a.createOscillator(), gg=a.createGain(); o.type=ty; o.frequency.value=f; gg.gain.setValueAtTime(.0001,t); gg.gain.exponentialRampToValueAtTime(v,t+.015); gg.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(gg); gg.connect(a.destination); o.start(t); o.stop(t+d+.03); };
+  m.iv=setInterval(()=>{ if(Jg.g!==g||g.mu!==m){ clearInterval(m.iv); return; } if(Jg.pz||document.hidden){ m.t=a.currentTime+.15; return; }
+    const dur=30/(100+Math.min(4,g.lv||1)*8);
+    while(m.t<a.currentTime+.3){ const c=P[Math.floor(m.s/8)%4], k=m.s%8; try{ nota(F(c[AR[k]]+12),m.t,dur*1.6,'square',.012); if(k===0||k===4) nota(F(c[0]-24),m.t,dur*3.2,'triangle',.05); }catch(e){} m.t+=dur; m.s++; } },90);
+  g.mu=m; };
 
 /* ---------- laço: requestAnimationFrame, passo limitado, pausa congela tudo ---------- */
 Jg.navLoop=function(ts){ const g=Jg.g; if(!g||g.tipo!=='nav') return;
@@ -562,7 +579,7 @@ Jg.navErra=function(g,motivo,hit){ if(g.fase!=='jogo') return; g.fase='fb'; cons
   Jg.navMsg((M[motivo]||'')+'A certa está em verde.'+(g.vidas<=0?' Fim das vidas.':''),0,'no');
   clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; if(g.vidas<=0) return Jg.navFim(); Jg.navProx(g); },Math.min(5200,2600+it.c.length*22)); };
 Jg.navProx=function(g){ if(g.i+1>=g.fila.length) return Jg.navFim(); g.i++; Jg.navQ(g); const lv=Math.min(4,Math.floor(g.i/5)+1), novo=g.i%5===0&&lv>1; if(novo) Jg.navMsg(NVM[lv],3.5); Jg.navLanca(g,novo?1.6:.9); };
-Jg.navFim=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; cancelAnimationFrame(g.raf); if(g.off) g.off(); if(g.ro) try{ g.ro.disconnect(); }catch(e){}
+Jg.navFim=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; cancelAnimationFrame(g.raf); if(g.mu){ clearInterval(g.mu.iv); g.mu=null; } if(g.off) g.off(); if(g.ro) try{ g.ro.disconnect(); }catch(e){}
   const n=g.fila.length, xp=g.ac*3+Math.min(10,g.mseq)+Math.min(10,g.bn)+(g.vidas>0?10:0), pct=g.ac/n, est=g.vidas>0&&pct>=.85?3:pct>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
   Jg.fimTela({titulo:g.vidas>0?(est===3?'Mira certeira':'Rodada completa'):'Fim das vidas',est:est,xp:xp,rec:rec,antes:g.antes,de:'nav:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length],['maior combo','x'+g.mseq],['bônus',g.bn]],
@@ -587,6 +604,8 @@ Jg.navLiga=function(g){ const ar=g.ar, W=window, O={capture:true,passive:false};
     ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>b.classList.remove('on')));
     b.addEventListener('click',e=>{ if(e.detail===0) Jg.navTiro(p[1]); });
     b.addEventListener('contextmenu',e=>e.preventDefault()); });
+  const mu=document.getElementById('nv-mu'); if(mu){ const pinta=()=>{ mu.classList.toggle('off',!MU()); mu.setAttribute('aria-pressed',MU()?'true':'false'); }; pinta();
+    mu.addEventListener('click',()=>{ Jg._nm=!MU(); try{ localStorage.setItem('estudo:navmus',Jg._nm?'1':'0'); }catch(e){} pinta(); if(g.fase==='jogo'||g.fase==='fb') Jg.navMus(true); }); }
   ar.addEventListener('contextmenu',e=>e.preventDefault());
   if(window.ResizeObserver){ g.ro=new ResizeObserver(()=>{ if(Jg.g===g) Jg.navMede(g); }); g.ro.observe(ar); } };
 document.addEventListener('keydown',e=>{ const g=Jg.g; if(!g||g.tipo!=='nav'||Jg.pz||e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key;
