@@ -382,7 +382,7 @@ const css=document.createElement('style'); css.textContent=base+'@media(prefers-
    A pergunta fica no topo e as alternativas descem. Toque na arena: a nave vai para aquela coluna. Dois botões de tiro: CERTO (verde) carimba o BOM; ERRADO (vermelho) destrói o RUIM.
    Bom = alternativa certa, nota 10, chocolate, estrela. Ruim = alternativa errada, bomba, zero. A pergunta só termina quando TUDO o que apareceu teve uma ação (certa pega + erradas e itens ruins destruídos).
    Perde vida: tiro ERRADO na certa/item bom, tiro CERTO em errada/item ruim, deixar a certa passar, deixar errada ou item ruim passar. Item bom que passa só zera o combo.
-   Nível 1: duas alternativas; 2: três + itens; 3 e 4: quatro (4 mais rápido).
+   Nível 1: duas alternativas; 2: três + itens; 3 e 4: quatro em TRÊS colunas (4 mais rápido).
    Conteúdo: só BANCO_QUESTOES (gabarito em "g", assunto em "a"). Recorde, XP, metas e conquistas usam o Jg.grava.
    Erros voltam para Revisar › Erros pelo mesmo Jg.revisaErros dos outros jogos (origem "jogo").
    ===================================================================== */
@@ -399,7 +399,7 @@ const NVI={nota:{g:1,v:'<rect x="6" y="9" width="36" height="30" rx="4" fill="#E
   star:{g:1,v:'<path d="M24 5l5.4 11.4 12.4 1.6-9.1 8.6 2.3 12.4L24 32.9 13 39l2.3-12.4-9.1-8.6 12.4-1.6z" fill="#FFC857" stroke="#E39A1C" stroke-width="2" stroke-linejoin="round"/>'},
   bomba:{g:0,v:'<circle cx="22" cy="28" r="13" fill="#2B2B38"/><path d="M30 17l5-5" stroke="#8A6A3A" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="10" r="3.5" fill="#FF9F1C"/><circle cx="17" cy="23" r="3" fill="#fff" opacity=".35"/>'},
   zero:{g:0,v:'<rect x="6" y="9" width="36" height="30" rx="4" fill="#FFE3E3" stroke="#D63B3B" stroke-width="2.5"/><text x="24" y="32" text-anchor="middle" font-size="22" font-weight="800" font-family="system-ui,sans-serif" fill="#B42323">0</text>'}};
-const NVM={2:'Nível 2: três alternativas e itens. Bom: botão CERTO. Ruim: botão ERRADO.',3:'Nível 3: quatro alternativas e mais itens.',4:'Nível 4: mais rápido.'};
+const NVM={2:'Nível 2: três alternativas e itens. Bom: botão CERTO. Ruim: botão ERRADO.',3:'Nível 3: três colunas, quatro alternativas e mais itens.',4:'Nível 4: mais rápido.'};
 const DEP=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i,
   REF=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
 
@@ -444,7 +444,6 @@ Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
     '<div class="nv-q" id="nv-q"><p id="nv-e"></p></div>'+
     '<div class="jg-campo nv-arena" id="nv-ar" data-mo-drag>'+
       '<p class="jg-dica nv-msg" id="jg-m" role="status" aria-live="polite" hidden></p>'+
-      '<div class="nv-line" id="nv-ln"></div>'+
       '<div class="nv-col" id="nv-col" aria-hidden="true"></div>'+
       '<div class="nv-ship" id="nv-ship" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4c8 9 11 20 11 30l8 11v8l-10-4H23l-10 4v-8l8-11C21 24 24 13 32 4z" fill="#8C7BFF" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="27" r="6" fill="#D4F25A"/><path d="M26 53h12l-6 9z" fill="#FFC857"/></svg></div>'+
       '<div class="jg-cd" id="jg-cd" aria-hidden="true"></div></div>'+
@@ -454,11 +453,14 @@ Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
   Jg.navMsg('Toque na tela para mover a nave. CERTO no bom, ERRADO no ruim.',6);
   Jg.navCont(['3','2','1','Vai'],0); };
 Jg.navMede=function(g){ const ar=g.ar; if(!ar) return; g.W=ar.clientWidth; g.H=ar.clientHeight; const prim=!g.hy; g.hy=Math.max(120,g.H-62); g.lineY=g.hy-6; g.ymin=50; g.sy=g.ty=g.hy;
-  g.cols=g.W>=320?2:1; g.cw=g.cols===2?Math.round(clamp((g.W-24)/2,140,340)):Math.max(120,g.W-16); g.mn=30; g.mx=Math.max(30,g.W-30); g.tx=Jg.navCx(g,g.tx>g.W/2?g.W:0); g.sx=clamp(g.sx,g.mn,g.mx);
-  const ln=document.getElementById('nv-ln'); if(ln) ln.style.top=g.lineY+'px'; };
+  g.cols=g.W>=320?(g.lv>=3?3:2):1; g.cw=g.cols===3?Math.round(clamp((g.W-32)/3,96,340)):g.cols===2?Math.round(clamp((g.W-24)/2,140,340)):Math.max(120,g.W-16); g.ar.classList.toggle('peq',g.cw<150); g.mn=30; g.mx=Math.max(30,g.W-30); g.tx=Jg.navCx(g,g.tx); g.sx=clamp(g.sx,g.mn,g.mx);
+  const co=document.getElementById('nv-col'); if(co){ co.style.top=Math.round(g.hy*.35)+'px'; co.style.height=Math.round(g.hy*.65)+'px'; } };
 /* a nave anda por colunas: x do centro da coluna mais próxima do toque */
-Jg.navCx=function(g,x){ return g.cols===2?Math.round(x<g.W/2?8+g.cw/2:g.W-8-g.cw/2):Math.round(g.W/2); };
-Jg.navNave=function(g){ const co=document.getElementById('nv-col'); if(co){ co.style.width=g.cw+'px'; co.style.transform='translate3d('+Math.round(g.sx-g.cw/2)+'px,0,0)'; }
+/* colunas: 1 (tela estreita), 2 (níveis 1 e 2) ou 3 (níveis 3 e 4); cada uma tem o x da sua borda esquerda e o x do seu centro */
+Jg.navColX=function(g,col){ return g.cols<2?8:Math.round(8+col*(g.W-16-g.cw)/(g.cols-1)); };
+Jg.navIdx=function(g,x){ let b=0,d=1e9; for(let k=0;k<g.cols;k++){ const m=Math.abs(Jg.navColX(g,k)+g.cw/2-x); if(m<d){ d=m; b=k; } } return b; };
+Jg.navCx=function(g,x){ return Math.round(Jg.navColX(g,Jg.navIdx(g,x))+g.cw/2); };
+Jg.navNave=function(g){ const co=document.getElementById('nv-col'); if(co) co.style.transform='translate3d('+Math.round(g.sx-32)+'px,0,0)';
   if(g.shipEl) g.shipEl.style.transform='translate3d('+Math.round(g.sx-28)+'px,'+Math.round(g.sy)+'px,0)'; };
 Jg.navMsg=function(t,seg,cls){ const m=document.getElementById('jg-m'); if(!m) return; const g=Jg.g; m.className='jg-dica nv-msg'+(cls?' '+cls:''); m.textContent=t||''; m.hidden=!t; if(g) g.msgT=t&&seg?seg:0; };
 Jg.navHud=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; const v=document.getElementById('jg-v'), n=document.getElementById('jg-n'), cb=document.getElementById('jg-cb'); if(!v||!n||!cb) return;
@@ -476,17 +478,17 @@ Jg.navCont=function(a,i){ const g=Jg.g, e=document.getElementById('jg-cd'); if(!
 Jg.navLanca=function(g,esp){ const it=g.fila[g.i], lv=Math.min(4,Math.floor(g.i/5)+1), n=Math.min(lv+1,4,it.pool.length+1), T=Math.max(10,15-.35*g.i)*(RM()?1.25:1);
   const bad=Jg.shuffle(it.pool.slice()).map(t=>({t:t,ok:0}));
   const al=Jg.shuffle([{t:it.c,ok:1}].concat(bad.slice(0,n-1)));
-  it.alts=al; g.lone=false; g.gotC=false; g.lv=lv;
+  it.alts=al; g.lone=false; g.gotC=false; g.lv=lv; Jg.navMede(g); g.lv=lv;
   const sp=al.slice(), K=Object.keys(NVI);
   for(let q=0;q<lv-1;q++){ const k=K[Math.floor(Math.random()*K.length)]; sp.splice(1+Math.floor(Math.random()*sp.length),0,{item:1,k:k,good:NVI[k].g,col:Math.floor(Math.random()*g.cols)}); }
   g.fase='jogo'; g.spawn=sp; g.lastC=null; g.lastCol=[null,null]; g.nextCol=Math.floor(Math.random()*g.cols); g.espera=esp; g.vel=(g.lineY+70)/T; };
 Jg.navItem=function(g,a){ const el=document.createElement('div'); el.className='nv-it'+(a.good?'':' bad'); el.setAttribute('aria-hidden','true'); el.innerHTML='<svg viewBox="0 0 48 48">'+NVI[a.k].v+'</svg>';
-  g.ar.insertBefore(el,g.shipEl); const col=Math.min(a.col,g.cols-1), cx=g.cols===2?(col===0?8+g.cw/2:g.W-8-g.cw/2):g.W/2;
+  g.ar.insertBefore(el,g.shipEl); const col=Math.min(a.col,g.cols-1), cx=Jg.navColX(g,col)+g.cw/2;
   const c={el:el,a:null,col:col,x:Math.round(cx-28),y:-58,w:56,h:56,ok:false,out:false,it:true,good:!!a.good,kind:a.k}; g.cards.push(c); g.lastCol[col]=c; Jg.navPos(c); return c; };
 Jg.navCarta=function(g,a,y,col){ if(a.item) return Jg.navItem(g,a);
   const el=document.createElement('div'), it=g.fila[g.i], k=Math.max(0,(it.alts||[]).indexOf(a)); el.className='nv-card'; el.style.width=g.cw+'px'; el.style.setProperty('--c',Jg.COR[k%4]); el.textContent=a.t;
-  g.ar.insertBefore(el,g.shipEl); const h=el.offsetHeight; if(col==null){ col=g.nextCol; g.nextCol=g.cols===2?1-col:0; }
-  const folga=Math.max(0,g.W-16-g.cols*g.cw), x=g.cols===2?(col===0?8:g.W-8-g.cw)+(col===0?1:-1)*Math.random()*Math.min(14,folga/2):8;
+  g.ar.insertBefore(el,g.shipEl); const h=el.offsetHeight; if(col==null){ col=g.nextCol; g.nextCol=g.cols>1?(col+1+Math.floor(Math.random()*(g.cols-1)))%g.cols:0; }
+  const folga=Math.max(0,g.W-16-g.cols*g.cw), of=Math.random()*Math.min(14,folga/(2*g.cols)), bx=Jg.navColX(g,col), x=g.cols<2?8:col===0?bx+of:col===g.cols-1?bx-of:bx+(Math.random()-.5)*2*of;
   const c={el:el,a:a,col:col,x:Math.round(x),y:y==null?-h-2:y,w:g.cw,h:h,ok:!!a.ok,out:false}; g.cards.push(c); g.lastCol[col]=c; Jg.navPos(c); return c; };
 Jg.navPos=function(c){ c.el.style.transform='translate3d('+c.x+'px,'+Math.round(c.y)+'px,0)'; };
 /* k='t' ERRADO (tiro vermelho, destrói o ruim); k='p' CERTO (tiro verde, carimba o bom). Ambos saem da nave, na coluna dela, e agem no alvo mais baixo acima. */
@@ -609,7 +611,7 @@ Jg.navLiga=function(g){ const ar=g.ar, W=window, O={capture:true,passive:false};
   ar.addEventListener('contextmenu',e=>e.preventDefault());
   if(window.ResizeObserver){ g.ro=new ResizeObserver(()=>{ if(Jg.g===g) Jg.navMede(g); }); g.ro.observe(ar); } };
 document.addEventListener('keydown',e=>{ const g=Jg.g; if(!g||g.tipo!=='nav'||Jg.pz||e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key;
-  if(k==='ArrowLeft'){ g.tx=Jg.navCx(g,0); e.preventDefault(); } else if(k==='ArrowRight'){ g.tx=Jg.navCx(g,g.W); e.preventDefault(); }
+  if(k==='ArrowLeft'||k==='ArrowRight'){ const i=clamp(Jg.navIdx(g,g.tx)+(k==='ArrowLeft'?-1:1),0,g.cols-1); g.tx=Jg.navColX(g,i)+Math.round(g.cw/2); e.preventDefault(); }
   else if(k==='z'||k==='Z'){ if(!e.repeat) Jg.navTiro('p'); } else if(k===' '||k==='ArrowUp'||k==='x'||k==='X'){ e.preventDefault(); if(!e.repeat) Jg.navTiro('t'); } });
 /* além da aba oculta (que o app já pausa), pausa também se a janela perder o foco */
 window.addEventListener('blur',()=>{ const g=Jg.g; if(g&&g.tipo==='nav'&&g.fase!=='fim') Jg.pausa(); });

@@ -1351,7 +1351,6 @@ html .tag{box-shadow:none}
 .nv-it{position:absolute;left:0;top:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#fff;will-change:transform;pointer-events:none;box-shadow:0 0 0 4px #D4F25A,0 8px 18px -8px rgba(0,0,0,.7)}
 .nv-it.bad{box-shadow:0 0 0 4px #FF6B6B,0 8px 18px -8px rgba(0,0,0,.7)}
 .nv-it svg{width:40px;height:40px;display:block}
-.nv-line{position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(255,255,255,.28);pointer-events:none}
 .nv-ship{position:absolute;left:0;top:0;width:56px;height:56px;will-change:transform;pointer-events:none;z-index:2}
 .nv-ship svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 14px rgba(140,123,255,.8))}
 .nv-b{position:absolute;left:0;top:0;width:8px;height:22px;margin-left:-4px;border-radius:4px;background:#FF6B6B;box-shadow:0 0 12px #FF6B6B;will-change:transform;pointer-events:none;z-index:1}
@@ -1361,8 +1360,10 @@ html .tag{box-shadow:none}
 .nv-btn b{font-size:22px;font-weight:800;letter-spacing:.05em}
 .nv-mu{font:inherit;font-size:var(--fs-s);color:inherit;cursor:pointer;min-height:36px}
 .nv-mu.off{opacity:.55;text-decoration:line-through}
-.nv-col{position:absolute;left:0;top:0;bottom:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.07));border-left:1px dashed rgba(255,255,255,.16);border-right:1px dashed rgba(255,255,255,.16)}
-.nv-card.tg,.nv-it.tg{outline:3px dashed rgba(255,255,255,.9);outline-offset:4px}
+.nv-col{position:absolute;left:0;width:64px;pointer-events:none;background:linear-gradient(0deg,rgba(140,123,255,.34),rgba(140,123,255,0));-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent)}
+.nv-card.tg{box-shadow:0 0 0 3px rgba(255,255,255,.55),0 10px 24px -12px rgba(0,0,0,.7)}
+.nv-it.tg{box-shadow:0 0 0 4px rgba(255,255,255,.7),0 8px 18px -8px rgba(0,0,0,.7)}
+.nv-arena.peq .nv-card{font-size:13px;line-height:1.2;padding:8px 6px 8px 8px;border-left-width:5px;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .jg:has(.nv-arena) .jg-ht span{display:none}
 .nv-btn.pg{background:#D4F25A;color:#1A1442;box-shadow:0 5px 0 #9DB83A}
 .nv-btn.at{background:#FF6B6B;color:#fff;box-shadow:0 5px 0 #C94444}
