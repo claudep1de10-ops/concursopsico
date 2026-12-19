@@ -1,5 +1,6 @@
 /* Movimento e dinâmica (Bloco 4): medidor da projeção, previsão de revisões, flashcard que vira e se arrasta,
    cronômetro circular e progresso do Treino, números que contam, barras que enchem e transição entre abas.
+   Também: deslizar para os lados troca de sub-aba/aba, e toque duplo não dá zoom (touch-action: manipulation).
    Camada por cima do app: só lê dados e troca o desenho; não grava nada. Respeita prefers-reduced-motion
    (quem pede menos movimento vê tudo parado, já no valor final). Não mexe no cartão escuro "N dias para a prova".
    Para desligar, tire a linha do motion.js no index.html. */
@@ -178,6 +179,30 @@ App.render=function(){ const antes=App.key, de=ant; epoca++; const r=R0.apply(th
       gauges(entrou); if(entrou&&!RM()){ contagens(); barras(); } armaArrasto(); treinoPos(); } }catch(e){ console.error(e); }
   return r; };
 
+/* =====================================================================
+   6. Deslizar para os lados: troca de sub-aba; na última sub-aba, troca de aba (e o inverso na primeira)
+   ===================================================================== */
+const SEM_BARRA={perfil:1};
+function deslize(dir){ const ab=Data.tabs.filter(t=>!SEM_BARRA[t.id]), t=ab.find(x=>x.id===S.tab); if(!t) return;
+  const subs=t.subs||[], i=subs.findIndex(x=>x[0]===S.sub[t.id]), j=i+dir;
+  if(j>=0&&j<subs.length){ App.act('sub',subs[j][0]); return; }
+  const k=ab.indexOf(t)+dir; if(k<0||k>=ab.length) return; const n=ab[k];
+  App.act('tab',n.id); if(dir<0&&n.subs&&n.subs.length>1) App.act('sub',n.subs[n.subs.length-1][0]); }
+let sw=null;
+const BLOQ='input,textarea,select,canvas,video,iframe,[contenteditable],.subtabs,[data-mo-drag],.jg,.ds-card,.tmw,.des-cv,.tb,.tbl-wrap,.ov,#layer,#nav,.nav,.head';
+function bloqueado(el){ if(!el||!el.closest||el.closest(BLOQ)) return true;
+  for(let e=el;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){ if(e.scrollWidth>e.clientWidth+4){ const o=getComputedStyle(e).overflowX; if(o==='auto'||o==='scroll') return true; } }
+  return false; }
+document.addEventListener('touchstart',e=>{ sw=null; if(e.touches.length!==1||document.documentElement.dataset.imersivo) return; const t=e.touches[0];
+  if(t.clientX<24||t.clientX>window.innerWidth-24||bloqueado(e.target)) return; sw={x:t.clientX,y:t.clientY,t:Date.now()}; },{passive:true});
+document.addEventListener('touchmove',e=>{ if(sw&&e.touches.length>1) sw=null; },{passive:true});
+document.addEventListener('touchcancel',()=>{ sw=null; },{passive:true});
+document.addEventListener('touchend',e=>{ if(!sw) return; const s=sw; sw=null; const t=e.changedTouches[0]; if(!t) return;
+  const dx=t.clientX-s.x, dy=t.clientY-s.y; if(Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2||Date.now()-s.t>800) return;
+  const L=document.getElementById('layer'); if((L&&L.children.length)||(S.detail&&S.detail[S.tab])||String(window.getSelection?window.getSelection():'')) return;
+  try{ deslize(dx<0?1:-1); }catch(x){ console.error(x); } },{passive:true});
+
+
 window.Movimento={previsao:contas,medidor:gaugeHTML};
 
 /* =====================================================================
@@ -231,6 +256,7 @@ const css=document.createElement('style'); css.textContent=
 '.mo-seg i.n{animation:mo-seg .5s cubic-bezier(.3,1.5,.5,1)}@keyframes mo-seg{0%{transform:scaleY(.3);opacity:.3}100%{transform:none;opacity:1}}'+
 '.mo-res{animation:mo-res 1.6s cubic-bezier(.3,1.4,.5,1) both}@keyframes mo-res{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.12)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.96)}}'+
 '.mo-f-ok{animation:mo-glow .9s ease-out}@keyframes mo-glow{0%{box-shadow:0 0 0 0 rgba(95,70,231,.55)}100%{box-shadow:0 0 0 22px rgba(95,70,231,0)}}'+
+':where(html,body,button,a,input,select,textarea,label,summary,[data-act]){touch-action:manipulation}'+
 '.mo-f-no{animation:mo-treme .45s ease-in-out}@keyframes mo-treme{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}'+
 '}';
 document.head.appendChild(css);
