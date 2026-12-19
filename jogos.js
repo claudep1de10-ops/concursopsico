@@ -513,7 +513,7 @@ Jg.navMus=function(on){ const g=Jg.g; if(!g||g.tipo!=='nav') return; if(g.mu){ c
   const P=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]], F=n=>440*Math.pow(2,(n-69)/12), m={t:a.currentTime+.15,s:0}, AR=[0,1,2,1,0,1,2,1];
   const nota=(f,t,d,ty,v)=>{ const o=a.createOscillator(), gg=a.createGain(); o.type=ty; o.frequency.value=f; gg.gain.setValueAtTime(.0001,t); gg.gain.exponentialRampToValueAtTime(v,t+.015); gg.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(gg); gg.connect(a.destination); o.start(t); o.stop(t+d+.03); };
   m.iv=setInterval(()=>{ if(Jg.g!==g||g.mu!==m){ clearInterval(m.iv); return; } if(Jg.pz||document.hidden){ m.t=a.currentTime+.15; return; }
-    const dur=30/(100+Math.min(4,g.lv||1)*8);
+    const dur=[.3,.3,.2,.12,.1][Math.min(4,g.lv||1)];
     while(m.t<a.currentTime+.3){ const c=P[Math.floor(m.s/8)%4], k=m.s%8; try{ nota(F(c[AR[k]]+12),m.t,dur*1.6,'square',.012); if(k===0||k===4) nota(F(c[0]-24),m.t,dur*3.2,'triangle',.05); }catch(e){} m.t+=dur; m.s++; } },90);
   g.mu=m; };
 
