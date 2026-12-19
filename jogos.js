@@ -380,7 +380,7 @@ const css=document.createElement('style'); css.textContent=base+'@media(prefers-
 /* =====================================================================
    NAVE DO EDITAL (fliperama 1 de 4)
    A pergunta fica no topo e as alternativas descem. CERTA: encoste a nave (pegar). ERRADA: atire (nunca se atira na certa).
-   Itens em desenho: bons (nota 10, chocolate, estrela) se pega; ruins (bomba, zero) se derruba. Nível 1: 1 alternativa por vez (certa ou errada); 2: duas + itens; 3: três; 4: quatro.
+   Itens em desenho: bons (nota 10, chocolate, estrela) se pega; ruins (bomba, zero) se derruba. Nível 1: duas alternativas; 2: três + itens; 3 e 4: quatro (4 mais rápido).
    Perde vida: atirar na certa, encostar na errada, deixar a certa passar, deixar a errada passar, bomba que chega ou que encosta, atirar em item bom.
    Conteúdo: só BANCO_QUESTOES (gabarito em "g", assunto em "a"). Recorde, XP, metas e conquistas usam o Jg.grava.
    Erros voltam para Revisar › Erros pelo mesmo Jg.revisaErros dos outros jogos (origem "jogo").
@@ -398,7 +398,7 @@ const NVI={nota:{g:1,v:'<rect x="6" y="9" width="36" height="30" rx="4" fill="#E
   star:{g:1,v:'<path d="M24 5l5.4 11.4 12.4 1.6-9.1 8.6 2.3 12.4L24 32.9 13 39l2.3-12.4-9.1-8.6 12.4-1.6z" fill="#FFC857" stroke="#E39A1C" stroke-width="2" stroke-linejoin="round"/>'},
   bomba:{g:0,v:'<circle cx="22" cy="28" r="13" fill="#2B2B38"/><path d="M30 17l5-5" stroke="#8A6A3A" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="10" r="3.5" fill="#FF9F1C"/><circle cx="17" cy="23" r="3" fill="#fff" opacity=".35"/>'},
   zero:{g:0,v:'<rect x="6" y="9" width="36" height="30" rx="4" fill="#FFE3E3" stroke="#D63B3B" stroke-width="2.5"/><text x="24" y="32" text-anchor="middle" font-size="22" font-weight="800" font-family="system-ui,sans-serif" fill="#B42323">0</text>'}};
-const NVM={2:'Nível 2: duas alternativas e itens. Bom, pegue. Ruim, atire.',3:'Nível 3: três alternativas, mais rápido.',4:'Nível 4: quatro alternativas.'};
+const NVM={2:'Nível 2: três alternativas e itens. Bom, pegue. Ruim, atire.',3:'Nível 3: quatro alternativas e mais itens.',4:'Nível 4: mais rápido.'};
 const DEP=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i,
   REF=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
 
@@ -438,7 +438,7 @@ Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
   try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(e){}
   const fila=base.map(it=>Object.assign({},it));
   const g=Jg.g={tipo:'nav',s:s,fila:fila,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],bn:0,pend:0,lone:false,lv:1,antes:Jg.nivel(),fase:'cd',cards:[],bul:[],spawn:[],lastC:null,lastCol:[null,null],nextCol:0,cols:2,
-    espera:0,vel:60,cool:0,last:null,raf:0,W:0,H:0,sx:0,tx:0,mn:0,mx:0,sy:0,lineY:0,cw:200,drag:null,key:0,msgT:0};
+    espera:0,vel:60,cool:0,last:null,raf:0,W:0,H:0,sx:0,tx:0,mn:0,mx:0,sy:0,hy:0,ty:0,ymin:50,follow:null,fmode:'',lineY:0,cw:200,drag:null,key:0,msgT:0};
   Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span></div>'+
     '<div class="nv-q" id="nv-q"><p id="nv-e"></p></div>'+
     '<div class="jg-campo nv-arena" id="nv-ar" data-mo-drag>'+
@@ -447,9 +447,9 @@ Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
       '<div class="jg-cd" id="jg-cd" aria-hidden="true"></div></div>',true);
   g.ar=document.getElementById('nv-ar'); g.shipEl=document.getElementById('nv-ship');
   Jg.navMede(g); g.sx=g.tx=g.W/2; Jg.navNave(g); Jg.navLiga(g); Jg.navQ(g);
-  Jg.navMsg('Nível 1: certa, encoste a nave. Errada, toque nela para atirar.',6);
+  Jg.navMsg('Mova a nave pela tela toda. Certa: toque nela para pegar. Errada: toque para atirar.',6);
   Jg.navCont(['3','2','1','Vai'],0); };
-Jg.navMede=function(g){ const ar=g.ar; if(!ar) return; g.W=ar.clientWidth; g.H=ar.clientHeight; g.sy=Math.max(120,g.H-62); g.lineY=g.sy-6;
+Jg.navMede=function(g){ const ar=g.ar; if(!ar) return; g.W=ar.clientWidth; g.H=ar.clientHeight; const prim=!g.hy; g.hy=Math.max(120,g.H-62); g.lineY=g.hy-6; g.ymin=50; if(prim||g.sy>g.hy) g.sy=g.ty=g.hy; g.ty=clamp(g.ty,g.ymin,g.hy); g.sy=clamp(g.sy,g.ymin,g.hy);
   g.cols=g.W>=320?2:1; g.cw=g.cols===2?Math.round(clamp((g.W-24)/2,140,340)):Math.max(120,g.W-16); g.mn=30; g.mx=Math.max(30,g.W-30); g.tx=clamp(g.tx,g.mn,g.mx); g.sx=clamp(g.sx,g.mn,g.mx);
   const ln=document.getElementById('nv-ln'); if(ln) ln.style.top=g.lineY+'px'; };
 Jg.navNave=function(g){ if(g.shipEl) g.shipEl.style.transform='translate3d('+Math.round(g.sx-28)+'px,'+Math.round(g.sy)+'px,0)'; };
@@ -466,10 +466,10 @@ Jg.navCont=function(a,i){ const g=Jg.g, e=document.getElementById('jg-cd'); if(!
   e.textContent=a[i]; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som(i<3?'tick':'vai'); Jg._to=Jg.to(()=>Jg.navCont(a,i+1),i<3?700:450); };
 /* começa a descida das alternativas; a cada pergunta a fila fica mais rápida (um pouco menos com "reduzir movimento") */
 /* começa a descida; o nível (1 a 4) sobe a cada 5 perguntas: 1, 2, 3 ou 4 alternativas; a partir do nível 2 caem também itens bons e ruins */
-Jg.navLanca=function(g,esp){ const it=g.fila[g.i], lv=Math.min(4,Math.floor(g.i/5)+1), n=Math.min(lv,it.pool.length+1), T=Math.max(9,14-.35*g.i)*(RM()?1.25:1);
+Jg.navLanca=function(g,esp){ const it=g.fila[g.i], lv=Math.min(4,Math.floor(g.i/5)+1), n=Math.min(lv+1,4,it.pool.length+1), T=Math.max(9,14-.35*g.i)*(RM()?1.25:1);
   const bad=Jg.shuffle(it.pool.slice()).map(t=>({t:t,ok:0}));
-  const al=n===1?[Math.random()<.5?{t:it.c,ok:1}:bad[0]]:Jg.shuffle([{t:it.c,ok:1}].concat(bad.slice(0,n-1)));
-  it.alts=al; g.lone=n===1&&!al[0].ok; g.lv=lv;
+  const al=Jg.shuffle([{t:it.c,ok:1}].concat(bad.slice(0,n-1)));
+  it.alts=al; g.lone=false; g.lv=lv;
   const sp=al.slice(), K=Object.keys(NVI);
   for(let q=0;q<lv-1;q++){ const k=K[Math.floor(Math.random()*K.length)]; sp.splice(1+Math.floor(Math.random()*sp.length),0,{item:1,k:k,good:NVI[k].g,col:Math.floor(Math.random()*g.cols)}); }
   g.fase='jogo'; g.spawn=sp; g.lastC=null; g.lastCol=[null,null]; g.nextCol=Math.floor(Math.random()*g.cols); g.espera=esp; g.vel=(g.lineY+70)/T; };
@@ -485,9 +485,12 @@ Jg.navPos=function(c){ c.el.style.transform='translate3d('+c.x+'px,'+Math.round(
 Jg.navTiro=function(){ const g=Jg.g; if(!g||g.tipo!=='nav'||Jg.pz||g.fase!=='jogo'||g.cool>0||g.bul.length>=3) return; g.cool=.22;
   if(g.msgT>0) Jg.navMsg('');
   const el=document.createElement('i'); el.className='nv-b'; g.ar.insertBefore(el,g.shipEl); const b={el:el,x:g.sx,y:g.sy,py:g.sy}; g.bul.push(b); el.style.transform='translate3d('+Math.round(b.x)+'px,'+Math.round(b.y)+'px,0)'; };
-Jg.navLimpaTiros=function(g){ g.bul.forEach(b=>b.el.remove()); g.bul=[]; g.pend=0; };
-/* toque: a nave vai até o ponto tocado; se o cartão mais baixo dessa coluna é ruim, atira ao chegar; se é bom, só fica embaixo dele para pegar */
-Jg.navToque=function(g,cx){ if(Jg.g!==g||Jg.pz||g.fase!=='jogo') return; const r=g.ar.getBoundingClientRect(); g.tx=clamp(cx-r.left,g.mn,g.mx); const a=Jg.navAlvo(g,g.tx); g.pend=a&&!Jg.navBom(a)?.6:0; };
+Jg.navLimpaTiros=function(g){ g.bul.forEach(b=>b.el.remove()); g.bul=[]; g.pend=0; g.follow=null; };
+/* toque: em carta boa/item bom, a nave vai até ela e a pega; em carta ruim, vai para baixo dela e atira; em área vazia, só vai até o ponto. A nave anda pela arena inteira. */
+Jg.navToque=function(g,cx,cy){ if(Jg.g!==g||Jg.pz||g.fase!=='jogo') return; const r=g.ar.getBoundingClientRect(), x=cx-r.left, y=cy-r.top; let c=null, dm=1e9;
+  g.cards.forEach(k=>{ if(k.out) return; const px=k.x-18, py=k.y-18; if(x>=px&&x<=k.x+k.w+18&&y>=py&&y<=k.y+k.h+18){ const d=Math.abs(x-(k.x+k.w/2))+Math.abs(y-(k.y+k.h/2)); if(d<dm){ dm=d; c=k; } } });
+  if(c){ g.follow=c; g.fmode=Jg.navBom(c)?'pegar':'tiro'; g.pend=g.fmode==='tiro'?1.4:0; return; }
+  g.follow=null; g.pend=0; g.tx=clamp(x,g.mn,g.mx); g.ty=clamp(y-28,g.ymin,g.hy); };
 Jg.navSai=function(c){ c.out=true; c.el.classList.add('sai'); const e=c.el; setTimeout(()=>{ if(e.parentNode) e.remove(); },230); };
 
 /* ---------- laço: requestAnimationFrame, passo limitado, pausa congela tudo ---------- */
@@ -502,10 +505,11 @@ Jg.navAlvo=function(g,x){ let a=null; g.cards.forEach(c=>{ if(!c.out&&c.y<g.sy&&
 Jg.navStep=function(g,dt){
   g.cool=Math.max(0,g.cool-dt);
   if(g.key) g.tx=clamp(g.tx+g.key*560*dt,g.mn,g.mx);
-  g.sx+=(g.tx-g.sx)*Math.min(1,dt*18); Jg.navNave(g);
+  if(g.follow){ const f=g.follow; if(f.out||g.fase!=='jogo') g.follow=null; else { g.tx=clamp(f.x+f.w/2,g.mn,g.mx); g.ty=clamp(g.fmode==='pegar'?f.y+f.h/2-28:f.y+f.h+46,g.ymin,g.hy); } }
+  const kk=Math.min(1,dt*18); g.sx+=(g.tx-g.sx)*kk; g.sy+=(g.ty-g.sy)*kk; Jg.navNave(g);
   if(g.msgT>0){ g.msgT-=dt; if(g.msgT<=0) Jg.navMsg(''); }
   if(g.fase!=='jogo') return;
-  if(g.pend>0){ g.pend-=dt; if(Math.abs(g.tx-g.sx)<8&&g.cool<=0){ g.pend=0; const a=Jg.navAlvo(g,g.sx); if(a&&!Jg.navBom(a)) Jg.navTiro(); } else if(g.pend<=0) g.pend=0; }
+  if(g.pend>0){ g.pend-=dt; if(Math.abs(g.tx-g.sx)<8&&Math.abs(g.ty-g.sy)<10&&g.cool<=0){ g.pend=0; const a=Jg.navAlvo(g,g.sx); if(a&&!Jg.navBom(a)) Jg.navTiro(); } else if(g.pend<=0) g.pend=0; }
   if(g.espera>0) g.espera-=dt; else if(g.spawn.length){ const sp=g.spawn[0], col=sp.item?Math.min(sp.col,g.cols-1):g.nextCol, pc=g.lastCol[col]; const gap=Math.max(90,Math.round(g.sy*.3)); /* mesma coluna: só entra outra depois que a anterior desceu o bastante para a nave passar/atirar */
     if((!g.lastC||g.lastC.y>=10)&&(!pc||pc.out||pc.y>=gap)){ g.spawn.shift(); g.lastC=Jg.navCarta(g,sp); } }
   const v=g.vel*dt; g.cards.forEach(c=>{ c.y+=v; Jg.navPos(c); });
@@ -514,9 +518,9 @@ Jg.navStep=function(g,dt){
     if(hit){ b.el.remove(); g.bul.splice(k,1); Jg.navTiroEm(g,hit); if(g.fase!=='jogo') return; continue; }
     if(b.y<-30){ b.el.remove(); g.bul.splice(k,1); } else b.el.style.transform='translate3d('+Math.round(b.x)+'px,'+Math.round(b.y)+'px,0)'; }
   /* a nave pega o que encostar nela; o que desce além da nave sem ser pego nem derrubado "passou" */
-  const base=g.sy+50;
+  const base=g.hy+50;
   for(const c of g.cards.slice()){ if(c.out) continue;
-    if(c.y+c.h>=g.sy+6&&c.y<=base&&g.sx+22>c.x&&g.sx-22<c.x+c.w) Jg.navColide(g,c); else if(c.y>base) Jg.navPassou(g,c);
+    if(c.y<g.sy+52&&c.y+c.h>g.sy+4&&g.sx+22>c.x&&g.sx-22<c.x+c.w) Jg.navColide(g,c); else if(c.y>base) Jg.navPassou(g,c);
     if(g.fase!=='jogo') return; }
   g.cards=g.cards.filter(c=>!c.out); };
 
@@ -558,16 +562,16 @@ Jg.navFim=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; cancelAnimati
 /* erros voltam para Revisar › Erros (origem "jogo"), no mesmo caminho dos outros jogos */
 { const F=Jg.navFim; Jg.navFim=function(){ const g=Jg.g; F.apply(Jg,arguments); if(g&&!Jg.g&&g.err&&g.err.length){ try{ Jg.revisaErros(g); }catch(e){ console.error(e); } } }; }
 
-/* ---------- controles: arrastar move a nave (fundo parado); toque rápido manda a nave até o ponto e atira; 2º dedo atira ---------- */
+/* ---------- controles: arrastar move a nave pela arena toda (fundo parado); toque rápido em carta manda a nave pegar (boa) ou atirar (ruim); 2º dedo atira ---------- */
 /* Os eventos do jogo são tratados na janela (fase de captura) e não seguem adiante: assim o deslize lateral de trocar de aba nunca os recebe. */
 Jg.navLiga=function(g){ const ar=g.ar, W=window, O={capture:true,passive:false};
   const dentro=e=>!!(e.target&&e.target.closest&&e.target.closest('#nv-ar'));
   const vivo=()=>{ if(Jg.g===g&&document.body.contains(ar)) return true; off(); return false; };
   const dn=e=>{ if(!dentro(e)||!vivo()) return; e.stopPropagation(); e.preventDefault(); if(Jg.pz) return;
     if(g.drag){ g.pend=0; Jg.navTiro(); return; }
-    g.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),s0:g.tx,mov:false}; try{ ar.setPointerCapture(e.pointerId); }catch(_){} };
-  const mv=e=>{ const d=g.drag; if(!d||d.id!==e.pointerId||!vivo()) return; e.stopPropagation(); if(Jg.pz) return; const dx=e.clientX-d.x0; if(Math.abs(dx)>10||Math.abs(e.clientY-d.y0)>10) d.mov=true; if(d.mov) g.tx=clamp(d.s0+dx*1.35,g.mn,g.mx); };
-  const up=e=>{ const d=g.drag; if(!d||d.id!==e.pointerId||!vivo()) return; e.stopPropagation(); g.drag=null; if(e.type==='pointerup'&&!d.mov&&performance.now()-d.t0<450) Jg.navToque(g,e.clientX); };
+    g.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),s0:g.tx,sy0:g.ty,mov:false}; g.follow=null; g.pend=0; try{ ar.setPointerCapture(e.pointerId); }catch(_){} };
+  const mv=e=>{ const d=g.drag; if(!d||d.id!==e.pointerId||!vivo()) return; e.stopPropagation(); if(Jg.pz) return; const dx=e.clientX-d.x0; if(Math.abs(dx)>10||Math.abs(e.clientY-d.y0)>10) d.mov=true; if(d.mov){ g.tx=clamp(d.s0+dx*1.35,g.mn,g.mx); g.ty=clamp(d.sy0+(e.clientY-d.y0)*1.35,g.ymin,g.hy); } };
+  const up=e=>{ const d=g.drag; if(!d||d.id!==e.pointerId||!vivo()) return; e.stopPropagation(); g.drag=null; if(e.type==='pointerup'&&!d.mov&&performance.now()-d.t0<450) Jg.navToque(g,e.clientX,e.clientY); };
   const tc=e=>{ if(!e.target||!e.target.closest||!e.target.closest('.jg')||!vivo()) return; e.stopPropagation(); if(e.cancelable&&dentro(e)) e.preventDefault(); };
   const L=[['pointerdown',dn],['pointermove',mv],['pointerup',up],['pointercancel',up],['touchstart',tc],['touchmove',tc],['touchend',tc],['touchcancel',tc]];
   function off(){ L.forEach(p=>W.removeEventListener(p[0],p[1],O)); }
