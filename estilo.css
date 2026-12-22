@@ -1418,3 +1418,17 @@ html .tag{box-shadow:none}
 .co-p:before{width:60px;height:60px;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M22 48h20l-10 16z' fill='%23FFC857'/%3E%3Cpath d='M32 2c10 9 13 20 13 30l13 12v10l-15-5H21L6 54V44l13-12C19 22 22 11 32 2z' fill='%238C7BFF' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='26' r='7' fill='%235BE3F0' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 6px 12px rgba(140,123,255,.9))}
 .co-q{background:rgba(58,46,134,.45);border:1px solid rgba(140,123,255,.6);border-radius:16px;padding:10px 12px;width:100%;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.nv-arena::before,.ch-arena::before,.co-ar::before,.co-ar{animation:none}}
+
+/* ===== Acabamento do entorno das partidas: fundo, topo, pergunta e avisos ===== */
+#jogo.jg{background:radial-gradient(90% 45% at 0 0,rgba(140,123,255,.35),transparent 70%),radial-gradient(70% 40% at 100% 100%,rgba(91,227,240,.16),transparent 70%),radial-gradient(1px 1px at 30px 40px,rgba(255,255,255,.5),transparent) 0 0/140px 160px,linear-gradient(#171040,#0A0720)}
+#jogo .jg-h{background:linear-gradient(rgba(140,123,255,.22),rgba(140,123,255,.04));border-bottom:1px solid rgba(140,123,255,.35)}
+#jogo .jg-hud{padding:6px 8px 6px 12px;border-radius:99px;background:rgba(7,5,26,.55);border:1px solid rgba(140,123,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#jogo .jg-chip{background:linear-gradient(#3A2E86,#261C64);border-color:rgba(170,158,255,.55);font-variant-numeric:tabular-nums}
+#jogo .jg-vd .jg-i{filter:drop-shadow(0 0 6px rgba(255,107,107,.65))}#jogo .jg-vd .jg-i.x{filter:none}
+#jogo :is(.nv-q,.ch-q,.co-q){background:linear-gradient(160deg,rgba(72,56,160,.75),rgba(34,26,88,.85));border:1px solid rgba(170,158,255,.55);border-left:5px solid #D4F25A;border-radius:16px;box-shadow:0 10px 24px -14px #000,inset 0 1px 0 rgba(255,255,255,.14)}
+#jogo :is(.ch-q.ok){border-color:#D4F25A}#jogo :is(.ch-q.no){border-color:#FF6B6B}
+#jogo :is(.nv-msg,.co-m):not([hidden]){background:rgba(13,9,40,.94);color:#fff;border:2px solid #8C7BFF;border-radius:16px;padding:12px 14px;font-weight:700;text-align:center;box-shadow:0 0 24px -4px #8C7BFF;animation:jgpop .3s ease-out}
+#jogo .nv-msg.ok:not([hidden]){border-color:#D4F25A;box-shadow:0 0 24px -4px #D4F25A}
+#jogo .nv-msg.no:not([hidden]){border-color:#FF6B6B;box-shadow:0 0 24px -4px #FF6B6B}
+#jogo .jg-cd{color:#fff;-webkit-text-stroke:2px #8C7BFF;text-shadow:0 5px 0 #3A2E86,0 0 30px #8C7BFF}
+@media (prefers-reduced-motion:reduce){#jogo :is(.nv-msg,.co-m){animation:none}}
