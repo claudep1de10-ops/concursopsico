@@ -1525,3 +1525,38 @@ html .tag{box-shadow:none}
 #jogo:has([data-jg^="o:"]) .jg-bt{padding:6px;margin-top:0;border-radius:99px;background:#140D3F}
 #jogo .oc-crit{margin:0;padding:8px 12px;border-radius:12px;border-left:4px solid #D4F25A;background:rgba(255,255,255,.08);font-size:.88rem;line-height:1.35;overflow-wrap:anywhere}
 #jogo .oc-rev{color:#D4F25A;opacity:1}
+
+/* ---------- MEMÓRIA ---------- */
+#jogo:has(.jg-mm) .jx-bg{display:none}
+#jogo:has(.jg-mm) .jg-h{gap:8px;padding:8px 14px}
+#jogo:has(.jg-mm) .jg-ht{flex:1;min-width:0}
+#jogo:has(.jg-mm) .jg-ht h2{margin:0;font-size:1.15rem;line-height:1.2}
+#jogo:has(.jg-mm) .jg-ht span{display:block;font-size:.8rem;line-height:1.25;opacity:.8}
+#jogo:has(.jg-mm) .jg-xp{font-size:.82rem;padding:5px 10px;white-space:nowrap}
+#jogo:has(.jg-mm) :is(.jg-p,.jg-x){min-height:44px;padding:0 14px;white-space:nowrap}
+#jogo:has(.jg-mm) .jx-st{min-height:46px;padding-top:0}
+#jogo:has(.jg-mm) .jx-ch{width:46px;height:46px}
+#jogo:has(.jg-mm) .jx-bub{padding:5px 11px}
+#jogo:has(.jg-mm) .jg-b{gap:8px;padding:4px 14px 12px}
+#jogo:has(.jg-mm) .jg-b>*{flex-shrink:0}
+#jogo:has(.jg-mm) .jg-hud{padding:3px 6px 3px 12px}
+#jogo:has(.jg-mm) .jg-dica{min-height:0;height:58px;overflow:auto;padding:5px 12px;font-size:.86rem;line-height:1.25}
+#jogo:has(.jg-mm) .jg-dica>span{flex:1;min-width:0}
+#jogo:has(.jg-mm) .jg-dica .jg-btn{flex:none;min-height:44px;margin:0;padding:0 16px;font-size:.9rem}
+#jogo .jg-mm .jg-c{aspect-ratio:auto;min-width:0;height:100%}
+#jogo .jg-mm :is(.jg-f,.jg-v){border-radius:14px}
+#jogo .jg-mm .jg-f{align-content:center;gap:4px}
+#jogo .jg-mm .jg-f svg{width:52%;height:52%}
+#jogo .jg-mm .jg-f small{font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+#jogo .jg-mm .jg-c.d .jg-f{background:linear-gradient(145deg,#23707E,#163F63)}
+#jogo .jg-mm .jg-v{padding:6px;align-content:safe center;overflow:auto}
+#jogo .jg-mm :is(.ok,.mal) .jg-v{padding-top:24px}
+#jogo .jg-mm .jg-c:is(.ok,.mal) .jg-v::after{position:absolute;top:4px;right:4px;padding:1px 7px;border-radius:99px;font-size:.72rem;font-weight:900;line-height:1.4;color:#fff;background:#140D3F}
+#jogo .jg-mm .jg-c.ok .jg-v::after{content:"✓ " attr(data-n)}
+#jogo .jg-mm .jg-c.mal .jg-v::after{content:"✕";background:#B3261E}
+@media (orientation:landscape) and (max-height:500px){
+  #jogo:has(.jg-mm) .jx-st{display:none}
+  #jogo:has(.jg-mm) .jg-h{padding-top:4px;padding-bottom:4px}
+  #jogo:has(.jg-mm) .jg-b{max-width:none;gap:5px;padding-top:4px;padding-bottom:6px}
+  #jogo:has(.jg-mm) .jg-dica{height:48px;padding:1px 12px;font-size:.8rem}
+}
