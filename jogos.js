@@ -5,8 +5,8 @@
 'use strict';
 if(typeof Jg==='undefined') return;
 const E=s=>UI.esc(s), N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const TIPOS=['ter','mem','tri','ord','for','cac','des','qso','qua','nav','chu'];
-const ROT={ter:'Escolha certa',mem:'Memória',tri:'Triagem',ord:'Ordem certa',for:'Forca',cac:'Caça-palavras',des:'Deslize',qso:'Quem sou eu',qua:'Quadro',nav:'Nave do edital',chu:'Chuva de termos',duelo:'Duelo'};
+const TIPOS=['ter','mem','tri','ord','for','cac','des','qso','qua','nav','chu','cor'];
+const ROT={ter:'Escolha certa',mem:'Memória',tri:'Triagem',ord:'Ordem certa',for:'Forca',cac:'Caça-palavras',des:'Deslize',qso:'Quem sou eu',qua:'Quadro',nav:'Nave do edital',chu:'Chuva de termos',cor:'Corredor de leis',duelo:'Duelo'};
 /* conjuntos que o app.js não liga a um assunto */
 const FIXO={'m-abord':'esp-abordagens','m-psico':'esp-psicopatologia','m-etica':'esp-etica','m-norma':'pol-marcos','m-pol8':'pol-digital','m-pol9':'pol-bioetica',
   't-raps':'esp-saude-mental','t-interna':'esp-saude-mental','t-eca':'esp-eca','t-testes':'esp-psicodiagnostico','t-metodos':'esp-geral','t-sentido':'por-semantica',
@@ -211,7 +211,7 @@ const CH={
     body:'<path d="M50 20C74 20 90 36 90 58c0 21-17 33-40 33S10 79 10 58C10 36 26 20 50 20z"/>',
     front:'<path d="M15 64l-11-3M15 70l-11 3M85 64l11-3M85 70l11 3" stroke="#E0457B" stroke-width="2.2" stroke-linecap="round"/>'}
 };
-const TIPO={nav:'bolt',chu:'pipo',mem:'mente',for:'mente',tri:'bolt',bos:'bolt',duelo:'bolt',ord:'aqua',qua:'aqua',sus:'aqua',ter:'pipo',cac:'pipo',imp:'pipo',des:'lila',qso:'lila',tb:'lila'};
+const TIPO={nav:'bolt',chu:'pipo',cor:'aqua',mem:'mente',for:'mente',tri:'bolt',bos:'bolt',duelo:'bolt',ord:'aqua',qua:'aqua',sus:'aqua',ter:'pipo',cac:'pipo',imp:'pipo',des:'lila',qso:'lila',tb:'lila'};
 
 function rosto(fy){ return '<g class="fc" transform="translate(0 '+fy+')">'+
   '<ellipse class="ck" cx="27" cy="62" rx="6" ry="3.6"/><ellipse class="ck" cx="73" cy="62" rx="6" ry="3.6"/>'+
@@ -914,4 +914,51 @@ Jg.chLiga=function(g){ const ar=g.ar, W=window, O={capture:true,passive:false};
   if(window.ResizeObserver){ g.ro=new ResizeObserver(()=>{ if(Jg.g===g) Jg.chMede(g); }); g.ro.observe(ar); } };
 /* além da aba oculta (que o app já pausa), pausa também se a janela perder o foco */
 window.addEventListener('blur',()=>{ const g=Jg.g; if(g&&g.tipo==='chu'&&g.fase!=='fim') Jg.pausa(); });
+})();
+
+/* ===== CORREDOR DE LEIS (jogo 3): uma frase por vez; pegue a verdadeira, desvie da falsa. Verdadeira = texto da lei (l); falsa = frase "tem erro" (e); correção = er. ===== */
+(function(){
+'use strict';
+if(typeof Jg==='undefined') return;
+const E=s=>UI.esc(s), $=id=>document.getElementById(id), MAX=140;
+const SETS=[['co-todas','Todas as leis',null],['co-10216','Lei 10.216','10.216'],['co-8142','Lei 8.142','8.142'],['co-8080','Lei 8.080','8.080']];
+let carga=null;
+const carrega=()=>window.LEIS_DADOS?Promise.resolve():carga||(carga=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='leis.js?v=20261222b'; s.onload=ok; s.onerror=()=>{ carga=null; no(); }; document.head.appendChild(s); }));
+const limpa=t=>String(t).replace(/\[\[|\]\]/g,'').trim();
+const CH=[['10.216','Lei 10.216','direitos em saúde mental'],['8.142','Lei 8.142','povo e dinheiro'],['8.080','Lei 8.080','funcionamento do SUS'],['Constituição','CF, arts. 196 a 200','saúde na Constituição'],['14.831','Lei 14.831','certificado para empresa'],['7.508','Decreto 7.508','organiza a 8.080'],['Consolidação GM/MS nº 3, de','PRC 3/2017','redes do SUS'],['2.436','Portaria 2.436','Atenção Básica'],['588','Resolução CNS 588','Vigilância em Saúde'],['nº 336','Portaria 336','CAPS'],['3.088','Portaria 3.088','RAPS, a rede'],['10.741','Lei 10.741','pessoa idosa'],['8.069','Lei 8.069','criança e adolescente (ECA)'],['CFP','Resolução CFP 010/2005','ética do psicólogo']];
+const rotulo=n=>{ const c=CH.find(x=>n.indexOf(x[0])>=0); return c?c[1]+': '+c[2]:n.split(',')[0]; };
+function frases(f){ const T=[],F=[]; (window.LEIS_DADOS||[]).forEach(l=>{ if(f&&l.n.indexOf(f)<0) return; const nome=rotulo(l.n);
+  l.b.forEach(b=>{ if(b.e&&b.e.length<=MAX) F.push({t:b.e,v:0,er:b.er,lei:nome});
+    [].concat(b.l||[]).forEach(x=>{ const s=limpa(x), a=/^(Art\. ?\d+[ºo°]?(-[A-Z])?\.?|§ ?\d+[ºo°]?) /.exec(s); if(!a) return; const t=s.slice(a[0].length);
+      if(t.length>=40&&t.length<=MAX&&/^[A-ZÀ-Ú].*\.$/.test(t)&&!/vetad|revogad|esta lei|este artigo|disposiç|caput|inciso|anterior/i.test(t)) T.push({t:t,v:1,lei:nome}); }); }); });
+  return Jg.shuffle(Jg.shuffle(T).slice(0,10).concat(Jg.shuffle(F).slice(0,10))); }
+Jg.NOME.cor='Corredor de leis'; Jg.GI.cor=Jg.GI.nav; Jg.IC['g_cor']=Jg.IC.g_chu; Jg.GC.cor=['#FFC857','#C98A14'];
+{ const L=Jg.lista; Jg.lista=function(t){ return t==='cor'?SETS.map(s=>({id:s[0],nome:s[1],f:s[2],a:'esp-saude-mental',desc:'Pegue as frases verdadeiras e desvie das falsas.',nota:'Verdadeiras: texto da lei. Falsas: frases "tem erro" do Treino de Lei.',itens:()=>[]})):L.apply(this,arguments); }; }
+{ const R=Jg.recTxt; Jg.recTxt=function(t,id){ if(t!=='cor') return R.apply(this,arguments); const r=Jg.est().rec[id]; return r?'Melhor: '+D.plural(r.v,'acerto','acertos'):'Ainda sem partidas'; }; }
+{ const I=Jg._INI0; Jg._INI0=function(t,s){ if(t!=='cor') return I.apply(this,arguments); carrega().then(()=>ini(s)).catch(()=>UI.toast('Não consegui carregar as leis. Confira a conexão.')); }; }
+function ini(s){ if(!$('jg-b')) return; const fila=frases(s.f); if(fila.length<6){ Jg.tela('<p class="jg-dica">Poucas frases neste tema.</p>'); return; }
+  const g=Jg.g={tipo:'cor',s:s,fila:fila,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],antes:Jg.nivel(),fase:'cd',pista:1,y:0,alvo:0,espera:0,last:null,raf:0};
+  Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span></div><div class="co-q"><small id="co-l"></small><p id="co-t"></p></div><div class="jg-campo co-ar" id="co-ar" data-mo-drag><div class="co-g" id="co-g" hidden>§</div><div class="co-p" id="co-p"></div><p class="co-m" id="jg-m" role="status" hidden></p><div class="jg-cd" id="jg-cd"></div></div>',true);
+  liga(g); hud(g); vai(g); conta(g,['3','2','1','Vai'],0); }
+function conta(g,a,i){ const e=$('jg-cd'); if(Jg.g!==g||!e) return; if(i>=a.length){ e.textContent=''; prox(g); g.raf=requestAnimationFrame(loop); return; } e.textContent=a[i]; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som(i<3?'tick':'vai'); Jg.to(()=>conta(g,a,i+1),600); }
+function hud(g){ $('jg-v').innerHTML=[0,1,2].map(k=>Jg.svg('heart',k<g.vidas?'':'x')).join(''); $('jg-v').setAttribute('aria-label',g.vidas+' vidas'); $('jg-n').textContent=(g.i+1)+' de '+g.fila.length; const c=$('jg-cb'); c.hidden=g.seq<2; c.textContent='Combo x'+g.seq; }
+function vai(g){ $('co-p').style.left=(g.pista*100/3)+'%'; }
+function prox(g){ const it=g.fila[g.i], calmo=matchMedia('(prefers-reduced-motion: reduce)').matches; $('co-l').textContent=it.lei; $('co-t').textContent=it.t; $('jg-m').hidden=true; g.alvo=Math.floor(Math.random()*3); g.y=0; g.dur=Math.max(3.5,2.5+it.t.length/18-g.i*.12)*(calmo?1.3:1); const e=$('co-g'); e.hidden=false; e.style.left=(g.alvo*100/3)+'%'; e.style.top='0px'; g.fase='jogo'; hud(g); }
+function loop(ts){ const g=Jg.g; if(!g||g.tipo!=='cor'||!$('co-ar')) return; g.raf=requestAnimationFrame(loop); if(Jg.pz||document.hidden){ g.last=null; return; }
+  const dt=g.last==null?0:Math.min(.05,(ts-g.last)/1000); g.last=ts; if(g.fase!=='jogo') return;
+  const e=$('co-g'), fim=$('co-ar').clientHeight-100; g.y+=dt/g.dur; e.style.top=Math.round(g.y*fim)+'px'; if(g.y>=1) julga(g); }
+function julga(g){ const it=g.fila[g.i], pegou=g.pista===g.alvo, ok=pegou===!!it.v, ar=$('co-ar'), m=$('jg-m'); g.fase='fb'; $('co-g').hidden=true;
+  if(ok){ g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); Jg.som('ok'); } else { g.vidas--; g.seq=0; g.err.push(it); Jg.som('no'); ar.classList.add('ruim'); setTimeout(()=>ar.classList.remove('ruim'),600); }
+  m.textContent=(ok?'Certo! ':'Errou. ')+(it.v?'Era verdadeira.':'Era falsa. '+it.er); m.hidden=false; hud(g);
+  Jg.to(()=>{ if(Jg.g!==g) return; if(g.vidas<=0||g.i+1>=g.fila.length) return fimJogo(g); g.i++; prox(g); },ok&&it.v?1100:3200); }
+function fimJogo(g){ cancelAnimationFrame(g.raf); g.off(); const p=g.ac/g.fila.length, xp=g.ac*3+Math.min(10,g.mseq)+(g.vidas>0?10:0), est=g.vidas>0&&p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
+  Jg.fimTela({titulo:g.vidas>0?'Fim do corredor':'Fim das vidas',est:est,xp:xp,rec:rec,antes:g.antes,de:'cor:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',stats:[['acertos',g.ac],['erros',g.err.length],['maior combo','x'+g.mseq]],
+    rever:g.err.map(x=>'<li><b>'+E(x.t)+'</b><span>'+E(x.v?'Verdadeira ('+x.lei+')':'Falsa. '+x.er)+'</span></li>').join('')});
+  if(g.err.length){ try{ g.err.forEach(x=>Jg.cartaoErro('jg_cor_'+x.t.slice(0,60),x.lei+': verdadeiro ou falso? '+x.t,x.v?'Verdadeiro.':'Falso. '+x.er,'')); Store.save(); }catch(e){ console.error(e); } } }
+/* toque ou arraste: vai para a pista sob o dedo; capturado na janela para não disparar o deslize lateral */
+function liga(g){ const O={capture:true,passive:false}; let d=null;
+  const h=e=>{ if(Jg.g!==g){ g.off(); return; } if(!e.target.closest||!e.target.closest('#co-ar')) return; e.stopPropagation(); if(e.cancelable) e.preventDefault(); if(!e.type.startsWith('pointer')||Jg.pz) return;
+    if(e.type==='pointerdown') d=e.pointerId; if(e.type==='pointerup'){ d=null; return; } if(d!==e.pointerId) return; const r=$('co-ar').getBoundingClientRect(); g.pista=Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)*3/r.width))); vai(g); };
+  const L=['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend']; g.off=()=>L.forEach(t=>window.removeEventListener(t,h,O)); L.forEach(t=>window.addEventListener(t,h,O)); }
+window.addEventListener('blur',()=>{ const g=Jg.g; if(g&&g.tipo==='cor') Jg.pausa(); });
 })();
