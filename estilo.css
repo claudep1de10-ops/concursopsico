@@ -1651,3 +1651,24 @@ html .tag{box-shadow:none}
 #jogo:has(.qs-pe) .qs-pe .qs-mais{width:100%;margin-top:8px}
 @media (min-width:600px){#jogo:has(.qs-pe) .qs-pe .jg-ord{grid-template-columns:1fr 1fr}}
 @media (max-height:560px){#jogo:has(.qs-pe) .qs-pe{position:static}}
+
+/* Quebra-cabeça: encaixes e bandeja de peças */
+#jogo:has(.qc-bd) .qc-pg{margin:0 0 10px;font-size:var(--fs-s);font-weight:700}
+#jogo:has(.qc-bd) .qc-pg i{display:block;height:8px;margin-top:5px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+#jogo:has(.qc-bd) .qc-pg b{display:block;height:100%;background:#D4F25A}
+#jogo:has(.qc-bd) .qc-bd section{margin:0 0 12px;padding:10px;border-radius:18px;background:#1D1460;color:#fff}
+#jogo:has(.qc-bd) .qc-bd h4{margin:0 0 8px;font-size:var(--fs-b)}
+#jogo:has(.qc-bd) .qc-sl{position:relative;display:block;width:100%;min-height:64px;margin:6px 0 0;padding:8px 40px 10px 12px;text-align:left;font:inherit;color:#fff;background:#3A24B8;border:2px solid transparent;border-radius:14px;overflow-wrap:anywhere;scroll-margin-bottom:240px}
+#jogo:has(.qc-bd) .qc-sl small{display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:9px;background:#FFC857;color:#140D3F;font-weight:800;font-size:var(--fs-s)}
+#jogo:has(.qc-bd) .qc-sl span{display:block;line-height:1.35}
+#jogo:has(.qc-bd) .qc-sl.vz{background:rgba(0,0,0,.25);border:2px dashed rgba(255,255,255,.45)}
+#jogo:has(.qc-bd) .qc-sl.ok{border-color:#D4F25A;opacity:1}
+#jogo:has(.qc-bd) .qc-sl.no{border-color:#FF6B6B}
+#jogo:has(.qc-bd) .qc-sl.ok::after,#jogo:has(.qc-bd) .qc-sl.no::after{content:'✓';position:absolute;top:8px;right:10px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#D4F25A;color:#140D3F;font-weight:900}
+#jogo:has(.qc-bd) .qc-sl.no::after{content:'✕';background:#FF9B9B}
+#jogo:has(.qc-bd) .qc-bj{position:sticky;bottom:0;z-index:3;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;background:#140D3F;color:#fff;box-shadow:0 -8px 20px rgba(0,0,0,.35)}
+#jogo:has(.qc-bd) .qc-bj .jg-st{margin:0 0 6px}
+#jogo:has(.qc-bd) #jg-bank{display:flex;gap:8px;margin:0;padding:0 0 6px;overflow-x:auto;scroll-snap-type:x mandatory}
+#jogo:has(.qc-bd) #jg-bank>li{flex:0 0 86%;max-height:26vh;overflow-y:auto;scroll-snap-align:start}
+#jogo:has(.qc-bd) #jg-bank>li .jg-oi{width:100%;margin:0}
+@media (min-width:700px){#jogo:has(.qc-bd) #jg-bank{display:grid;grid-template-columns:1fr 1fr;max-height:30vh;overflow:hidden auto}#jogo:has(.qc-bd) #jg-bank>li{max-height:none}}
