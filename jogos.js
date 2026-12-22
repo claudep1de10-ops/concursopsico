@@ -394,7 +394,7 @@ const RM=()=>{ try{ return window.matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const NOTA='Vem do banco de questões e de perguntas escritas para a plataforma. O gabarito do banco é o do banco: em caso de dúvida, confira na prova original ou na fonte.';
 const LE=140, LA=50, RODADA=20;   /* 20 perguntas = 4 níveis de 5 */   /* enunciado e alternativas curtos o bastante para ler em voo (ajuste aqui se faltar/sobrar pergunta) */
-const NVI={nota:{g:1,v:'<rect x="6" y="9" width="36" height="30" rx="4" fill="#E9F8D0" stroke="#2E9B4A" stroke-width="2.5"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="800" font-family="system-ui,sans-serif" fill="#1E7A38">10</text>'},
+const NVI={vida:{g:1,v:'<path d="M24 41C10 32 6 25 6 18a9.5 9.5 0 0118-4 9.5 9.5 0 0118 4c0 7-4 14-18 23z" fill="#FF4D6D" stroke="#B3123A" stroke-width="2.5" stroke-linejoin="round"/>'},nota:{g:1,v:'<rect x="6" y="9" width="36" height="30" rx="4" fill="#E9F8D0" stroke="#2E9B4A" stroke-width="2.5"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="800" font-family="system-ui,sans-serif" fill="#1E7A38">10</text>'},
   choc:{g:1,v:'<rect x="9" y="7" width="30" height="34" rx="4" fill="#7B4A2D"/><path d="M9 18.5h30M9 30h30M19 7v34M29 7v34" stroke="#A8693F" stroke-width="2"/>'},
   star:{g:1,v:'<path d="M24 5l5.4 11.4 12.4 1.6-9.1 8.6 2.3 12.4L24 32.9 13 39l2.3-12.4-9.1-8.6 12.4-1.6z" fill="#FFC857" stroke="#E39A1C" stroke-width="2" stroke-linejoin="round"/>'},
   bomba:{g:0,v:'<circle cx="22" cy="28" r="13" fill="#2B2B38"/><path d="M30 17l5-5" stroke="#8A6A3A" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="10" r="3.5" fill="#FF9F1C"/><circle cx="17" cy="23" r="3" fill="#fff" opacity=".35"/>'},
@@ -440,7 +440,7 @@ Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
   const fila=base.map(it=>Object.assign({},it));
   const g=Jg.g={tipo:'nav',s:s,fila:fila,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],bn:0,pend:0,lone:false,gotC:false,lv:1,antes:Jg.nivel(),fase:'cd',cards:[],bul:[],spawn:[],lastC:null,lastCol:[null,null],nextCol:0,cols:2,
     espera:0,vel:60,cool:0,last:null,raf:0,W:0,H:0,sx:0,tx:0,mn:0,mx:0,sy:0,hy:0,ty:0,ymin:50,follow:null,fmode:'',lineY:0,cw:200,drag:null,key:0,msgT:0};
-  Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span><button type="button" class="jg-chip nv-mu" id="nv-mu">♪ Música</button></div>'+
+  Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span><button type="button" class="jg-chip nv-mu" id="nv-mu" aria-label="Música">♪</button></div>'+
     '<div class="nv-q" id="nv-q"><p id="nv-e"></p></div>'+
     '<div class="jg-campo nv-arena" id="nv-ar" data-mo-drag>'+
       '<p class="jg-dica nv-msg" id="jg-m" role="status" aria-live="polite" hidden></p>'+
@@ -482,8 +482,8 @@ Jg.navLanca=function(g,esp){ const it=g.fila[g.i], lv=Jg.navLv(g,g.i), n=Math.mi
   const al=Jg.shuffle([{t:it.c,ok:1}].concat(bad.slice(0,n-1)));
   it.alts=al; g.lone=false; g.gotC=false; g.lv=lv; Jg.navMede(g); g.lv=lv;
   const sp=al.slice(), K=Object.keys(NVI);
-  for(let q=0;q<lv-1;q++){ const k=K[Math.floor(Math.random()*K.length)]; sp.splice(1+Math.floor(Math.random()*sp.length),0,{item:1,k:k,good:NVI[k].g,col:Math.floor(Math.random()*g.cols)}); }
-  g.fase='jogo'; g.spawn=sp; g.lastC=null; g.lastCol=[null,null]; g.nextCol=Math.floor(Math.random()*g.cols); g.espera=esp; g.vel=(g.lineY+70)/T; };
+  for(let q=0;q<lv-1;q++){ const s=K.filter(x=>x!=='vida'), k=s[Math.floor(Math.random()*s.length)]; sp.splice(1+Math.floor(Math.random()*sp.length),0,{item:1,k:k,good:NVI[k].g,col:Math.floor(Math.random()*g.cols)}); }
+  g.hOk=false; g.fase='jogo'; g.spawn=sp; g.lastC=null; g.lastCol=[null,null]; g.nextCol=Math.floor(Math.random()*g.cols); g.espera=esp; g.vel=(g.lineY+70)/T; };
 Jg.navItem=function(g,a){ const el=document.createElement('div'); el.className='nv-it'+(a.good?'':' bad'); el.setAttribute('aria-hidden','true'); el.innerHTML='<svg viewBox="0 0 48 48">'+NVI[a.k].v+'</svg>';
   g.ar.insertBefore(el,g.shipEl); const col=Math.min(a.col,g.cols-1), cx=Jg.navColX(g,col)+g.cw/2;
   const c={el:el,a:null,col:col,x:Math.round(cx-28),y:-58,w:56,h:56,ok:false,out:false,it:true,good:!!a.good,kind:a.k}; g.cards.push(c); g.lastCol[col]=c; Jg.navPos(c); return c; };
@@ -533,6 +533,7 @@ Jg.navStep=function(g,dt){
   const kk=Math.min(1,dt*28); g.sx+=(g.tx-g.sx)*kk; g.sy=g.ty=g.hy; Jg.navNave(g);
   if(g.msgT>0){ g.msgT-=dt; if(g.msgT<=0) Jg.navMsg(''); }
   if(g.fase!=='jogo'){ Jg.navMira(g); return; }
+  if(g.vidas===1&&!g.hOk){ g.hOk=true; g.spawn.push({item:1,k:'vida',good:1,col:Math.floor(Math.random()*g.cols)}); }
   if(g.espera>0) g.espera-=dt; else if(g.spawn.length){ const sp=g.spawn[0], col=sp.item?Math.min(sp.col,g.cols-1):g.nextCol, pc=g.lastCol[col]; const gap=Math.max(90,Math.round(g.sy*.3)); /* mesma coluna: só entra outra depois que a anterior desceu o bastante para a nave passar/atirar */
     if((!g.lastC||g.lastC.out||g.lastC.y>=10)&&(!pc||pc.out||pc.y>=gap)){ g.spawn.shift(); g.lastC=Jg.navCarta(g,sp); } }
   const v=g.vel*dt; g.cards.forEach(c=>{ c.y+=v; Jg.navPos(c); });
@@ -557,7 +558,7 @@ Jg.navPerde=function(g,msg,c){ if(g.fase!=='jogo') return; g.vidas--; g.seq=0; i
 Jg.navTiroEm=function(g,c,k){ if(g.fase!=='jogo') return;
   if(k==='p'){ /* CERTO */
     if(c.it){ if(!c.good) return Jg.navPerde(g,'Esse é ruim. Ruim leva o botão ERRADO.',c);
-      Jg.navSai(c); Jg.burst(c.el,12); Jg.som('ok'); g.bn++; if(c.kind==='star'&&g.vidas<3) g.vidas++; Jg.navHud(); return; }
+      Jg.navSai(c); Jg.burst(c.el,12); Jg.som('ok'); g.bn++; if((c.kind==='star'||c.kind==='vida')&&g.vidas<3) g.vidas++; Jg.navHud(); return; }
     if(c.ok){ c.el.classList.add('ok'); Jg.navSai(c); Jg.burst(c.el,14); Jg.som('ok'); g.gotC=true; if(g.spawn.length||g.cards.some(x=>x!==c&&!x.out)) Jg.navMsg('Certa! Falta limpar o resto.',2,'ok'); return; }
     if(g.gotC) return Jg.navPerde(g,'Essa é errada. Errada leva o botão ERRADO.',c);
     return Jg.navErra(g,'pegou',c); }
@@ -582,7 +583,8 @@ Jg.navErra=function(g,motivo,hit){ if(g.fase!=='jogo') return; g.fase='fb'; cons
   const M={tiro:'Essa era a certa: use CERTO nela. ',pegou:'Essa é a errada: use ERRADO nela. ',passou:'A certa passou. ',chegou:'A errada chegou: use ERRADO nelas. '};
   Jg.navMsg((M[motivo]||'')+'A certa está em verde.'+(g.vidas<=0?' Fim das vidas.':''),0,'no');
   clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; if(g.vidas<=0) return Jg.navFim(); Jg.navProx(g); },Math.min(5200,2600+it.c.length*22)); };
-Jg.navProx=function(g){ if(g.i+1>=g.fila.length) return Jg.navFim(); g.i++; Jg.navQ(g); const lv=Jg.navLv(g,g.i), novo=lv>Jg.navLv(g,g.i-1); if(novo) Jg.navMsg(NVM[lv],3.5); Jg.navLanca(g,novo?1.6:.9); };
+Jg.navProx=function(g){ if(g.i+1>=g.fila.length) return Jg.navFim(); g.i++; Jg.navQ(g); const lv=Jg.navLv(g,g.i), novo=lv>Jg.navLv(g,g.i-1); if(novo){ Jg.navMsg(NVM[lv],3.5); Jg.navNivel(g,lv); } else Jg.navLanca(g,.9); };
+Jg.navNivel=function(g,lv){ const e=document.getElementById('jg-cd'); if(!e) return Jg.navLanca(g,.9); e.textContent='Nível '+lv; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som('vai'); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; e.textContent=''; Jg.navLanca(g,.25); },1200); };
 Jg.navFim=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; cancelAnimationFrame(g.raf); if(g.mu){ clearInterval(g.mu.iv); g.mu=null; } if(g.off) g.off(); if(g.ro) try{ g.ro.disconnect(); }catch(e){}
   const n=g.fila.length, xp=g.ac*3+Math.min(10,g.mseq)+Math.min(10,g.bn)+(g.vidas>0?10:0), pct=g.ac/n, est=g.vidas>0&&pct>=.85?3:pct>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
   Jg.fimTela({titulo:g.vidas>0?(est===3?'Mira certeira':'Rodada completa'):'Fim das vidas',est:est,xp:xp,rec:rec,antes:g.antes,de:'nav:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
