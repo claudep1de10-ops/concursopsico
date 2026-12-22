@@ -2280,10 +2280,12 @@ Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval
 Jg.terCartoes=function(){ const u=Jg.ultT, b=document.getElementById('jg-cartao'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
   u.err.forEach(x=>{ const qb=x.k&&(Store.data.questoes||{})[x.k], i=qb?Qz.L.indexOf(qb.g):-1, J=qb&&qb.j; Fc.cria('jg_'+u.s.id+'_'+x.k,x.q,(qb&&i>=0?'Gabarito: '+qb.g+') ':'')+x.c+(J?'\n\nPor quê: '+J:''),u.s.a||''); }); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
 /* temas prontos do banco de questões: cada assunto vira um tema da Escolha certa (a pergunta e duas opções: a certa e uma errada da própria questão) */
+/* enunciados negativos fora do Escolha certa e do Deslize (\b não funciona depois de letra acentuada) */
+Jg.NEG2=/n[aã]o\s+(?:é|s[aã]o|est[aá]|est[aã]o|h[aá]|tem|t[eê]m|se|ocorre|pode|deve|apresenta|estabelece|mant[eé]m|corresponde|possui|constitui|faz(?:em)? parte|condiz|representa|integra|compete|cabe|consta|contempla|configura|caracteriza)(?![a-zà-ú])/i;
 Jg.terBancoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array.isArray(B.questoes)||!Data.eixos) return out; const por={},
     dep=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i,
     ref=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
-  B.questoes.forEach(x=>{ if(!x||x.tb||!x.a||!Array.isArray(x.alt)||x.alt.length<3||typeof x.e!=='string'||x.e.length>700||dep.test(x.e)||Jg.DES_NEG.test(x.e)) return;
+  B.questoes.forEach(x=>{ if(!x||x.tb||!x.a||!Array.isArray(x.alt)||x.alt.length<3||typeof x.e!=='string'||x.e.length>700||dep.test(x.e)||Jg.DES_NEG.test(x.e)||Jg.NEG2.test(x.e)) return;
     const gi='ABCDE'.indexOf(x.g), c=x.alt[gi]; if(gi<0||typeof c!=='string'||!c||c.length>200||ref.test(c)) return;
     const pool=x.alt.filter((a,i)=>i!==gi&&typeof a==='string'&&a&&a.length<=200&&a!==c&&!ref.test(a)); if(!pool.length) return;
     (por[x.a]=por[x.a]||[]).push({q:x.e,c:c,k:x.id,pool:pool}); });
@@ -2294,7 +2296,7 @@ Jg.terBancoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array
 Jg.terTextoSets=function(){ const B=window.BANCO_QUESTOES, out=[]; if(!B||!Array.isArray(B.questoes)||!B.textos) return out; const g={},
     dep=/\b(sublinhad[oa]s?|destacad[oa]s?|colchetes|figura|par[aá]grafos?|linhas?|lacunas?|numerad[oa]s?)\b|\(\d\)/i,
     ref=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
-  B.questoes.forEach(x=>{ if(!x||!x.tb||!/^por-(interpretacao|semantica)$/.test(x.a||'')||!Array.isArray(x.alt)||typeof x.e!=='string'||x.e.length>700||dep.test(x.e)||Jg.DES_NEG.test(x.e)) return;
+  B.questoes.forEach(x=>{ if(!x||!x.tb||!/^por-(interpretacao|semantica)$/.test(x.a||'')||!Array.isArray(x.alt)||typeof x.e!=='string'||x.e.length>700||dep.test(x.e)||Jg.DES_NEG.test(x.e)||Jg.NEG2.test(x.e)) return;
     const t=B.textos[x.tb]; if(!t||t.img||typeof t.txt!=='string'||t.txt.length>2800) return;
     const gi='ABCDE'.indexOf(x.g), c=x.alt[gi]; if(gi<0||typeof c!=='string'||!c||c.length>400||ref.test(c)) return;
     const pool=x.alt.filter((a,i)=>i!==gi&&typeof a==='string'&&a&&a.length<=400&&a!==c&&!ref.test(a)); if(!pool.length) return;
@@ -2578,7 +2580,7 @@ Jg._INI0=Jg.INI; Jg.INI=function(t,s){ return t==='des'?Jg.desIni(s):Jg._INI0(t,
 Jg.DES_NEG=/incorret|exceto|falsa|falha|n[aã]o (?:é|est[aá]|se|ocorre|pode|deve|apresenta|estabelece|mant[eé]m|corresponde|h[aá]|tem|possui)\b/i;
 Jg.desBase=function(){ return Jg.terBancoSets().filter(s=>s.banco); };
 /* sorteia os cartões em rodízio entre os temas (nunca dois seguidos do mesmo tema, se houver mais de um), dando preferência aos menos vistos */
-Jg.desRod=function(L,n){ const V=Jg.est().dv||{}, F=Jg.shuffle(L.map(s=>Jg.shuffle(s.itens().filter(x=>x.q.length<=450&&!Jg.DES_NEG.test(x.q))).sort((a,b)=>(V[a.k]||0)-(V[b.k]||0)))), out=[];
+Jg.desRod=function(L,n){ const V=Jg.est().dv||{}, F=Jg.shuffle(L.map(s=>Jg.shuffle(s.itens().filter(x=>x.q.length<=450&&!Jg.DES_NEG.test(x.q)&&!Jg.NEG2.test(x.q))).sort((a,b)=>(V[a.k]||0)-(V[b.k]||0)))), out=[];
   for(let r=0;out.length<n;r++){ let any=false; F.forEach(f=>{ if(out.length<n&&f[r]){ out.push(f[r]); any=true; } }); if(!any) break; } return out; };
 Jg.desSets=function(){ const B=Jg.desBase(); if(!B.length) return []; const nota='Vem do banco de questões da plataforma. O gabarito é o do banco: em caso de dúvida, confira na prova original.', L=[
     {id:'d-mix',nome:'Mistura de assuntos',desc:'Um assunto diferente a cada cartão, de todos os eixos.',nota:nota,sets:()=>Jg.desBase()}];
@@ -2596,24 +2598,41 @@ Jg.desIni=function(s){ const base=Jg.desRod(s.sets(),12);
 Jg.desPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='des') return; if(g.i>=g.fila.length) return Jg.desFim(); const it=g.fila[g.i]; g.cur=it; g.lock=false;
   Jg.tela('<div class="jg-hud"><span class="jg-chip">'+Jg.posTxt(g,'Cartão')+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div>'+
     '<div class="ds-ar" aria-hidden="true"><span>← Falsa</span><span>Verdadeira →</span></div>'+
-    '<div class="ds-card" id="ds-card"><small>Questão</small><p class="ds-e">'+UI.esc(it.q)+'</p><small>Afirmação</small><p class="ds-t">'+UI.esc(it.t)+'</p><i class="ds-l f" aria-hidden="true">FALSA</i><i class="ds-l v" aria-hidden="true">VERDADEIRA</i></div>'+
-    '<p class="jg-dica" id="jg-m" role="status" aria-live="polite">Deslize o cartão ou use os botões.</p>'+
-    '<div class="ds-bt"><button type="button" class="jg-btn g" id="ds-b0" data-jg="d:0">Falsa</button><button type="button" class="jg-btn" id="ds-b1" data-jg="d:1">Verdadeira</button></div>');
+    '<div class="ds-card" id="ds-card"><div class="ds-q"><small>Questão</small><p class="ds-e">'+UI.esc(it.q)+'</p></div><small>Afirmação</small><p class="ds-t">'+UI.esc(it.t)+'</p><i class="ds-l f" aria-hidden="true">FALSA</i><i class="ds-l v" aria-hidden="true">VERDADEIRA</i></div>'+
+    '<div class="ds-pe"><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Deslize o cartão ou use os botões.</p>'+
+    '<div class="ds-bt"><button type="button" class="jg-btn g" id="ds-b0" data-jg="d:0">Falsa</button><button type="button" class="jg-btn" id="ds-b1" data-jg="d:1">Verdadeira</button></div></div>');
   const c=document.getElementById('ds-card'); if(!c) return; let x0=null, dx=0;
   c.addEventListener('pointerdown',e=>{ if(g.lock) return; x0=e.clientX; dx=0; try{ c.setPointerCapture(e.pointerId); }catch(_){} c.style.transition='none'; });
-  c.addEventListener('pointermove',e=>{ if(x0===null) return; dx=e.clientX-x0; c.style.transform='translateX('+dx+'px) rotate('+(dx/18)+'deg)'; c.classList.toggle('dv',dx>30); c.classList.toggle('df',dx<-30); });
-  const solta=()=>{ if(x0===null) return; const d=dx; x0=null; c.style.transition=''; c.style.transform=''; c.classList.remove('dv','df'); if(Math.abs(d)>=90) Jg.desResp(d>0?1:0); };
-  c.addEventListener('pointerup',solta); c.addEventListener('pointercancel',solta); };
-Jg.desResp=function(v){ const g=Jg.g; if(!g||g.tipo!=='des'||g.lock) return; g.lock=true; const it=g.cur, ok=(v===1)===it.ok, m=document.getElementById('jg-m'), c=document.getElementById('ds-card'), cert=it.ok?'':' O certo era: '+it.c;
+  c.addEventListener('pointermove',e=>{ if(x0===null) return; dx=e.clientX-x0; c.style.transform='translateX('+dx+'px) rotate('+(dx/18)+'deg)'; c.style.setProperty('--v',Math.min(1,Math.max(0,dx/90))); c.style.setProperty('--f',Math.min(1,Math.max(0,-dx/90))); });
+  const solta=()=>{ if(x0===null) return; const d=dx; x0=null; c.style.transition=''; c.style.transform=''; c.style.removeProperty('--v'); c.style.removeProperty('--f'); if(Math.abs(d)>=90) Jg.desResp(d>0?1:0); };
+  c.addEventListener('pointerup',solta); c.addEventListener('pointercancel',()=>{ dx=0; solta(); }); };
+Jg.desResp=function(v){ const g=Jg.g; if(!g||g.tipo!=='des'||g.lock) return; g.lock=true; const it=g.cur, ok=(v===1)===it.ok, m=document.getElementById('jg-m'), c=document.getElementById('ds-card');
   const j=Jg.est(); (j.dv=j.dv||{})[it.k]=Date.now();
-  [0,1].forEach(k=>{ const b=document.getElementById('ds-b'+k); if(b) b.disabled=true; }); if(c){ c.classList.remove('dv','df'); c.classList.add(ok?'ok':'no'); }
-  if(ok){ if(!it.re) g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>'+UI.esc('Certo: era '+(it.ok?'verdadeira':'falsa')+'.'+cert)+'</span>'; Jg.som('ok'); if(c) Jg.burst(c,10); const a=document.getElementById('jg-a'); if(a) a.textContent=D.plural(g.ac,'acerto','acertos'); }
-  else{ if(!it.re) g.err.push(it); const vol=Jg.retorna(g,it); m.className='jg-dica no'; m.textContent='Era '+(it.ok?'verdadeira':'falsa')+'.'+cert+(vol?' (volta daqui a pouco)':''); Jg.som('no'); }
-  clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; g.i++; Jg.desPerg(); },it.ok&&ok?900:Math.min(6000,2400+it.c.length*30)); };
+  [0,1].forEach(k=>{ const b=document.getElementById('ds-b'+k); if(b) b.disabled=true; }); if(c){ c.classList.add(ok?'ok':'no',v===1?'rv':'rf'); }
+  if(ok){ if(!it.re) g.ac++; m.className='jg-dica ok'; m.innerHTML='<strong>'+Jg.svg('check','jg-ck')+'Certo!</strong><span>Era '+(it.ok?'verdadeira':'falsa')+'.</span>'+(it.ok?'':'<span class="ds-c"><small>O certo era</small>'+UI.esc(it.c)+'</span>'); Jg.som('ok'); if(c) Jg.burst(c,10); const a=document.getElementById('jg-a'); if(a) a.textContent=D.plural(g.ac,'acerto','acertos'); }
+  else{ if(!it.re) g.err.push(it); const vol=Jg.retorna(g,it); m.className='jg-dica no'; m.innerHTML='<strong>Não foi dessa vez</strong><span>Era '+(it.ok?'verdadeira':'falsa')+'.'+(vol?' Volta daqui a pouco.':'')+'</span>'+(it.ok?'':'<span class="ds-c"><small>O certo era</small>'+UI.esc(it.c)+'</span>')+Jg.desPq(it.k); Jg.som('no'); }
+  clearTimeout(Jg._to); g.esp=false;
+  const segue=()=>{ if(Jg.g!==g) return; g.esp=false; if(c) c.classList.add('sai'); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; g.i++; Jg.desPerg(); },220); };
+  if(ok){ Jg._to=Jg.to(segue,it.ok?900:Math.min(6000,2400+it.c.length*30)); return; }
+  const bt=document.querySelector('#jogo .ds-bt'); if(!bt){ Jg._to=Jg.to(segue,6000); return; }
+  g.esp=true; g.segue=()=>{ if(!g.esp) return; g.esp=false; segue(); };
+  bt.innerHTML='<button type="button" class="jg-btn ds-ct" id="ds-ct">Continuar</button>'; const k=document.getElementById('ds-ct'); k.onclick=g.segue; try{ k.focus({preventScroll:true}); }catch(_){} };
+/* justificativa da questão, quando houver */
+Jg.desPq=function(k){ let q=(Store.data.questoes||{})[k]; if(!q||!q.j){ const B=window.BANCO_QUESTOES; q=B&&Array.isArray(B.questoes)&&B.questoes.find(x=>x&&x.id===k); }
+  return q&&q.j?'<span class="ds-c"><small>Por quê</small>'+UI.esc(q.j)+'</span>':''; };
+/* flashcards dos erros que não entram no caderno */
+Jg.desCartoes=function(g){ const fim=document.querySelector('.jg-fim'), Q=Store.data.questoes||{}, L=g.err.filter(x=>!Q[x.k]); if(!fim||!L.length) return;
+  const b=document.createElement('button'); b.type='button'; b.className='jg-btn g ds-fc'; b.textContent='Criar '+D.plural(L.length,'flashcard','flashcards')+' dos erros';
+  b.onclick=()=>{ L.forEach(x=>Jg.cartaoErro('jg_'+g.s.id+'_'+x.k,'Verdadeiro ou falso? '+x.t+' (Questão: '+x.q+')',x.ok?'Verdadeiro.':'Falso. O certo é: '+x.c,g.s.a||'')); Store.save(); b.disabled=true; b.textContent='Flashcards salvos'; };
+  fim.appendChild(b); };
+/* teclado: ← falsa, → verdadeira, Enter continua */
+document.addEventListener('keydown',e=>{ const g=Jg.g; if(!document.getElementById('jogo')||!g||g.tipo!=='des'||Jg.pz||e.repeat||e.metaKey||e.ctrlKey||e.altKey) return;
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!g.lock){ e.preventDefault(); Jg.desResp(e.key==='ArrowRight'?1:0); }
+  else if(e.key==='Enter'&&g.esp&&e.target.tagName!=='BUTTON'){ e.preventDefault(); g.segue(); } });
 Jg.desFim=function(){ const g=Jg.g; if(!g||g.tipo!=='des') return; const n=g.nb||g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
   Jg.fimTela({titulo:est===3?'Olho clínico':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'des:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length]],
-    rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.t)+'</b><span>'+(x.ok?'Era verdadeira':'Era falsa · certo: '+UI.esc(x.c))+'</span></li>').join(''),extra:''}); };
+    rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.t)+'</b><span>'+(x.ok?'Era verdadeira':'Era falsa · certo: '+UI.esc(x.c))+'</span></li>').join(''),extra:''}); Jg.desCartoes(g); };
 
 /* ===== QUEM SOU EU: as pistas vêm da mais difícil para a mais fácil; quanto antes acertar, mais XP ===== */
 Jg.NOME.qso='Quem sou eu';

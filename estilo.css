@@ -1590,3 +1590,38 @@ html .tag{box-shadow:none}
 #jogo .jg-dica .jg-par{font-weight:500;padding-top:8px;border-top:1px solid rgba(255,255,255,.2)}
 #jogo .jg-dica #jg-tc{min-height:48px;margin:0}
 #jogo .jg-sua{display:block;margin-top:2px;opacity:.75}
+
+/* ===== DESLIZE: cartão, selos e painel de resposta ===== */
+#jogo:has(.ds-card) .jg-b{max-width:640px;gap:10px;padding-bottom:0;overflow-x:hidden}
+#jogo:has(.ds-card) .jg-b>*{flex-shrink:0}
+#jogo .ds-ar{margin:0}
+#jogo .ds-ar span:first-child{color:#FF9B9B}
+#jogo .ds-ar span:last-child{color:#D4F25A}
+#jogo .ds-card{padding:52px 18px 22px;background:linear-gradient(165deg,#3A2E86,#221A58);border:2px solid #8C7BFF;box-shadow:0 18px 34px -18px #000,0 8px 0 -3px rgba(140,123,255,.3);animation:dsin .25s ease-out;transition:transform .22s,opacity .22s,border-color .2s}
+#jogo .ds-q{margin-bottom:18px;padding:10px 12px;border-radius:14px;background:rgba(7,5,26,.45)}
+#jogo .ds-q .ds-e{margin:0}
+#jogo .ds-t{font-size:1.2rem;line-height:1.4;overflow-wrap:anywhere}
+#jogo .ds-l{background:#140D3F}
+#jogo .ds-l.v{opacity:var(--v,0)}
+#jogo .ds-l.f{opacity:var(--f,0)}
+#jogo .ds-card.rv{--v:1;transform:translateX(8px) rotate(1.2deg)}
+#jogo .ds-card.rf{--f:1;transform:translateX(-8px) rotate(-1.2deg)}
+#jogo .ds-card.ok{border-color:#D4F25A;box-shadow:0 0 26px -6px #D4F25A}
+#jogo .ds-card.no{border-color:#FF6B6B;box-shadow:0 0 26px -6px #FF6B6B}
+#jogo .ds-card.rv.sai{transform:translateX(120%) rotate(12deg);opacity:0}
+#jogo .ds-card.rf.sai{transform:translateX(-120%) rotate(-12deg);opacity:0}
+#jogo .ds-pe{position:sticky;bottom:0;z-index:2;margin:auto -18px 0;padding:14px 18px 16px;background:linear-gradient(transparent,rgba(13,9,40,.97) 20px)}
+#jogo .ds-pe .jg-dica{flex-direction:column;justify-content:center;gap:4px;text-align:center;max-height:36vh;overflow:auto;background:none}
+#jogo .ds-pe .jg-dica.ok,#jogo .ds-pe .jg-dica.no{justify-content:flex-start;background:#171046;border:2px solid #D4F25A}
+#jogo .ds-pe .jg-dica.no{border-color:#FF6B6B}
+#jogo .ds-pe .jg-dica>*{flex-shrink:0}
+#jogo .ds-pe .jg-dica strong{display:flex;align-items:center;gap:8px;font-size:1.1rem;color:#D4F25A}
+#jogo .ds-pe .jg-dica.no strong{color:#FF9B9B}
+#jogo .ds-c{display:block;width:100%;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18)}
+#jogo .ds-c small{display:block;opacity:.7;font-size:var(--fs-s)}
+#jogo .ds-bt{margin-top:10px}
+#jogo .ds-bt .jg-btn:disabled{opacity:.45;box-shadow:none}
+@keyframes dsin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@media (min-width:700px){#jogo .ds-card{padding:56px 30px 32px}#jogo .ds-t{font-size:1.4rem}#jogo .ds-e{font-size:var(--fs-b)}}
+#jogo:has(.ds-card) .ds-bt .ds-ct{grid-column:1/-1}
+#jogo .ds-fc{display:block;margin:12px auto}
