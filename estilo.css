@@ -935,10 +935,6 @@ html[data-imersivo] .page.enter{animation:sala .4s ease both}
 .ds-bt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 /* ===== Jogos: quem sou eu ===== */
 .jt-qso .jt-art{background:radial-gradient(90% 120% at 0% 0%,#FFC857,rgba(255,200,87,0) 55%),linear-gradient(135deg,#140D3F,#3A24B8)}
-.qs-p{margin:0 0 8px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1);font-size:var(--fs-b);line-height:1.4}
-.qs-p b{display:block;font-size:var(--fs-s);font-weight:700;opacity:.7;margin-bottom:2px}
-.qs-p.n{background:rgba(212,242,90,.16);border:1px solid rgba(212,242,90,.6)}
-.qs-mais{width:100%;margin-top:10px}
 /* ===== Jogos: painel no estilo do app ===== */
 .jg-sec{margin:24px 4px 12px;font-size:var(--fs-t);font-weight:800;letter-spacing:-.025em}
 .gi{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ic,#fff);box-shadow:0 8px 18px -10px var(--c2)}
@@ -1625,3 +1621,33 @@ html .tag{box-shadow:none}
 @media (min-width:700px){#jogo .ds-card{padding:56px 30px 32px}#jogo .ds-t{font-size:1.4rem}#jogo .ds-e{font-size:var(--fs-b)}}
 #jogo:has(.ds-card) .ds-bt .ds-ct{grid-column:1/-1}
 #jogo .ds-fc{display:block;margin:12px auto}
+/* ===== Quem sou eu: cartão, trilha de pistas e respostas ===== */
+#jogo:has(.qs-pe) .qs-card{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:20px;background:linear-gradient(135deg,#3A24B8,#1D1460);border:2px solid rgba(255,200,87,.55)}
+#jogo:has(.qs-pe) .qs-card.ok{border-color:#D4F25A}
+#jogo:has(.qs-pe) .qs-card.no{border-color:#FF6B6B}
+#jogo:has(.qs-pe) .qs-av{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:#FFC857;color:#140D3F;font-size:1.6rem;font-weight:900}
+#jogo:has(.qs-pe) .qs-card.ok .qs-av{background:#D4F25A}
+#jogo:has(.qs-pe) .qs-card.no .qs-av{background:#FF9B9B}
+#jogo:has(.qs-pe) .qs-id{min-width:0}
+#jogo:has(.qs-pe) .qs-id>b{display:block;font-size:1.1rem;line-height:1.3;overflow-wrap:anywhere}
+#jogo:has(.qs-pe) .qs-xp{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:var(--fs-s);font-weight:700}
+#jogo:has(.qs-pe) .qs-xp i{display:inline-block;width:14px;height:6px;margin-right:3px;border-radius:9px;background:rgba(255,255,255,.2)}
+#jogo:has(.qs-pe) .qs-xp i.on{background:#D4F25A}
+#jogo:has(.qs-pe) .qs-t{list-style:none;margin:0 0 8px;padding:0}
+#jogo:has(.qs-pe) .qs-p{display:flex;gap:10px;margin:0 0 6px;padding:8px 10px;border:1px solid transparent;border-radius:14px;line-height:1.35;font-size:var(--fs-b);overflow-wrap:anywhere}
+#jogo:has(.qs-pe) .qs-p>b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.16);font-size:var(--fs-s)}
+#jogo:has(.qs-pe) .qs-p small{display:block;font-size:var(--fs-s);opacity:.65}
+#jogo:has(.qs-pe) .qs-p.n{background:rgba(212,242,90,.14);border-color:rgba(212,242,90,.6)}
+#jogo:has(.qs-pe) .qs-p.n>b{background:#D4F25A;color:#140D3F}
+#jogo:has(.qs-pe) .qs-pe{position:sticky;bottom:0;z-index:2;margin:auto -18px 0;padding:18px 18px 12px;background:linear-gradient(transparent,rgba(13,9,40,.97) 18px)}
+#jogo:has(.qs-pe) .qs-pe .jg-dica{margin:0 0 8px}
+#jogo:has(.qs-pe) .qs-pe .jg-dica.ok,#jogo:has(.qs-pe) .qs-pe .jg-dica.no{flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px;border-radius:16px;background:#171046;border:2px solid #D4F25A}
+#jogo:has(.qs-pe) .qs-pe .jg-dica.no{border-color:#FF6B6B}
+#jogo:has(.qs-pe) .qs-pe .jg-dica strong{color:#D4F25A;font-size:1.1rem}
+#jogo:has(.qs-pe) .qs-pe .jg-dica.no strong{color:#FF9B9B}
+#jogo:has(.qs-pe) .qs-pe .jg-ord{display:grid;gap:6px;margin:0}
+#jogo:has(.qs-pe) .qs-pe .jg-ord li{margin:0;display:grid}
+#jogo:has(.qs-pe) .qs-pe .jg-oi{width:100%;min-height:44px;margin:0;padding-top:6px;padding-bottom:6px}
+#jogo:has(.qs-pe) .qs-pe .qs-mais{width:100%;margin-top:8px}
+@media (min-width:600px){#jogo:has(.qs-pe) .qs-pe .jg-ord{grid-template-columns:1fr 1fr}}
+@media (max-height:560px){#jogo:has(.qs-pe) .qs-pe{position:static}}
