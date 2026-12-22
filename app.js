@@ -2083,7 +2083,7 @@ const Jg = {
     else if(c==='c') Jg.memVira(+p[1]);
     else if(c==='mc') Jg.memSegue();
     else if(c==='b') Jg.triEscolhe(+p[1]);
-    else if(c==='o') Jg.ordToca(+p[1]); else if(c==='conf') Jg.ordConfere(); else if(c==='nota') Jg.ordNota(); else if(c==='t') Jg.terResp(+p[1]); else if(c==='cartao') Jg.terCartoes();
+    else if(c==='o') Jg.ordToca(+p[1]); else if(c==='conf') Jg.ordConfere(); else if(c==='nota') Jg.ordNota(); else if(c==='t') Jg.terResp(+p[1]); else if(c==='cartao') Jg.terCartoes(); else if(c==='tcont') Jg.terSegue();
     else if(c==='p') Jg.quaPick(+p[1]); else if(c==='s') Jg.quaSlot(+p[1]); else if(c==='qc') Jg.quaConfere(); else if(c==='qf') Jg.quaCartoes(); else if(c==='irq') App.go('ferramentas','quadros'); else if(c==='l') Jg.forTecla(p[1]); else if(c==='ff') Jg.forCartoes(); else if(c==='dsort') Jg.dueSorteio(); else if(c==='kc') Jg.cacCel(+p[1]); else if(c==='kd') Jg.cacDica(); else if(c==='cc') Jg.cacCartoes(); else if(c==='d') Jg.desResp(+p[1]); else if(c==='qso') Jg.qsoResp(+p[1]); else if(c==='qsm') Jg.qsoMais(); else if(c==='fav') Jg.favTroca(p[1],p[2]); },
   /* tela final comum: estrelas, XP animado, barra de nível, o que rever */
   fimTela(o){ try{ const j=Jg.est(), k=String(o.de).split(':')[1]; j.est=j.est||{}; if(k&&(j.est[k]||0)<o.est){ j.est[k]=o.est; Store.save(); } }catch(e){} const nvD=Jg.nivel(), A=o.antes, mesmo=A.n===nvD.n; Jg.som('fim');
@@ -2257,23 +2257,26 @@ Jg.tileTer=function(){ const art='<svg viewBox="0 0 320 150" preserveAspectRatio
 Jg.terIni=function(s){ const fila=Jg.comErros(s.itens(),Jg.rod(s.id,s.itens(),10,x=>x.k||x.q)); Jg.g={tipo:'ter',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),rest:0,lock:false}; Jg.terPerg(); };
 Jg.terPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; if(g.i>=g.fila.length) return Jg.terFim(); const it=g.fila[g.i], cand=it.pool.filter(x=>x!==it.c);
   if(!cand.length){ g.i++; return Jg.terPerg(); }
-  const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.tot=g.rest=(it.t?Math.min(180,25+Math.ceil((it.t.length+it.q.length+it.c.length+d.length)/14)):g.s.banco?Math.min(60,Math.max(9,8+Math.ceil((it.q.length+it.c.length+d.length)/20))):(g.s.seg||9))*1000;
-  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">'+Jg.posTxt(g,'Pergunta')+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div><div class="jg-tb" aria-hidden="true"><i id="jg-tb"></i></div>'+
-    (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-q"><small>Escolha a opção certa</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Você tem '+Math.round(g.rest/1000)+' segundos.</p>'+
-    '<ul class="jg-ord">'+op.map((t,k)=>'<li><button type="button" class="jg-oi" id="jg-op'+k+'" data-jg="t:'+k+'"><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>');
+  const d=cand[Math.floor(Math.random()*Math.min(cand.length,g.s.fc?3:cand.length))], op=Jg.shuffle([it.c,d]); g.cur={it:it,op:op,ok:op.indexOf(it.c)}; g.lock=false; g.esp=false; g.tot=g.rest=(it.t?Math.min(180,25+Math.ceil((it.t.length+it.q.length+it.c.length+d.length)/14)):g.s.banco?Math.min(60,Math.max(9,8+Math.ceil((it.q.length+it.c.length+d.length)/20))):g.s.seg?g.s.seg:Math.min(25,Math.max(9,7+Math.ceil((it.q.length+it.c.length+d.length)/14))))*1000;
+  Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">'+Jg.posTxt(g,'Pergunta')+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div>'+
+    (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-eq'+(it.q.length>110?' lg':'')+'"><p>'+UI.esc(it.q)+'</p><div class="jg-tb" aria-hidden="true"><i id="jg-tb"></i></div></div>'+
+    '<ul class="jg-esc">'+op.map((t,k)=>'<li><button type="button" class="jg-oi" id="jg-op'+k+'" data-jg="t:'+k+'"><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul><p class="jg-dica" id="jg-m" role="status" aria-live="polite"></p>');
   clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const q=Jg.g; if(!q||q.tipo!=='ter'||q.lock||Jg.pz) return; q.rest-=100; const b=document.getElementById('jg-tb'); if(b) b.style.width=Math.max(0,q.rest/(q.tot/100))+'%'; if(q.rest<=0) Jg.terResp(-1); },100); };
 Jg.terResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='ter'||g.lock) return; g.lock=true; clearInterval(Jg._iv); const c=g.cur, ok=k===c.ok, m=document.getElementById('jg-m');
   [0,1].forEach(j=>{ const e=document.getElementById('jg-op'+j); if(!e) return; e.disabled=true; if(j===c.ok) e.classList.add('ok'); else if(j===k) e.classList.add('no'); });
   if(ok){ if(!c.it.re) g.ac++; m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo.'+(c.it.ex?' '+UI.esc(c.it.ex):'')+'</span>'; Jg.som('ok'); Jg.burst(document.getElementById('jg-op'+k),10); document.getElementById('jg-a').textContent=D.plural(g.ac,'acerto','acertos'); }
-  else{ if(!c.it.re) g.err.push(c.it); const vol=Jg.retorna(g,c.it); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Não é essa. ')+'O certo é: '+c.it.c+(c.it.ex?'. '+c.it.ex:'')+(vol?' (volta daqui a pouco)':''); Jg.som('no');
+  else{ if(!c.it.re) g.err.push(Object.assign({},c.it,{sua:k<0?'':c.op[k]})); const outra=(k>=0&&!g.s.banco&&!g.s.seg&&!c.it.t)?g.s.itens().find(x=>x.c===c.op[k]):null; const vol=Jg.retorna(g,c.it); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Não é essa. ')+'O certo é: '+c.it.c+(c.it.ex?'. '+c.it.ex:'')+(vol?' (volta daqui a pouco)':''); m.innerHTML='<span>'+UI.esc(m.textContent)+'</span>'+(outra?'<span class="jg-par">A sua opção, <b>'+UI.esc(outra.c)+'</b>, corresponde a: '+UI.esc(outra.q)+'</span>':'')+'<button type="button" class="jg-btn" data-jg="tcont" id="jg-tc">Continuar</button>'; g.esp=true; Jg.som('no');
     if(g.s.fc&&!c.it.re){ const cd=(Store.data.flashcards||{})[c.it.fid]; if(cd){ cd.feita=''; Fc.responder(cd,'errei'); Store.save(); } } }
-  clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; g.i++; Jg.terPerg(); },c.it.ex?3500:ok?900:(g.s.banco?Math.min(6000,2500+c.it.c.length*30):(g.s.seg?Math.min(8000,3000+c.it.c.length*30):1800))); };
+  if(m.scrollIntoView) m.scrollIntoView({block:'nearest'});
+  if(!ok){ const bt=document.getElementById('jg-tc'); if(bt) bt.focus({preventScroll:true}); return; }
+  clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; g.i++; Jg.terPerg(); },c.it.ex?3500:900); };
+Jg.terSegue=function(){ const g=Jg.g; if(!g||g.tipo!=='ter'||!g.esp||Jg.pz) return; g.esp=false; g.i++; Jg.terPerg(); };
 Jg.terFim=function(){ const g=Jg.g; if(!g||g.tipo!=='ter') return; clearInterval(Jg._iv); const n=g.nb||g.fila.length, xp=g.ac*3+(n&&g.ac===n?10:0), p=n?g.ac/n:0, est=p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.ultT={s:g.s,err:g.err}; Jg.g=null;
   const nota=g.s.fc?(g.err.length?'Os cartões que você errou voltaram para a fila de Revisar.':'Você acertou todos: a fila de Revisar não mudou.'):g.s.nota;
   Jg.fimTela({titulo:est===3?'Termo na ponta da língua':est===2?'Bom trabalho':'Boa tentativa',est:est,xp:xp,rec:rec,antes:g.antes,de:'ter:'+g.s.id,nota:nota,reverT:g.err.length?'Para rever':'',
     stats:[['acertos',g.ac],['erros',g.err.length]],
-    rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.q)+'</b><span>'+UI.esc(x.c)+'</span></li>').join(''),
-    extra:(!g.s.fc&&!g.s.txt&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-cartao" data-jg="cartao">Criar flashcards com o que errei</button>':''}); };
+    rever:g.err.map((x,i)=>'<li style="--c:'+Jg.COR[i%4]+'"><b>'+UI.esc(x.q)+'</b><span>'+UI.esc(x.c)+'</span><small class="jg-sua">'+(x.sua?'Você marcou: '+UI.esc(x.sua):'Tempo esgotado')+'</small></li>').join(''),
+    extra:(g.s.banco&&!g.s.txt&&g.err.length)?'<button type="button" class="jg-btn g" id="jg-cartao" data-jg="cartao">Criar flashcards com o que errei</button>':''}); };
 Jg.terCartoes=function(){ const u=Jg.ultT, b=document.getElementById('jg-cartao'); if(!u||!b||b.disabled) return; Store.data.flashcards=Store.data.flashcards||{};
   u.err.forEach(x=>{ const qb=x.k&&(Store.data.questoes||{})[x.k], i=qb?Qz.L.indexOf(qb.g):-1, J=qb&&qb.j; Fc.cria('jg_'+u.s.id+'_'+x.k,x.q,(qb&&i>=0?'Gabarito: '+qb.g+') ':'')+x.c+(J?'\n\nPor quê: '+J:''),u.s.a||''); }); Store.save(); b.disabled=true; b.textContent='Cartões criados em Revisar › Flashcards'; };
 /* temas prontos do banco de questões: cada assunto vira um tema da Escolha certa (a pergunta e duas opções: a certa e uma errada da própria questão) */
@@ -2739,13 +2742,15 @@ document.addEventListener('toggle',e=>{ const d=e.target; if(!d||!d.classList||!
   if(d.open){ Jg._ab=t; document.querySelectorAll('details.jt-d[open]').forEach(o=>{ if(o!==d) o.open=false; }); } else if(Jg._ab===t) Jg._ab=''; },true);
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-jg]'); if(el) Jg.act(el.dataset.jg); });
 document.addEventListener('keydown',e=>{ if(!document.getElementById('jogo')) return; if(e.key==='Escape'){ Jg.fecha(); return; }
-  if(Jg.g&&Jg.g.tipo==='tri'&&/^[1-9]$/.test(e.key)) Jg.triEscolhe(+e.key-1); });
+  if(Jg.g&&Jg.g.tipo==='tri'&&/^[1-9]$/.test(e.key)) Jg.triEscolhe(+e.key-1);
+  const g=Jg.g; if(g&&g.tipo==='ter'&&!Jg.pz&&!e.repeat){ if((e.key==='1'||e.key==='2')&&!g.lock) Jg.terResp(+e.key-1); else if(e.key==='Enter'&&g.esp&&e.target.tagName!=='BUTTON'){ e.preventDefault(); Jg.terSegue(); } } });
 /* ===== ERROS DOS JOGOS entram na revisão: questão do banco vai ao caderno de erros; o resto vira flashcard ===== */
 Jg.cartaoErro=function(id,f,v,a){ const fl=Store.data.flashcards=Store.data.flashcards||{}, c=fl[id]; if(c){ c.feita=''; Fc.responder(c,'errei'); } else Fc.cria(id,f,v,a||''); };
 Jg.revisaErros=function(g){ let ne=0, nc=0; const hoje=D.iso(D.today()), Q=Store.data.questoes||{};
   g.err.forEach(x=>{ const q=x.k&&Q[x.k];
     if(q){ if(Err.auto({id:'jg_'+x.k+'_'+hoje,fonte:'jogo',origem:Qz.origem(q)||'Questão autoral',a:q.a,eixo:Qz.eixo(q),gab:q.g,qid:x.k,snap:Qz.snap(q)})) ne++; return; }
-    if(g.tipo==='qso'){ Jg.cartaoErro('jq_qso_'+x.r,x.cl.join(' '),x.r,''); nc++; }
+    if(g.tipo==='ter'){ if(!g.s.banco&&!g.s.txt&&!g.s.fc){ Jg.cartaoErro('jg_'+g.s.id+'_'+x.k,x.q,x.c,g.s.a||''); nc++; } }
+    else if(g.tipo==='qso'){ Jg.cartaoErro('jq_qso_'+x.r,x.cl.join(' '),x.r,''); nc++; }
     else if(g.tipo==='tri'){ const b=g.bins.find(z=>z.id===x.b); if(b){ Jg.cartaoErro('jg_'+g.s.id+'_'+x.t,'Onde se encaixa: '+x.t+'?',b.t,''); nc++; } } });
   Store.save(); const t=[]; if(ne) t.push(D.plural(ne,'erro novo no caderno','erros novos no caderno')); if(nc) t.push(D.plural(nc,'flashcard para revisar','flashcards para revisar'));
   const el=document.querySelector('.jg-fim'); if(el&&t.length) el.insertAdjacentHTML('afterbegin','<p class="jg-nota">Salvo na sua revisão: '+t.join(' e ')+'.</p>'); };
