@@ -2128,7 +2128,7 @@ const Jg = {
   triIni(s){ const bins=s.bins(), itens=Jg.rod(s.id,s.itens(),20,x=>x.t), cols=bins.length>3?(window.innerWidth>=600?bins.length:2):bins.length;
     Jg.g={tipo:'tri',s:s,bins:bins,fila:itens,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],dur:11000,p:0,pausa:true,last:null,raf:0,antes:Jg.nivel()};
     Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span></div>'+
-      '<p class="jg-dica" id="jg-m" role="status" aria-live="polite">Toque na caixa certa'+(bins.length>1?' ou use as teclas 1 a '+bins.length:'')+'.</p>'+
+      '<p class="jg-dica" id="jg-m" role="status" aria-live="polite">Toque na caixa certa'+(bins.length>1&&matchMedia('(hover:hover) and (pointer:fine)').matches?' ou use as teclas 1 a '+bins.length:'')+'.</p>'+
       '<div class="jg-campo" id="jg-campo" style="--n:'+cols+'"><div class="jg-item" id="jg-it"></div><div class="jg-cd" id="jg-cd" aria-hidden="true"></div></div>'+
       '<div class="jg-bins" style="--n:'+cols+'">'+bins.map((b,k)=>'<button type="button" class="jg-bin" id="jg-bin'+k+'" data-jg="b:'+k+'" style="--c:'+Jg.COR[k%4]+'"><kbd aria-hidden="true">'+(k+1)+'</kbd><span>'+UI.esc(b.t)+'</span></button>').join('')+'</div>',true);
     Jg.triHud(); Jg.triItem(); Jg.contagem(['3','2','1','Vai'],0); },
@@ -2138,18 +2138,20 @@ const Jg = {
   triHud(){ const g=Jg.g; document.getElementById('jg-v').innerHTML=[0,1,2].map(k=>Jg.svg('heart',k<g.vidas?'':'x')).join(''); document.getElementById('jg-v').setAttribute('aria-label',D.plural(g.vidas,'vida','vidas'));
     document.getElementById('jg-n').textContent=g.i>=g.fila.length?'Termo '+(g.nb||g.fila.length)+' de '+(g.nb||g.fila.length):Jg.posTxt(g,'Termo');
     const cb=document.getElementById('jg-cb'); if(g.seq>=2){ cb.hidden=false; cb.innerHTML=Jg.svg('flame')+'Sequência x'+g.seq; cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); } else cb.hidden=true; },
-  triItem(){ const g=Jg.g, e=document.getElementById('jg-it'); e.textContent=g.fila[g.i].t; e.className='jg-item'; void e.offsetWidth; e.className='jg-item pop'; g.p=0; Jg.triMove(); },
+  triItem(){ const g=Jg.g, e=document.getElementById('jg-it'); e.textContent=g.fila[g.i].t; e.className='jg-item'; void e.offsetWidth; e.className='jg-item pop'; g.p=0; g.extra=Math.min(3500,Math.max(0,g.fila[g.i].t.length-15)*70); e.style.visibility=''; Jg.triMove(); },
   triMove(){ const g=Jg.g, c=document.getElementById('jg-campo'), e=document.getElementById('jg-it'); if(!c||!e) return; e.style.transform='translateY('+Math.round(g.p*Math.max(0,c.clientHeight-e.offsetHeight-6))+'px)'; e.classList.toggle('urg',g.p>.72); },
   triLoop(ts){ const g=Jg.g; if(!g||g.tipo!=='tri') return; if(Jg.pz){ g.last=null; g.raf=requestAnimationFrame(Jg.triLoop); return; } if(g.last==null) g.last=ts; const dt=Math.min(100,ts-g.last); g.last=ts;
-    if(!g.pausa){ g.p+=dt/g.dur; if(g.p>=1){ Jg.triErra(-1); } else Jg.triMove(); } if(Jg.g===g) g.raf=requestAnimationFrame(Jg.triLoop); },
-  triEscolhe(k){ const g=Jg.g; if(!g||g.tipo!=='tri'||g.pausa||!g.bins[k]) return; const it=g.fila[g.i], bin=document.getElementById('jg-bin'+k);
-    if(it.b===g.bins[k].id){ if(!it.re) g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); g.dur=Math.max(4500,g.dur*0.95); const m=document.getElementById('jg-m'); m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>Certo: '+UI.esc(g.bins[k].t)+'</span>';
-      Jg.som('ok'); Jg.burst(bin,12); bin.classList.remove('hit'); void bin.offsetWidth; bin.classList.add('hit'); if(++g.i>=g.fila.length){ Jg.triHud(); return Jg.triFim(); } Jg.triHud(); Jg.triItem(); }
+    if(!g.pausa){ g.p+=dt/(g.dur+(g.extra||0)); if(g.p>=1){ Jg.triErra(-1); } else Jg.triMove(); } if(Jg.g===g) g.raf=requestAnimationFrame(Jg.triLoop); },
+  triEscolhe(k){ const g=Jg.g; if(!g||g.tipo!=='tri'||g.pausa||Jg.pz||!g.bins[k]) return; const it=g.fila[g.i], bin=document.getElementById('jg-bin'+k);
+    if(it.b===g.bins[k].id){ if(!it.re) g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); g.dur=Math.max(4500,g.dur*0.95); const m=document.getElementById('jg-m'); m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>'+UI.esc(it.t)+' → <b>'+UI.esc(g.bins[k].t)+'</b></span>';
+      Jg.som('ok'); Jg.burst(bin,12); bin.classList.remove('hit'); void bin.offsetWidth; bin.classList.add('hit'); g.pausa=true; document.getElementById('jg-it').style.visibility='hidden'; Jg.triHud(); Jg._to=Jg.to(()=>Jg.triSegue(g),900); }
     else Jg.triErra(k); },
   triErra(k){ const g=Jg.g, it=g.fila[g.i], certo=g.bins.findIndex(b=>b.id===it.b); g.pausa=true; g.vidas--; g.seq=0; if(!it.re) g.err.push(it); const vol=g.vidas>0&&Jg.retorna(g,it); Jg.triHud(); Jg.som('no');
-    const m=document.getElementById('jg-m'); m.className='jg-dica no'; m.textContent=(k<0?'Tempo esgotado. ':'Errou. ')+'Esse termo é de: '+g.bins[certo].t+(vol?' (volta daqui a pouco)':'');
+    const m=document.getElementById('jg-m'); m.className='jg-dica no'; m.style.flexWrap='wrap'; m.innerHTML='<span style="flex:1 1 200px">'+(k<0?'Tempo esgotado. ':'Errou. ')+UI.esc(it.t)+' → <b>'+UI.esc(g.bins[certo].t)+'</b>'+(vol?' (volta daqui a pouco)':'')+'</span><button type="button" class="jg-x" id="jg-ok" style="margin-left:auto">Continuar</button>';
     const e=document.getElementById('jg-bin'+certo), st=document.getElementById('jg-campo'); if(e) e.classList.add('certo'); if(st){ st.classList.remove('sk'); void st.offsetWidth; st.classList.add('sk'); }
-    Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; if(e) e.classList.remove('certo'); if(g.vidas<=0||++g.i>=g.fila.length) return Jg.triFim(); g.pausa=false; g.last=null; Jg.triHud(); Jg.triItem(); },1600); },
+    document.getElementById('jg-it').style.visibility='hidden';
+    const ok=document.getElementById('jg-ok'); ok.onclick=()=>{ if(Jg.g!==g||Jg.pz) return; ok.remove(); m.className='jg-dica'; m.textContent='Toque na caixa certa.'; if(e) e.classList.remove('certo'); if(g.vidas<=0){ return Jg.triFim(); } Jg.triSegue(g); }; ok.focus({preventScroll:true}); },
+  triSegue(g){ if(Jg.g!==g) return; if(++g.i>=g.fila.length){ Jg.triHud(); return Jg.triFim(); } g.pausa=false; g.last=null; Jg.triHud(); Jg.triItem(); },
   triFim(){ const g=Jg.g; if(!g) return; cancelAnimationFrame(g.raf); const xp=g.ac*3+Math.min(10,g.mseq)+(g.vidas>0?10:0), pct=g.ac/(g.nb||g.fila.length), est=g.vidas>0&&pct>=.85?3:pct>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
     const bins=g.s.bins();
     Jg.fimTela({titulo:g.vidas>0?(est===3?'Triagem perfeita':'Rodada completa'):'Fim das vidas',est:est,xp:xp,rec:rec,antes:g.antes,de:'tri:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',

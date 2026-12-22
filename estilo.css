@@ -1432,3 +1432,40 @@ html .tag{box-shadow:none}
 #jogo .nv-msg.no:not([hidden]){border-color:#FF6B6B;box-shadow:0 0 24px -4px #FF6B6B}
 #jogo .jg-cd{color:#fff;-webkit-text-stroke:2px #8C7BFF;text-shadow:0 5px 0 #3A2E86,0 0 30px #8C7BFF}
 @media (prefers-reduced-motion:reduce){#jogo :is(.nv-msg,.co-m){animation:none}}
+
+/* ===== TRIAGEM: acabamento visual (vale só enquanto a partida está na tela) ===== */
+#jogo:has(#jg-it) .jx-bg{display:none}
+#jogo:has(#jg-it) .jg-h{gap:8px;padding:8px 14px}
+#jogo:has(#jg-it) .jg-ht{flex:1;min-width:0}
+#jogo:has(#jg-it) .jg-ht h2{margin:0;font-size:1.15rem;line-height:1.2}
+#jogo:has(#jg-it) .jg-ht span{display:block;font-size:.8rem;line-height:1.25;opacity:.8}
+#jogo:has(#jg-it) .jg-xp{font-size:.82rem;padding:5px 10px;white-space:nowrap}
+#jogo:has(#jg-it) :is(.jg-p,.jg-x){min-height:44px;padding:0 14px;white-space:nowrap}
+#jogo:has(#jg-it) .jx-st{min-height:46px;padding-top:0}
+#jogo:has(#jg-it) .jx-ch{width:46px;height:46px}
+#jogo:has(#jg-it) .jx-bub{padding:5px 11px}
+#jogo:has(#jg-it) .jg-b{gap:10px;padding:4px 14px 16px}
+#jogo:has(#jg-it) .jg-hud{padding:3px 6px 3px 12px}
+#jogo:has(#jg-it) .jg-dica:not(.ok):not(.no){min-height:0;padding:0 4px;background:none;justify-content:center;font-size:.84rem;font-weight:500;opacity:.72}
+#jogo:has(#jg-it) #jg-campo{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.09));border-color:rgba(170,158,255,.4)}
+#jogo:has(#jg-it) #jg-it{padding:18px;border-left:6px solid #D4F25A;font-size:1.08rem}
+#jogo:has(#jg-it) .jg-bins{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+#jogo:has(#jg-it) .jg-bin{min-width:0;min-height:76px;overflow-wrap:anywhere;hyphens:auto}
+@media (pointer:coarse){
+  #jogo:has(#jg-it) .jg-bin{padding:10px 6px;text-align:center}
+  #jogo:has(#jg-it) .jg-bin kbd{display:none}
+}
+@media (max-width:480px){
+  #jogo:has(#jg-it) .jg-p{width:44px;padding:0;font-size:0;gap:0;display:flex;align-items:center;justify-content:center}
+  #jogo:has(#jg-it) .jg-p svg{width:18px;height:18px}
+  #jogo:has(#jg-it) .jg-bin{font-size:clamp(.8rem,3.7vw,1rem)}
+}
+/* Triagem com o celular deitado: libera altura para as caixas */
+@media (orientation:landscape) and (max-height:500px){
+  #jogo:has(#jg-it) .jx-st,#jogo:has(#jg-it) .jg-dica:not(.ok):not(.no){display:none}
+  #jogo:has(#jg-it) .jg-h{padding-top:4px;padding-bottom:4px}
+  #jogo:has(#jg-it) .jg-b{gap:6px;padding-top:4px;padding-bottom:8px;overflow:auto}
+  #jogo:has(#jg-it) #jg-campo{min-height:90px}
+  #jogo:has(#jg-it) .jg-dica{min-height:0;padding:6px 12px;flex:none}
+  #jogo:has(#jg-it) .jg-bin{min-height:56px}
+}
