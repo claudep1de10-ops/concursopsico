@@ -724,6 +724,7 @@ const LEIS=[
 {id:'idosa-',n:'Lei nº 10.741, de 1º de outubro de 2003 (Estatuto da Pessoa Idosa)',em:'Dispõe sobre o Estatuto da Pessoa Idosa. Trechos: arts. 1º a 19, 33 a 37, 43 a 50 e crimes selecionados (arts. 95 a 99 e 102).',b:BIDOSA},
 {id:'eca-',n:'Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente)',em:'Dispõe sobre o Estatuto da Criança e do Adolescente e dá outras providências. Trechos selecionados: arts. 1º a 7º, 11 a 24, 56, 98 a 105, 112 a 123 e 131 a 137.',b:BECA},
 {id:'cfp-',n:'Resolução CFP nº 010, de 21 de julho de 2005 (Código de Ética Profissional do Psicólogo)',em:'Aprova o Código de Ética Profissional do Psicólogo. Trechos: Princípios Fundamentais e arts. 1º a 25 do Código.',b:BCFP}];
+window.LEIS_DADOS=LEIS;
 let L=null;
 const K='estudo:leis', DIA=864e5;
 const ler=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};

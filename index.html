@@ -36,17 +36,19 @@ window.BANCO_PRONTO=Promise.race([Promise.all([carrega('banco-questoes.js'),carr
   new Promise(ok=>setTimeout(ok,6000))]);
 </script>
 <script src="dados.js?v=20261218r"></script>
-<script src="app.js?v=20261222k"></script>
+<script>Data.tabs=Data.tabs.filter(t=>t.id!=='jogos');</script>
+<script src="app.js?v=20261226a"></script>
 <script src="desempenho.js?v=20261218i"></script>
 <script src="plano-conteudo.js?v=20261218h"></script>
 <script src="plano-dia.js?v=20261218h"></script>
-<script src="jogos.js?v=20261222c"></script>
 <script src="fontes.js?v=20261218h"></script>
 <script src="visual.js?v=20261218q"></script>
 <script src="perfil.js?v=20261218r"></script>
 <script src="motion.js?v=20261219a"></script>
 <script src="raiox.js?v=20261218t"></script>
-<script src="leis-stub.js?v=20261222b"></script>
+<script src="leis.js?v=20261226a"></script>
+<script src="mesclar.js?v=20261226a"></script>
+<script>Screens.hoje.plano=(function(f){ return function(){ const r=f.apply(this,arguments); r.body+=UI.card({id:'ir-jogos',title:'Jogos',body:'<a class="lnk" href="../concursopsico-jogos/">Abrir o site de Jogos</a>'}); return r; }; })(Screens.hoje.plano);</script>
 <script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 </body>
 </html>
