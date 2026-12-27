@@ -598,10 +598,9 @@ Jg.desIni=function(s){ const base=Jg.desRod(s.sets(),12);
   Jg.g={tipo:'des',s:s,fila:fila,i:0,ac:0,err:[],antes:Jg.nivel(),lock:false}; Jg.desPerg(); };
 Jg.desPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='des') return; if(g.i>=g.fila.length) return Jg.desFim(); const it=g.fila[g.i]; g.cur=it; g.lock=false;
   Jg.tela('<div class="jg-hud"><span class="jg-chip">'+Jg.posTxt(g,'Cartão')+'</span><span class="jg-chip" id="jg-a">'+D.plural(g.ac,'acerto','acertos')+'</span></div>'+
-    '<div class="ds-ar" aria-hidden="true"><span>← Falsa</span><span>Verdadeira →</span></div>'+
     '<div class="ds-card" id="ds-card"><div class="ds-q"><small>Questão</small><p class="ds-e">'+UI.esc(it.q)+'</p></div><small>Afirmação</small><p class="ds-t">'+UI.esc(it.t)+'</p><i class="ds-l f" aria-hidden="true">FALSA</i><i class="ds-l v" aria-hidden="true">VERDADEIRA</i></div>'+
-    '<div class="ds-pe"><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Deslize o cartão ou use os botões.</p>'+
-    '<div class="ds-bt"><button type="button" class="jg-btn g" id="ds-b0" data-jg="d:0">Falsa</button><button type="button" class="jg-btn" id="ds-b1" data-jg="d:1">Verdadeira</button></div></div>');
+    '<p class="jg-dica" id="jg-m" role="status" aria-live="polite"></p>'+
+    '<div class="ds-pe"><div class="ds-bt"><button type="button" class="jg-btn ds-f" id="ds-b0" data-jg="d:0"><i aria-hidden="true">✕</i>Falsa</button><button type="button" class="jg-btn ds-v" id="ds-b1" data-jg="d:1"><i aria-hidden="true">✓</i>Verdadeira</button></div></div>');
   const c=document.getElementById('ds-card'); if(!c) return; let x0=null, dx=0;
   c.addEventListener('pointerdown',e=>{ if(g.lock) return; x0=e.clientX; dx=0; try{ c.setPointerCapture(e.pointerId); }catch(_){} c.style.transition='none'; });
   c.addEventListener('pointermove',e=>{ if(x0===null) return; dx=e.clientX-x0; c.style.transform='translateX('+dx+'px) rotate('+(dx/18)+'deg)'; c.style.setProperty('--v',Math.min(1,Math.max(0,dx/90))); c.style.setProperty('--f',Math.min(1,Math.max(0,-dx/90))); });
@@ -937,7 +936,7 @@ Jg.bosArena=function(g,fim){ const f=Jg.bosFase(g), nm=g.s.nome.replace(/^Chefã
     '<div class="bs-me"><span>Sua energia</span><span class="bs-hr" id="bs-v" role="img" aria-label="'+D.plural(g.vidas,'energia','energias')+'">'+Jg.bosVidas(g.vidas)+'</span></div></div>'; };
 Jg.bosPerg=function(){ const g=Jg.g; if(!g||g.tipo!=='bos') return; if(g.vidas<=0) return Jg.bosFim(false); if(g.hit>=g.n||g.i>=g.fila.length) return Jg.bosFim(g.hit>=g.n); g.cur=g.fila[g.i]; g.lock=false; const it=g.cur;
   Jg.tela('<div class="jg-hud"><span class="jg-chip" id="jg-n">'+(it.re?'Mais uma chance':'Golpe '+Math.min(g.hit+1,g.n)+' de '+g.n)+'</span>'+(g.seq>=2?'<span class="jg-chip" id="bs-sq">Sequência ×'+g.seq+'</span>':'')+'</div>'+Jg.bosArena(g)+
-    (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-q"><small>Acerte para ferir o chefão</small>'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite">Escolha a alternativa certa. Erro = contra-ataque.</p><div id="bs-nx"></div>'+
+    (it.t?'<div class="jg-tx"><b>'+UI.esc(it.tt||'')+'</b>'+UI.esc(it.t)+'</div>':'')+'<div class="jg-q">'+UI.esc(it.q)+'</div><p class="jg-dica" id="jg-m" role="status" aria-live="polite"></p><div id="bs-nx"></div>'+
     '<ul class="jg-ord">'+it.alt.map((t,k)=>'<li><button type="button" class="jg-oi" id="bs-op'+k+'" data-jg="bs:'+k+'"><span class="jg-on" aria-hidden="true">'+'ABCDE'[k]+'</span><span class="jg-ot"><b>'+UI.esc(t)+'</b></span></button></li>').join('')+'</ul>'); const bb=document.getElementById('jg-b'); if(bb) bb.classList.add('bs-b'); };
 Jg.bosPop=function(txt,cor,alvo){ const ar=document.getElementById('bs-ar'), al=document.getElementById(alvo||'bs-boss'); if(!ar||!al) return; const e=document.createElement('b'), r=al.getBoundingClientRect(), q=ar.getBoundingClientRect();
   e.className='bs-pop'; e.textContent=txt; e.style.cssText='left:'+Math.round(r.left-q.left+r.width/2-14)+'px;top:'+Math.round(r.top-q.top+(alvo?0:r.height*.3))+'px;color:'+cor; ar.appendChild(e); setTimeout(()=>{ if(e.parentNode) e.parentNode.removeChild(e); },1000); };
@@ -945,20 +944,20 @@ Jg.bosAnim=function(c){ const ar=document.getElementById('bs-ar'); if(!ar) retur
 Jg.bosDiz=function(txt){ const e=document.getElementById('bs-say'); if(e) e.innerHTML='<span>'+txt+'</span>'; };
 Jg.bosResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='bos'||g.lock) return; g.lock=true; const it=g.cur, ok=k===it.ok, m=document.getElementById('jg-m');
   it.alt.forEach((x,j)=>{ const e=document.getElementById('bs-op'+j); if(!e) return; e.disabled=true; if(j===it.ok) e.classList.add('ok'); else if(j===k) e.classList.add('no'); });
-  const ar=document.getElementById('bs-ar'), f0=Jg.bosFase(g);
+  const ar=document.getElementById('bs-ar'), f0=Jg.bosFase(g); if(ar) ar.dataset.r=ok?'ok':'no'; /* o chefão reage a cada resposta */
   if(ok){ g.hit++; g.seq++; g.melhor=Math.max(g.melhor,g.seq); const f=Jg.bosFase(g), segs=document.querySelectorAll('#bs-hp i'); if(segs[g.n-g.hit]) segs[g.n-g.hit].classList.add('off');
     const hp=document.getElementById('bs-hp'); if(hp) hp.setAttribute('aria-label','Vida do chefão: '+(g.n-g.hit)+' de '+g.n); if(ar) ar.dataset.f=f; const fn=document.getElementById('bs-fn'); if(fn) fn.textContent=Jg.bosFaseNome(f);
     Jg.bosAnim('hit'); Jg.bosPop('-1','#FFD166'); Jg.burst(document.getElementById('bs-boss'),10);
-    if(g.hit>=g.n){ Jg.bosSom('hit'); Jg.bosDiz(Jg.bosFala('v')); if(m){ m.className='jg-dica ok'; m.textContent='Golpe final!'; } clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g===g) Jg.bosFim(true); },1300); return; }
+    if(g.hit>=g.n){ Jg.bosSom('hit'); Jg.bosDiz(Jg.bosFala('v')); if(m){ m.className='jg-dica ok'; m.textContent=''; } clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g===g) Jg.bosFim(true); },1300); return; }
     let fala=Jg.bosFala('h'+f);
     if(f!==f0){ Jg.bosSom('ph'); Jg.bosAnim('ph'); fala=Jg.bosFala('f'+f); } else Jg.bosSom('hit');
     let extra=''; if(g.seq>=4&&g.seq%4===0&&g.vidas<Jg.BOS_MAX){ g.vidas++; const v=document.getElementById('bs-v'); if(v){ v.innerHTML=Jg.bosVidas(g.vidas); v.setAttribute('aria-label',D.plural(g.vidas,'energia','energias')); } Jg.bosPop('+1','#7BE0A3','bs-v'); Jg.bosSom('heal'); extra=' '+Jg.bosFala('r'); }
-    Jg.bosDiz(fala); if(m){ m.className='jg-dica ok'; m.textContent='Acertou! O chefão perde 1 de vida.'+extra; }
+    Jg.bosDiz(fala); if(m){ m.className='jg-dica ok'; m.textContent=extra.trim(); }
     clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; g.i++; Jg.bosPerg(); },f!==f0?1800:1400); return; }
   g.vidas--; g.seq=0; Jg.bosSom('hurt'); Jg.bosAnim('atk'); Jg.bosPop('-1','#FF6B6B','bs-v'); const v=document.getElementById('bs-v'); if(v){ v.innerHTML=Jg.bosVidas(g.vidas); v.setAttribute('aria-label',D.plural(g.vidas,'energia','energias')); }
   if(!g.erk[it.k]){ g.erk[it.k]=1; g.err.push(it); } if(g.vidas>0) g.fila.push(Object.assign({},it,{re:(it.re||0)+1}));
   Jg.bosDiz(g.vidas>0?Jg.bosFala('e'):'Acabou a sua energia!');
-  if(m){ m.className='jg-dica no'; m.textContent='Contra-ataque! Você perdeu 1 de energia'+(g.vidas>0?' e esta pergunta volta no fim. ':'. ')+'O certo é '+'ABCDE'[it.ok]+') '+it.alt[it.ok]+(it.j?' · '+(it.j.length>240?it.j.slice(0,240)+'…':it.j):''); }
+  if(m){ m.className='jg-dica no'; m.textContent='O certo é '+'ABCDE'[it.ok]+') '+it.alt[it.ok]+(it.j?' · '+(it.j.length>240?it.j.slice(0,240)+'…':it.j):''); }
   const nx=document.getElementById('bs-nx'); if(nx) nx.innerHTML='<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="bsn">'+(g.vidas>0?'Continuar':'Ver resultado')+'</button></div>'; const b=nx&&nx.querySelector('button'); if(b) b.focus({preventScroll:true}); const bj=document.getElementById('jg-b'); if(bj) bj.scrollTop=0; };
 Jg.bosNext=function(){ const g=Jg.g; if(!g||g.tipo!=='bos'||!g.lock) return; g.i++; Jg.bosPerg(); };
 /* fim: primeiro a cena (vitória ou derrota), depois o resultado de sempre */
@@ -1040,9 +1039,9 @@ Jg.tbIni=function(s){ const V=Jg.est().tv=Jg.est().tv||{}, L=s.itens().map((c,k)
   const fila=Jg.shuffle(L.sort((a,b)=>a.v-b.v).slice(0,8));
   Jg.g={tipo:'tb',s:s,fila:fila,i:0,n:fila.length,pts:0,full:0,err:[],antes:Jg.nivel(),fase:0,lock:false}; Jg.tbPinta(); };
 Jg.tbPinta=function(){ const g=Jg.g; if(!g||g.tipo!=='tb') return; if(g.i>=g.n) return Jg.tbFim(); const it=g.fila[g.i], F=g.fase;
-  const ver=F>=1?'<p class="jg-dica '+(g.vOk?'ok':'no')+'" role="status">'+(g.vOk?'Veredito certo: ':'Veredito errado: ')+'era '+(it.cond?'condenar.':'absolver.')+'</p>':'';
+  const ver=F>=1?'<div class="tb-vr '+(it.cond?'con':'abs')+'" role="status"><b>'+(it.cond?'Condenado':'Absolvido')+'</b><span>'+(g.vOk?'✓ Você acertou o veredito':'✕ Seu veredito foi o contrário')+'</span></div>':'';
   let corpo='';
-  if(F===0) corpo='<p class="tb-p">Qual é o seu veredito?</p><ul class="jg-ord"><li><button type="button" class="jg-oi" data-foco data-jg="tbv:0"><span class="jg-on" aria-hidden="true">✓</span><span class="jg-ot"><b>Absolver</b><small>O psicólogo agiu de acordo com o Código</small></span></button></li><li><button type="button" class="jg-oi" data-jg="tbv:1"><span class="jg-on" aria-hidden="true">✗</span><span class="jg-ot"><b>Condenar</b><small>O psicólogo infringiu o Código</small></span></button></li></ul>';
+  if(F===0) corpo='<ul class="jg-ord tb-vd"><li><button type="button" class="jg-oi abs" data-foco data-jg="tbv:0"><span class="jg-on" aria-hidden="true">✓</span><span class="jg-ot"><b>Absolver</b><small>Agiu de acordo com o Código</small></span></button></li><li><button type="button" class="jg-oi con" data-jg="tbv:1"><span class="jg-on" aria-hidden="true">✕</span><span class="jg-ot"><b>Condenar</b><small>Infringiu o Código</small></span></button></li></ul>';
   else if(F===1) corpo='<p class="tb-p">Qual regra justifica o veredito?</p><ul class="jg-ord">'+it.op.map((r,k)=>'<li><button type="button" class="jg-oi" id="tb-op'+k+'" data-jg="tbr:'+r+'"><span class="jg-on" aria-hidden="true">'+(k+1)+'</span><span class="jg-ot"><b>'+UI.esc(Jg.TB_R[r])+'</b></span></button></li>').join('')+'</ul>';
   else corpo='<p class="jg-dica '+(g.rOk?'ok':'no')+'" role="status">'+(g.rOk?'Regra certa: ':'A regra era: ')+UI.esc(Jg.TB_R[it.r])+'</p><p class="tb-ex">'+UI.esc(it.ex)+'</p><div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="tbn">'+(g.i+1>=g.n?'Ver resultado':'Próximo caso')+'</button></div>';
   Jg.tela('<div class="jg-hud"><span class="jg-chip">Caso '+(g.i+1)+' de '+g.n+'</span><span class="jg-chip">'+D.plural(g.full,'caso certo','casos certos')+'</span></div><div class="tb-c"><small>Caso '+(g.i+1)+'</small>'+UI.esc(it.t)+'</div>'+ver+corpo); };
@@ -1200,7 +1199,7 @@ Jg.susPinta=function(){ const g=Jg.g; if(!g||g.tipo!=='sus'||!g.cur) return; con
   if(F){ const ok=g.pick===c.ok;
     fim='<p class="jg-dica '+(ok?'ok':'no')+'" role="status">'+(ok?'Obra erguida: '+E(Jg.SUS_OB[g.novo][1])+', que '+E(Jg.SUS_OB[g.novo][4])+'.':'Sem obra desta vez. O certo é: '+E(it.c)+'.')+'</p>'+(it.ex?'<p class="tb-ex">'+E(it.ex)+'</p>':'')+'<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="sun">'+(g.i+1>=g.n?'Ver a cidade':'Próxima pergunta')+'</button></div>'; }
   Jg.tela('<div class="jg-hud"><span class="jg-chip">Pergunta '+(g.i+1)+' de '+g.n+'</span><span class="jg-chip">'+D.plural(g.obras,'obra nova','obras novas')+'</span>'+(Jg.susProx()?'<span class="jg-chip">Próxima: '+E(Jg.susProx())+'</span>':'')+'</div>'+Jg.susSvg(F&&g.pick===c.ok)+
-    '<div class="jg-q"><small>Acerte para construir</small>'+E(it.q)+'</div><ul class="jg-ord">'+ops+'</ul>'+fim); };
+    '<div class="jg-q">'+E(it.q)+'</div><ul class="jg-ord">'+ops+'</ul>'+fim); };
 Jg.susResp=function(k){ const g=Jg.g; if(!g||g.tipo!=='sus'||g.fase!==0||g.lock||!g.cur||g.cur.op[k]===undefined) return; const c=g.cur, it=c.it, ok=k===c.ok;
   g.pick=k; g.fase=1;
   if(ok){ g.ac++; g.obras++; g.novo=Jg.susAdd(it.a); Jg.som('ok'); }

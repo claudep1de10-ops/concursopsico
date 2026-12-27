@@ -181,7 +181,7 @@ const REGRAS={
   des:[['Decida','Deslize o cartão ou use os botões.']],
   nav:[['Mova a nave','Toque na arena e ela vai para aquela coluna.'],['Atire','CERTO no que está bom, ERRADO no que está ruim.']],
   chu:[['Separe os termos','Arraste cada um para a caixa certa antes de tocar o chão.']],
-  cor:[['Corra pelas leis','Pegue as frases verdadeiras e desvie das falsas.']],
+  cor:[['Corra pelas leis','Pegue as frases verdadeiras e desvie das falsas.'],['Mude de pista','Toque ou arraste para a pista que quiser.']],
   bos:[['Ataque','Escolha a alternativa certa.'],['Cuidado','Erro dá contra-ataque.']],
   tb:[['Julgue o caso','Leia a situação e escolha a resposta.']],
   imp:[['Ache o impostor','Toque no item que não pertence ao grupo.']],
